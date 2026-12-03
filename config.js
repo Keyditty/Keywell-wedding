@@ -2,8 +2,8 @@
 //  EDIT THIS FILE to customize the app — no other code needed.
 // ============================================================
 window.WEDDING = {
-  names: ["Tony", "Your Name"],          // <-- put your name here
-  hashtag: "#TonyAndMeInKeyWest",
+  names: ["Toni", "Matthew"],
+  hashtag: "#ToniAndMatthewInKeyWest",
   location: "Key West, Florida",
   // ISO date/time of the ceremony (used for the countdown)
   date: "2027-04-10T17:00:00-04:00",
@@ -39,9 +39,9 @@ window.WEDDING = {
   // ---------- QUIZZES ----------
   quizzes: [
     { id: "us", title: "How Well Do You Know Us?", icon: "💑", points: 10, questions: [
-      { q: "Where did Tony and I first meet?", options: ["At a bar","Through friends","Online","On vacation"], a: 1 },
-      { q: "Tony's go-to drink order?", options: ["Margarita","Old Fashioned","Beer","Rum punch"], a: 3 },
-      { q: "Who said 'I love you' first?", options: ["Tony","Me","Same time","The dog"], a: 0 },
+      { q: "Where did Toni and I first meet?", options: ["At a bar","Through friends","Online","On vacation"], a: 1 },
+      { q: "Toni's go-to drink order?", options: ["Margarita","Old Fashioned","Beer","Rum punch"], a: 3 },
+      { q: "Who said 'I love you' first?", options: ["Toni","Me","Same time","The dog"], a: 0 },
       { q: "Our dream honeymoon spot?", options: ["Paris","Bora Bora","Key West","Italy"], a: 2 }
     ]},
     { id: "kw", title: "Key West Trivia", icon: "🌴", points: 10, questions: [
@@ -84,7 +84,7 @@ window.WEDDING = {
         hint: "Mallory Square, about an hour before sundown." },
       { id: "h5", title: "The Final Treasure", type: "code", code: "forever", points: 30,
         clue: "Find the couple at the reception — they'll whisper the final secret word to you.",
-        hint: "Ask Tony!" }
+        hint: "Ask Toni!" }
     ]
   }
 };

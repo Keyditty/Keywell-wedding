@@ -1,5 +1,5 @@
 // Simple offline cache so the app works with spotty island reception.
-const CACHE = "kw-wedding-v2";
+const CACHE = "kw-wedding-v3";
 const FILES = ["./", "index.html", "styles.css", "app.js", "config.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-180.png"];
 
