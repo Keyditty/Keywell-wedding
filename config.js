@@ -20,7 +20,7 @@ window.WEDDING = {
   // have the rights to, drop it in /assets and set file: "assets/song.mp3".
   songs: [
     { role: "Our aisle song", title: "Best Day Ever", from: "SpongeBob SquarePants", query: "Best Day Ever SpongeBob SquarePants",
-      apple: "", spotify: "", youtube: "", file: "" },
+      apple: "https://music.apple.com/us/album/the-best-day-ever-with-sandy-mr-krabs-plankton-patrick/323049082?i=323049174", spotify: "", youtube: "", file: "" },
     { role: "Our first dance", title: "You Are the Best Thing", from: "Ray LaMontagne", query: "You Are the Best Thing Ray LaMontagne",
       apple: "https://music.apple.com/us/album/you-are-the-best-thing/311130634?i=311130635", spotify: "", youtube: "", file: "" }
   ],
