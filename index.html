@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="KW Wedding">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -18,11 +19,13 @@
 <nav id="tabs" aria-label="Main">
   <button data-view="home"><span>🏠</span>Home</button>
   <button data-view="events"><span>📅</span>Schedule</button>
+  <button data-view="map"><span>🗺️</span>Map</button>
   <button data-view="booth"><span>📸</span>Booth</button>
   <button data-view="play"><span>🎯</span>Play</button>
-  <button data-view="hunt"><span>🗺️</span>Hunt</button>
+  <button data-view="hunt"><span>🧭</span>Hunt</button>
 </nav>
 <div id="toast" role="status"></div>
+<script src="vendor/leaflet/leaflet.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>

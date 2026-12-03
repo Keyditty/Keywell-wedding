@@ -31,11 +31,12 @@ const points = () => {
   W.hunt.clues.forEach(c => { if (S.hunt[c.id]) p += c.points; });
   return p;
 };
-const fmt = (iso, o) => new Date(iso).toLocaleString("en-US", o);
+const TZ = "America/New_York"; // everything is shown in Key West time, wherever the phone is
+const fmt = (iso, o) => new Date(iso).toLocaleString("en-US", { timeZone: TZ, ...o });
 const ics = ev => {
   const z = d => new Date(d).toISOString().replace(/[-:]|\.\d{3}/g, "");
   return "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//KW Wedding//EN\r\nBEGIN:VEVENT\r\nUID:" + z(ev.start) + "@kwwedding\r\nDTSTAMP:" + z(new Date()) +
-    "\r\nDTSTART:" + z(ev.start) + "\r\nDTEND:" + z(ev.end) + "\r\nSUMMARY:" + ev.title + "\r\nLOCATION:" + ev.place + ", " + ev.address +
+    "\r\nDTSTART:" + z(ev.start) + "\r\nDTEND:" + z(ev.end) + "\r\nSUMMARY:" + ev.title + "\r\nLOCATION:" + (ev.place ? ev.place + (ev.address ? ", " + ev.address : "") : "") +
     "\r\nDESCRIPTION:" + (ev.notes || "") + "\r\nEND:VEVENT\r\nEND:VCALENDAR";
 };
 const download = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
@@ -47,10 +48,11 @@ async function savePhoto(blob, name = "keywest-wedding.jpg") {
   }
   download(blob, name); toast("Saved to your downloads");
 }
-const stopCam = () => { if (cam.stream) { cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; } };
+const stopCam = () => { if (mapObj) { mapObj.remove(); mapObj = null; } camOff(); };
+const camOff = () => { if (cam.stream) { cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; } };
 
 /* ---------- router ---------- */
-const views = { home, events, booth, play, hunt };
+const views = { home, events, map, booth, play, hunt };
 let current = "home";
 function go(v) {
   stopCam(); current = v;
@@ -76,9 +78,10 @@ function home() {
   <div class="card score"><div><small>YOUR SCORE</small><br><b>${points()}</b> pts</div><div style="font-size:2.2rem">🏆</div></div>
   <div class="grid">
     <button class="tile" data-go="events"><span class="e">📅</span><b>Schedule</b><small>Events, maps &amp; your plans</small></button>
+    <button class="tile" data-go="map"><span class="e">🗺️</span><b>Map</b><small>Ceremony, dinner &amp; stays</small></button>
     <button class="tile" data-go="booth"><span class="e">📸</span><b>Photo Booth</b><small>Props &amp; frames</small></button>
     <button class="tile" data-go="play"><span class="e">🎯</span><b>Quizzes</b><small>&amp; challenges</small></button>
-    <button class="tile" data-go="hunt"><span class="e">🗺️</span><b>Scavenger Hunt</b><small>Explore the island</small></button>
+    <button class="tile" data-go="hunt"><span class="e">🧭</span><b>Scavenger Hunt</b><small>Explore the island</small></button>
   </div>
   <p class="muted" style="text-align:center;margin-top:22px">${esc(W.hashtag)}</p>
   <p class="muted" style="text-align:center">Tip: tap Share ⬆️ → <b>Add to Home Screen</b> to install this app.</p>`;
@@ -99,14 +102,14 @@ const mapLinks = e => { const q = encodeURIComponent(e.mapQuery || (e.place + " 
   return `<a class="btn sm" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${q}">📍 Apple Maps</a>
   <a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">Google Maps</a>`; };
 const dayKey = iso => fmt(iso, { year: "numeric", month: "2-digit", day: "2-digit" });
-const toIso = (d, t) => new Date(d + "T" + (t || "09:00") + ":00").toISOString(); // local time of the phone
+const toIso = (d, t) => new Date(d + "T" + (t || "09:00") + ":00-05:00").toISOString(); // entered as Key West time (EST in December)
 function events() {
   S.plans = S.plans || [];
   const items = [
     ...W.events.map((e, i) => ({ ...e, official: true, i })),
     ...S.plans.map((p, i) => ({ ...p, official: false, i }))
   ].sort((a, b) => new Date(a.start) - new Date(b.start));
-  const firstDay = new Date(W.events[0].start).toLocaleDateString("en-CA");
+  const firstDay = new Date(W.events[0].start).toLocaleDateString("en-CA", { timeZone: TZ });
   let lastDay = "";
   app.innerHTML = `<h2>Schedule 📅</h2>
   <p class="muted">The wedding weekend is pinned here. Add your own plans — dinners, boat trips, whatever — and they'll show up in order.</p>` +
@@ -117,9 +120,9 @@ function events() {
     return head + `<div class="card ev ${e.official ? "" : "mine"}"><div class="ico">${e.icon || "📝"}</div><div style="flex:1">
       <h3>${esc(e.title)} ${e.official ? "" : '<span class="tag">My plan</span>'}</h3>
       <div class="when">${time}</div>
-      ${e.place ? `<div><b>${esc(e.place)}</b><div class="muted">${esc(e.address || "")}</div></div>` : ""}
+      ${e.place && !e.noMap ? `<div><b>${esc(e.place)}</b><div class="muted">${esc(e.address || "")}</div></div>` : ""}
       ${e.notes ? `<p>${esc(e.notes)}</p>` : ""}
-      <div class="row">${e.place ? mapLinks(e) : ""}
+      <div class="row">${e.place && !e.noMap ? mapLinks(e) : ""}
       <button class="btn sm ghost" data-ics="${e.official ? "o" : "p"}${e.i}">➕ Calendar</button>
       ${e.official ? "" : `<button class="btn sm coral" data-del="${e.i}">Remove</button>`}</div></div></div>`;
   }).join("") + `
@@ -142,6 +145,41 @@ function events() {
     S.plans.push({ title, start, end: new Date(new Date(start).getTime() + 36e5).toISOString(), place, address: "", notes: $("#pn").value.trim(), icon: "📝" });
     save(); toast("Added!"); events();
   };
+}
+
+/* ---------- MAP ---------- */
+const CATS = { wedding: ["💍", "Wedding", "#ff5fa2"], eat: ["🍽️", "Eat", "#e8892b"], stay: ["🛏️", "Stay", "#22b573"], hunt: ["🧭", "Hunt", "#7b61ff"], info: ["ℹ️", "Info", "#3a8fd8"] };
+let mapObj = null, mapCat = "all";
+function map() {
+  const cats = [...new Set(W.places.map(p => p.cat))];
+  app.innerHTML = `<h2>Map 🗺️</h2>
+  <div class="chips" id="mchips"><button class="chip" data-c="all">All</button>${cats.map(k => `<button class="chip" data-c="${k}">${CATS[k][0]} ${CATS[k][1]}</button>`).join("")}</div>
+  <div id="map"></div>
+  <p class="muted" id="mnote"></p>
+  <div id="plist"></div>
+  ${W.info.length ? `<div class="card"><h3>Good to know</h3>${W.info.map(i => `<p>• ${esc(i)}</p>`).join("")}</div>` : ""}
+  ${W.places.some(p => p.cat === "stay") ? "" : `<div class="card"><b>🛏️ Where everyone is staying</b><p class="muted">Lodging pins will appear here soon.</p></div>`}`;
+  const draw = () => {
+    $("#mchips").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.c === mapCat));
+    const shown = W.places.filter(p => mapCat === "all" || p.cat === mapCat);
+    $("#plist").innerHTML = shown.map(p => `<div class="card ev"><div class="ico" style="background:${CATS[p.cat][2]}22">${CATS[p.cat][0]}</div><div style="flex:1">
+      <h3>${esc(p.name)}</h3><p>${esc(p.note || "")}</p><div class="row">${mapLinks(p)}</div></div></div>`).join("");
+    if (!mapObj) return;
+    mapObj.eachLayer(l => { if (l instanceof L.Marker) mapObj.removeLayer(l); });
+    shown.forEach(p => {
+      const ic = L.divIcon({ className: "pin", html: `<span style="background:${CATS[p.cat][2]}">${CATS[p.cat][0]}</span>`, iconSize: [36, 36], iconAnchor: [18, 18] });
+      L.marker([p.lat, p.lng], { icon: ic }).addTo(mapObj).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.note || "")}`);
+    });
+    if (shown.length > 1) mapObj.fitBounds(shown.map(p => [p.lat, p.lng]), { padding: [30, 30], maxZoom: 15 });
+    else if (shown.length) mapObj.setView([shown[0].lat, shown[0].lng], 15);
+  };
+  $("#mchips").onclick = e => { const b = e.target.closest("button"); if (b) { mapCat = b.dataset.c; draw(); } };
+  if (window.L) {
+    mapObj = L.map("map", { zoomControl: true, attributionControl: true }).setView(W.mapCenter, 13);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(mapObj);
+    $("#mnote").textContent = W.places.some(p => p.approx) ? "Pin positions are approximate — tap Apple Maps or Google Maps below for turn-by-turn directions." : "";
+  } else { $("#map").innerHTML = `<div class="ph" style="padding:30px;text-align:center">Map couldn't load. Use the Apple Maps / Google Maps buttons below.</div>`; }
+  draw();
 }
 
 /* ---------- PHOTO BOOTH ---------- */

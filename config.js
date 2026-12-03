@@ -6,7 +6,7 @@ window.WEDDING = {
   hashtag: "#ToniAndMatthewInKeyWest",
   location: "Key West, Florida",
   // ISO date/time of the ceremony (used for the countdown)
-  date: "2027-04-10T17:00:00-04:00",
+  date: "2026-12-11T17:00:00-05:00",
   welcome: "Welcome to our Key West wedding! Explore the schedule, snap photos in the booth, test your knowledge, and hunt for treasure around the island.",
 
   // Drop your photos in /assets and set the filenames here.
@@ -16,20 +16,53 @@ window.WEDDING = {
   // ---------- EVENTS ----------
   // start: ISO time, place + address (address opens in Apple Maps)
   events: [
-    { title: "Welcome Sunset Cocktails", start: "2027-04-09T18:00:00-04:00", end: "2027-04-09T20:30:00-04:00",
-      place: "Mallory Square", address: "1 Whitehead St, Key West, FL", icon: "🍹",
-      notes: "Casual island attire. Watch the sunset with us!" },
-    { title: "Wedding Ceremony", start: "2027-04-10T17:00:00-04:00", end: "2027-04-10T18:00:00-04:00",
+    { title: "Arrivals & Welcome Drinks", start: "2026-12-10T18:00:00-05:00", end: "2026-12-10T20:30:00-05:00",
+      place: "TBD", address: "Key West, FL", icon: "🍹", noMap: true,
+      notes: "Settle in and say hello. Casual island attire. (Place to be announced.)" },
+    { title: "Wedding Ceremony", start: "2026-12-11T17:00:00-05:00", end: "2026-12-11T18:00:00-05:00",
       place: "Smathers Beach — Entrance 8", address: "S Roosevelt Blvd, Key West, FL",
       mapQuery: "Smathers Beach Entrance 8, Key West, FL", icon: "💍",
-      notes: "5:00 PM at Entrance 8. Beach formal, barefoot encouraged. Photos follow the ceremony." },
-    { title: "Wedding Dinner at Martin's", start: "2027-04-10T18:30:00-04:00", end: "2027-04-10T22:30:00-04:00",
+      notes: "5:00 PM at Entrance 8. Beach formal, barefoot encouraged. Sunset is around 5:40 PM. Photos follow the ceremony." },
+    { title: "Wedding Dinner at Martin's", start: "2026-12-11T18:30:00-05:00", end: "2026-12-11T22:30:00-05:00",
       place: "Martin's", address: "917 Duval St, Key West, FL 33040",
       mapQuery: "Martin's 917 Duval St, Key West, FL 33040", icon: "🥂",
       notes: "Dinner right after the ceremony and pictures. Time is approximate." },
-    { title: "Farewell Brunch", start: "2027-04-11T10:30:00-04:00", end: "2027-04-11T12:30:00-04:00",
-      place: "Brunch Spot (TBD)", address: "Duval St, Key West, FL", icon: "🥐",
-      notes: "Last hugs and mimosas." }
+    { title: "Free Day on the Island", start: "2026-12-12T09:00:00-05:00", end: "2026-12-12T17:00:00-05:00",
+      icon: "🌴", noMap: true,
+      notes: "Explore Key West! Add your own plans below so everyone can see what you're up to." },
+    { title: "Farewell Brunch", start: "2026-12-13T10:30:00-05:00", end: "2026-12-13T12:30:00-05:00",
+      place: "TBD", address: "Key West, FL", icon: "🥐", noMap: true,
+      notes: "Last hugs and mimosas. (Place to be announced.)" }
+  ],
+
+  // ---------- MAP ----------
+  // lat/lng are APPROXIMATE for now — send exact pins/addresses and we'll fix them.
+  // cat: "wedding" | "eat" | "stay" | "hunt" | "info"
+  mapCenter: [24.5535, -81.7900],
+  places: [
+    { name: "Wedding Ceremony — Smathers Beach, Entrance 8", cat: "wedding", lat: 24.5512, lng: -81.7730,
+      note: "Fri Dec 11, 5:00 PM. Use beach access #8 off S Roosevelt Blvd.",
+      mapQuery: "Smathers Beach Entrance 8, Key West, FL", approx: true },
+    { name: "Martin's (Wedding Dinner)", cat: "eat", lat: 24.5519, lng: -81.8003,
+      note: "917 Duval St, Key West, FL 33040. Dinner after the ceremony and pictures.",
+      mapQuery: "Martin's 917 Duval St, Key West, FL 33040" },
+    { name: "Key West Airport (EYW)", cat: "info", lat: 24.5561, lng: -81.7596,
+      note: "Fly in here. Taxis, rideshares and rentals are right outside.", mapQuery: "Key West International Airport" },
+    { name: "Mallory Square", cat: "hunt", lat: 24.5597, lng: -81.8078,
+      note: "Nightly sunset celebration at the harbor.", mapQuery: "Mallory Square, Key West" },
+    { name: "Southernmost Point", cat: "hunt", lat: 24.5466, lng: -81.7976,
+      note: "The big painted buoy. 90 miles to Cuba!", mapQuery: "Southernmost Point Buoy, Key West" },
+    { name: "Hemingway Home", cat: "hunt", lat: 24.5509, lng: -81.8007,
+      note: "Home of the six-toed cats.", mapQuery: "Ernest Hemingway Home and Museum, Key West" }
+    // WHERE EVERYONE IS STAYING — add one per lodging, for example:
+    // { name: "Hotel / rental name (Guest names)", cat: "stay", lat: 24.55, lng: -81.80,
+    //   note: "123 Example St — rooms for the Smith family", mapQuery: "123 Example St, Key West, FL" },
+  ],
+  // Handy tips shown under the map
+  info: [
+    "Key West is small: most of Old Town is walkable or an easy bike ride.",
+    "The ceremony is on the beach at 5:00 PM and sunset is around 5:40 PM — bring a light layer for after dark.",
+    "Dinner at Martin's is on Duval Street, a short ride from Smathers Beach."
   ],
 
   // ---------- PHOTO BOOTH ----------
