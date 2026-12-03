@@ -214,12 +214,13 @@ function map() {
       <h3>${esc(p.name)}</h3><p>${esc(p.note || "")}</p><div class="row">${mapLinks(p)}</div></div></div>`).join("");
     if (!mapObj) return;
     mapObj.eachLayer(l => { if (l instanceof L.Marker) mapObj.removeLayer(l); });
-    shown.forEach(p => {
+    const pinned = shown.filter(p => p.lat != null && p.lng != null); // places without coordinates show in the list only
+    pinned.forEach(p => {
       const ic = L.divIcon({ className: "pin", html: `<span style="background:${CATS[p.cat][2]}">${CATS[p.cat][0]}</span>`, iconSize: [36, 36], iconAnchor: [18, 18] });
       L.marker([p.lat, p.lng], { icon: ic }).addTo(mapObj).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.note || "")}`);
     });
-    if (shown.length > 1) mapObj.fitBounds(shown.map(p => [p.lat, p.lng]), { padding: [30, 30], maxZoom: 15 });
-    else if (shown.length) mapObj.setView([shown[0].lat, shown[0].lng], 15);
+    if (pinned.length > 1) mapObj.fitBounds(pinned.map(p => [p.lat, p.lng]), { padding: [30, 30], maxZoom: 15 });
+    else if (pinned.length) mapObj.setView([pinned[0].lat, pinned[0].lng], 15);
   };
   $("#mchips").onclick = e => { const b = e.target.closest("button"); if (b) { mapCat = b.dataset.c; draw(); } };
   if (window.L) {

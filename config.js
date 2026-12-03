@@ -57,7 +57,9 @@ window.WEDDING = {
       note: "Fly in here. Taxis, rideshares and rentals are right outside.", mapQuery: "Key West International Airport" },
     { name: "Where Toni & Matthew are staying", cat: "stay", lat: 24.5487, lng: -81.7997, approx: true,
       note: "1102 Duval St, Key West, FL 33040. The girls get ready here before the ceremony.",
-      mapQuery: "1102 Duval St, Key West, FL 33040" }
+      mapQuery: "1102 Duval St, Key West, FL 33040" },
+    { name: "Grandma Jenny & Papa Rich", cat: "stay",   // no lat/lng yet = shows in the list with map buttons, no pin
+      note: "209 Ann St, Key West, FL 33040.", mapQuery: "209 Ann St, Key West, FL 33040" },
     // More lodging — add one per place, for example:
     // { name: "Hotel / rental name (guest names)", cat: "stay", lat: 24.55, lng: -81.80,
     //   note: "123 Example St — rooms for the Smith family", mapQuery: "123 Example St, Key West, FL" },
