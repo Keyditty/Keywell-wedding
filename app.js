@@ -118,11 +118,11 @@ function home() {
   <p>${esc(W.welcome)}</p>
   <div class="grid" style="margin-bottom:12px"><div class="score" style="margin:0"><div><small>PARTY POINTS</small><br><b>${partyPts()}</b></div><div style="font-size:1.8rem">🏆</div></div>
   <div class="score" style="margin:0;background:linear-gradient(90deg,var(--coral),#e0407f)"><div><small>HUNT SCORE</small><br><b>${huntPts()}</b></div><div style="font-size:1.8rem">🧭</div></div></div>
-  ${W.song ? `<div class="card"><div class="row" style="flex-wrap:nowrap"><div style="font-size:2rem">🎵</div><div><b>Our aisle song: “${esc(W.song.title)}”</b><div class="muted">from ${esc(W.song.from)}</div></div></div>
-    ${W.song.file ? `<audio controls src="${esc(W.song.file)}" style="width:100%;margin-top:10px"></audio>` : ""}
-    <div class="row" style="margin-top:10px"><a class="btn sm" target="_blank" rel="noopener" href="https://music.apple.com/us/search?term=${encodeURIComponent(W.song.query)}">Apple Music</a>
-    <a class="btn sm ghost" target="_blank" rel="noopener" href="https://open.spotify.com/search/${encodeURIComponent(W.song.query)}">Spotify</a>
-    <a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(W.song.query)}">YouTube</a></div></div>` : ""}
+  ${(W.songs || []).map(sg => { const q = encodeURIComponent(sg.query);
+    const L = [["Apple Music", sg.apple, `https://music.apple.com/us/search?term=${q}`], ["Spotify", sg.spotify, `https://open.spotify.com/search/${q}`], ["YouTube", sg.youtube, `https://www.youtube.com/results?search_query=${q}`]];
+    return `<div class="card"><div class="row" style="flex-wrap:nowrap"><div style="font-size:2rem">🎵</div><div><div class="muted">${esc(sg.role)}</div><b>“${esc(sg.title)}”</b><div class="muted">${esc(sg.from)}</div></div></div>
+    ${sg.file ? `<audio controls src="${esc(sg.file)}" style="width:100%;margin-top:10px"></audio>` : ""}
+    <div class="row" style="margin-top:10px">${L.map(([n, direct, search], i) => `<a class="btn sm ${i ? "ghost" : ""}" target="_blank" rel="noopener" href="${esc(direct || search)}">${direct ? "▶ " : ""}${n}</a>`).join("")}</div></div>`; }).join("")}
   <button class="btn block coral" id="rep">📄 Send my scores (PDF)</button>
   <div class="grid">
     <button class="tile" data-go="events"><span class="e">📅</span><b>Schedule</b><small>Events, maps &amp; your plans</small></button>
