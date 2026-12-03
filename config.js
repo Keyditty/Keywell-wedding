@@ -13,6 +13,10 @@ window.WEDDING = {
   // (If a file is missing the app shows a tropical placeholder.)
   couplePhoto: "assets/couple.jpg",
 
+  // Our aisle song (links open the song in the guest's music app; audio itself isn't bundled — it's copyrighted).
+  // To play a file you have the rights to, drop it in /assets and set file: "assets/song.mp3".
+  song: { title: "Best Day Ever", from: "SpongeBob SquarePants", query: "Best Day Ever SpongeBob SquarePants", file: "" },
+
   // ---------- EVENTS ----------
   // start: ISO time, place + address (address opens in Apple Maps)
   events: [
@@ -77,7 +81,12 @@ window.WEDDING = {
     { name: "SpongeBob", props: ["🧽","🍍","🍔","🦀","🐌","🐙","⭐","💭","🪼","🐿️","🦑","🐟"],
       banners: ["Best Friends Forever", "Bikini Bottom Bride"],
       // Speech bubbles with quotes — swap in your family's favorites!
-      bubbles: ["I'm ready!", "Is mayonnaise an instrument?", "Barnacles!", "Oh, tartar sauce!",
+      bubbles: [
+        { t: "Best Day Ever!", size: 0.09, fill: "#ffe14d" },   // big & yellow: our aisle song!
+        "Chocolate! Sweet, sweet chocolate!",
+        "This is the Krusty Krab? No, this is Patrick!",
+        "The Hash-Slinging Slasher!",
+        "I'm ready!", "Is mayonnaise an instrument?", "Barnacles!", "Oh, tartar sauce!",
         "F is for friends who do stuff together", "I'm a Goofy Goober!", "Tentacles!", "Imagination!", "I'm ready... to say I do!"] },
     { name: "Silly", props: ["🥸","🤪","😎","🦄","🍕","🎭","🤡","🦩","🥥","🍹","🌴","🐚"],
       banners: ["Island Time", "No Shoes No Problem", "Cheers!"] }

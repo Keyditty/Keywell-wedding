@@ -116,6 +116,11 @@ function home() {
   <p>${esc(W.welcome)}</p>
   <div class="grid" style="margin-bottom:12px"><div class="score" style="margin:0"><div><small>PARTY POINTS</small><br><b>${partyPts()}</b></div><div style="font-size:1.8rem">🏆</div></div>
   <div class="score" style="margin:0;background:linear-gradient(90deg,var(--coral),#e0407f)"><div><small>HUNT SCORE</small><br><b>${huntPts()}</b></div><div style="font-size:1.8rem">🧭</div></div></div>
+  ${W.song ? `<div class="card"><div class="row" style="flex-wrap:nowrap"><div style="font-size:2rem">🎵</div><div><b>Our aisle song: “${esc(W.song.title)}”</b><div class="muted">from ${esc(W.song.from)}</div></div></div>
+    ${W.song.file ? `<audio controls src="${esc(W.song.file)}" style="width:100%;margin-top:10px"></audio>` : ""}
+    <div class="row" style="margin-top:10px"><a class="btn sm" target="_blank" rel="noopener" href="https://music.apple.com/us/search?term=${encodeURIComponent(W.song.query)}">Apple Music</a>
+    <a class="btn sm ghost" target="_blank" rel="noopener" href="https://open.spotify.com/search/${encodeURIComponent(W.song.query)}">Spotify</a>
+    <a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(W.song.query)}">YouTube</a></div></div>` : ""}
   <button class="btn block coral" id="rep">📄 Send my scores (PDF)</button>
   <div class="grid">
     <button class="tile" data-go="events"><span class="e">📅</span><b>Schedule</b><small>Events, maps &amp; your plans</small></button>
@@ -277,12 +282,12 @@ function booth() {
   const shelves = () => { const ps = W.propSets[cam.set];
     $("#props").innerHTML = ps.props.map(s => `<button data-s="${s}">${s}</button>`).join("");
     $("#banners").innerHTML = ps.banners.map(s => `<button data-b="${esc(s)}">${esc(s)}</button>`).join("");
-    const bb = $("#bubbles"); bb.hidden = !ps.bubbles; bb.innerHTML = (ps.bubbles || []).map(q => `<button data-q="${esc(q)}">💬 ${esc(q)}</button>`).join("");
+    const bb = $("#bubbles"); bb.hidden = !ps.bubbles; bb.innerHTML = (ps.bubbles || []).map((q, i) => `<button data-qi="${i}">💬 ${esc(q.t || q)}</button>`).join("");
     $("#sets").querySelectorAll(".chip").forEach((c, i) => c.classList.toggle("on", i === cam.set)); };
   shelves();
   $("#sets").onclick = e => { const b = e.target.closest("button"); if (b) { cam.set = +b.dataset.set; shelves(); } };
   $("#props").onclick = e => { const b = e.target.closest("button"); if (b) addSticker({ t: b.dataset.s, size: 0.16 }); };
-  $("#bubbles").onclick = e => { const b = e.target.closest("button"); if (b) addSticker({ t: b.dataset.q, size: 0.05, bubble: true }); };
+  $("#bubbles").onclick = e => { const b = e.target.closest("button"); if (b) { const q = W.propSets[cam.set].bubbles[+b.dataset.qi]; addSticker({ t: q.t || q, size: q.size || 0.05, bubble: true, fill: q.fill }); } };
   $("#banners").onclick = e => { const b = e.target.closest("button"); if (b) addSticker({ t: b.dataset.b, size: Math.min(0.07, 1.5 / b.dataset.b.length), banner: true }); };
   setupDrag();
   if (cam.stream) startCam();
@@ -318,7 +323,7 @@ function renderStickers() {
   const w = st.clientWidth || 300;
   cam.stickers.forEach((s, i) => {
     const n = document.createElement("div"); n.className = "stk" + (s.bubble ? " bubble" : "") + (i === cam.sel ? " sel" : ""); n.dataset.i = i; n.textContent = s.bubble ? wrap(s.t).join("\n") : s.t;
-    n.style.cssText = `left:${s.x * 100}%;top:${s.y * 100}%;font-size:${s.size * w}px;transform:translate(-50%,-50%) rotate(${s.rot}deg)` + (s.banner ? ";background:#ff5fa2;color:#fff;padding:.25em .7em;border-radius:.4em;font-family:'Snell Roundhand','Brush Script MT',cursive" : "");
+    n.style.cssText = `left:${s.x * 100}%;top:${s.y * 100}%;font-size:${s.size * w}px;transform:translate(-50%,-50%) rotate(${s.rot}deg)` + (s.bubble && s.fill ? ";background:" + s.fill : "") + (s.banner ? ";background:#ff5fa2;color:#fff;padding:.25em .7em;border-radius:.4em;font-family:'Snell Roundhand','Brush Script MT',cursive" : "");
     st.appendChild(n);
   });
   const bar = $("#selbar");
@@ -359,7 +364,7 @@ async function snap() {
     const px = s.size * W_; x.save(); x.translate(s.x * W_, s.y * H_); x.rotate(s.rot * Math.PI / 180); x.textAlign = "center"; x.textBaseline = "middle";
     if (s.bubble) { const ls = wrap(s.t), lh = px * 1.15; x.font = `800 ${px}px -apple-system,"Helvetica Neue",Arial,sans-serif`;
       const tw = Math.max(...ls.map(l => x.measureText(l).width)), pw = px * .7, ph = px * .5, bw = tw + pw * 2, bh = ls.length * lh + ph * 2;
-      x.fillStyle = "#fff"; x.strokeStyle = "#14313a"; x.lineWidth = px * .1; x.lineJoin = "round";
+      x.fillStyle = s.fill || "#fff"; x.strokeStyle = "#14313a"; x.lineWidth = px * .1; x.lineJoin = "round";
       x.beginPath(); x.roundRect(-bw / 2, -bh / 2, bw, bh, px * .8); x.fill(); x.stroke();
       const tx = -bw / 2 + bw * .22; x.beginPath(); x.moveTo(tx, bh / 2 - 1); x.lineTo(tx + px * .4, bh / 2 - 1); x.lineTo(tx + px * .1, bh / 2 + px * .5); x.closePath(); x.fill();
       x.beginPath(); x.moveTo(tx, bh / 2); x.lineTo(tx + px * .1, bh / 2 + px * .5); x.lineTo(tx + px * .4, bh / 2); x.stroke();
