@@ -22,7 +22,7 @@ window.WEDDING = {
     { role: "Our aisle song", title: "Best Day Ever", from: "SpongeBob SquarePants", query: "Best Day Ever SpongeBob SquarePants",
       apple: "", spotify: "", youtube: "", file: "" },
     { role: "Our first dance", title: "You Are the Best Thing", from: "Ray LaMontagne", query: "You Are the Best Thing Ray LaMontagne",
-      apple: "", spotify: "", youtube: "", file: "" }
+      apple: "https://music.apple.com/us/album/you-are-the-best-thing/311130634?i=311130635", spotify: "", youtube: "", file: "" }
   ],
 
   // ---------- EVENTS ----------
