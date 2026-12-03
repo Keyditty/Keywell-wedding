@@ -25,7 +25,7 @@ window.WEDDING = {
       notes: "Settle in and say hello. Casual island attire. (Place to be announced.)" },
     { title: "Wedding Ceremony", start: "2026-12-11T17:00:00-05:00", end: "2026-12-11T18:00:00-05:00",
       place: "Smathers Beach — Entrance 8", address: "S Roosevelt Blvd, Key West, FL",
-      mapQuery: "Smathers Beach Entrance 8, Key West, FL", icon: "💍",
+      mapQuery: "Wedding Beach Entrance, Key West, FL", ll: [24.552128, -81.7697861], icon: "💍",
       notes: "5:00 PM at Entrance 8. Beach formal, barefoot encouraged. Sunset is around 5:40 PM. Photos follow the ceremony." },
     { title: "Wedding Dinner at Martin's", start: "2026-12-11T18:30:00-05:00", end: "2026-12-11T22:30:00-05:00",
       place: "Martin's", address: "917 Duval St, Key West, FL 33040",
@@ -47,9 +47,9 @@ window.WEDDING = {
   // cat: "wedding" | "eat" | "stay" | "hunt" | "info"
   mapCenter: [24.5510, -81.7900],
   places: [
-    { name: "Wedding Ceremony — Smathers Beach, Entrance 8", cat: "wedding", lat: 24.5512, lng: -81.7730,
+    { name: "Wedding Ceremony — Smathers Beach, Entrance 8", cat: "wedding", lat: 24.552128, lng: -81.7697861,
       note: "Fri Dec 11, 5:00 PM. Use beach access #8 off S Roosevelt Blvd.",
-      mapQuery: "Smathers Beach Entrance 8, Key West, FL", approx: true },
+      mapQuery: "Wedding Beach Entrance, Key West, FL", ll: [24.552128, -81.7697861] },
     { name: "Martin's (Wedding Dinner)", cat: "eat", lat: 24.5501, lng: -81.7995, approx: true,
       note: "917 Duval St, Key West, FL 33040. Dinner after the ceremony and pictures.",
       mapQuery: "Martin's 917 Duval St, Key West, FL 33040" },
@@ -61,8 +61,8 @@ window.WEDDING = {
     { name: "Grandma Jenny & Papa Rich", cat: "stay",   // no lat/lng yet = shows in the list with map buttons, no pin
       note: "209 Ann St, Key West, FL 33040.", mapQuery: "209 Ann St, Key West, FL 33040" },
     { name: "The Reach Key West — Armand & Allison, Jasmine, Desi, Maddie", cat: "stay", lat: 24.5452, lng: -81.7998, approx: true,
-      note: "The Reach Key West, Curio Collection by Hilton — oceanfront resort on the south side of Old Town.",
-      mapQuery: "The Reach Key West, Curio Collection by Hilton" },
+      note: "1435 Simonton St, Key West, FL 33040. The Reach Key West, Curio Collection by Hilton.",
+      mapQuery: "1435 Simonton St, Key West, FL 33040" },
     { name: "Hilton Garden Inn Key West — Olivia & Maddison", cat: "stay",   // no lat/lng yet = list only, no pin
       note: "Hilton Garden Inn Key West / The Keys Collection, on North Roosevelt Blvd (US-1).",
       mapQuery: "Hilton Garden Inn Key West / The Keys Collection" },

@@ -146,8 +146,11 @@ function home() {
 
 /* ---------- SCHEDULE (official events + guests' own plan blocks) ---------- */
 const mapLinks = e => { const q = encodeURIComponent(e.mapQuery || (e.place + " " + e.address));
-  return `<a class="btn sm" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${q}">📍 Apple Maps</a>
-  <a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">Google Maps</a>`; };
+  // Exact coordinates (ll) win over a text search, so the pin lands on the precise spot.
+  const apple = e.ll ? `https://maps.apple.com/?ll=${e.ll[0]},${e.ll[1]}&q=${q}` : `https://maps.apple.com/?q=${q}`;
+  const google = e.ll ? `https://www.google.com/maps/search/?api=1&query=${e.ll[0]},${e.ll[1]}` : `https://www.google.com/maps/search/?api=1&query=${q}`;
+  return `<a class="btn sm" target="_blank" rel="noopener" href="${apple}">📍 Apple Maps</a>
+  <a class="btn sm ghost" target="_blank" rel="noopener" href="${google}">Google Maps</a>`; };
 const dayKey = iso => fmt(iso, { year: "numeric", month: "2-digit", day: "2-digit" });
 const toIso = (d, t) => new Date(d + "T" + (t || "09:00") + ":00-05:00").toISOString(); // entered as Key West time (EST in December)
 function events() {
