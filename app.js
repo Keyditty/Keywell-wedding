@@ -103,7 +103,7 @@ $("#tabs").addEventListener("click", e => { const b = e.target.closest("button")
 /* ---------- HOME ---------- */
 let timer;
 // Collage tile layout: [left %, top px, width %, height px, rotation deg, z-index]
-const COLLAGE = [[3, 14, 40, 218, -5, 2], [40, 0, 29, 120, 4, 3], [58, 64, 38, 118, -3, 4], [36, 150, 28, 124, 5, 5], [64, 192, 31, 96, -4, 6]];
+const COLLAGE = [[3, 14, 40, 218, -5, 2], [40, 0, 29, 120, 4, 3], [60, 62, 37, 118, -3, 4], [32, 152, 27, 124, 5, 5], [64, 194, 31, 96, -4, 6]];
 function home() {
   const [a, b] = W.names;
   app.innerHTML = `
