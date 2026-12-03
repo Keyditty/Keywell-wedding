@@ -75,7 +75,7 @@ function home() {
   <p>${esc(W.welcome)}</p>
   <div class="card score"><div><small>YOUR SCORE</small><br><b>${points()}</b> pts</div><div style="font-size:2.2rem">🏆</div></div>
   <div class="grid">
-    <button class="tile" data-go="events"><span class="e">📅</span><b>Events</b><small>Schedule &amp; maps</small></button>
+    <button class="tile" data-go="events"><span class="e">📅</span><b>Schedule</b><small>Events, maps &amp; your plans</small></button>
     <button class="tile" data-go="booth"><span class="e">📸</span><b>Photo Booth</b><small>Props &amp; frames</small></button>
     <button class="tile" data-go="play"><span class="e">🎯</span><b>Quizzes</b><small>&amp; challenges</small></button>
     <button class="tile" data-go="hunt"><span class="e">🗺️</span><b>Scavenger Hunt</b><small>Explore the island</small></button>
@@ -93,24 +93,54 @@ function home() {
   tick(); timer = setInterval(tick, 1000);
 }
 
-/* ---------- EVENTS ---------- */
+/* ---------- SCHEDULE (official events + guests' own plan blocks) ---------- */
+const mapLinks = e => { const q = encodeURIComponent(e.mapQuery || (e.place + " " + e.address));
+  return `<a class="btn sm" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${q}">📍 Apple Maps</a>
+  <a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">Google Maps</a>`; };
+const dayKey = iso => fmt(iso, { year: "numeric", month: "2-digit", day: "2-digit" });
+const toIso = (d, t) => new Date(d + "T" + (t || "09:00") + ":00").toISOString(); // local time of the phone
 function events() {
+  S.plans = S.plans || [];
+  const items = [
+    ...W.events.map((e, i) => ({ ...e, official: true, i })),
+    ...S.plans.map((p, i) => ({ ...p, official: false, i }))
+  ].sort((a, b) => new Date(a.start) - new Date(b.start));
+  const firstDay = new Date(W.events[0].start).toLocaleDateString("en-CA");
   let lastDay = "";
-  app.innerHTML = `<h2>Events</h2>` + W.events.map((e, i) => {
+  app.innerHTML = `<h2>Schedule 📅</h2>
+  <p class="muted">The wedding weekend is pinned here. Add your own plans — dinners, boat trips, whatever — and they'll show up in order.</p>` +
+  items.map(e => {
     const day = fmt(e.start, { weekday: "long", month: "long", day: "numeric" });
     const head = day !== lastDay ? `<h3 style="margin:14px 2px 8px;color:var(--teal-d)">${day}</h3>` : ""; lastDay = day;
-    return head + `<div class="card ev"><div class="ico">${e.icon}</div><div style="flex:1">
-      <h3>${esc(e.title)}</h3>
-      <div class="when">${fmt(e.start, { hour: "numeric", minute: "2-digit" })} – ${fmt(e.end, { hour: "numeric", minute: "2-digit" })}</div>
-      <div><b>${esc(e.place)}</b><div class="muted">${esc(e.address)}</div></div>
-      <p>${esc(e.notes || "")}</p>
-      <div class="row"><a class="btn sm" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${encodeURIComponent(e.place + " " + e.address)}">📍 Directions</a>
-      <button class="btn sm ghost" data-ics="${i}">➕ Add to Calendar</button></div></div></div>`;
-  }).join("");
+    const time = fmt(e.start, { hour: "numeric", minute: "2-digit" }) + (e.end ? " – " + fmt(e.end, { hour: "numeric", minute: "2-digit" }) : "");
+    return head + `<div class="card ev ${e.official ? "" : "mine"}"><div class="ico">${e.icon || "📝"}</div><div style="flex:1">
+      <h3>${esc(e.title)} ${e.official ? "" : '<span class="tag">My plan</span>'}</h3>
+      <div class="when">${time}</div>
+      ${e.place ? `<div><b>${esc(e.place)}</b><div class="muted">${esc(e.address || "")}</div></div>` : ""}
+      ${e.notes ? `<p>${esc(e.notes)}</p>` : ""}
+      <div class="row">${e.place ? mapLinks(e) : ""}
+      <button class="btn sm ghost" data-ics="${e.official ? "o" : "p"}${e.i}">➕ Calendar</button>
+      ${e.official ? "" : `<button class="btn sm coral" data-del="${e.i}">Remove</button>`}</div></div></div>`;
+  }).join("") + `
+  <div class="card" style="margin-top:18px"><h3>➕ Add my own plan</h3>
+    <div class="form">
+      <input type="text" id="pt" placeholder="What? (e.g. Snorkel trip)">
+      <div class="row" style="flex-wrap:nowrap"><input type="date" id="pd" value="${firstDay}"><input type="time" id="ptm" value="10:00"></div>
+      <input type="text" id="pp" placeholder="Where? (optional)">
+      <input type="text" id="pn" placeholder="Notes (optional)">
+      <button class="btn block" id="padd">Add to my schedule</button>
+    </div></div>`;
   app.querySelectorAll("[data-ics]").forEach(b => b.onclick = () => {
-    const ev = W.events[b.dataset.ics];
-    download(new Blob([ics(ev)], { type: "text/calendar" }), ev.title.replace(/\W+/g, "-") + ".ics");
+    const k = b.dataset.ics, ev = (k[0] === "o" ? W.events : S.plans)[+k.slice(1)]; ev.end = ev.end || new Date(new Date(ev.start).getTime() + 36e5).toISOString();
+    download(new Blob([ics({ ...ev, address: ev.address || "" })], { type: "text/calendar" }), ev.title.replace(/\W+/g, "-") + ".ics");
   });
+  app.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { S.plans.splice(+b.dataset.del, 1); save(); events(); });
+  $("#padd").onclick = () => {
+    const title = $("#pt").value.trim(), d = $("#pd").value; if (!title || !d) return toast("Add a title and date");
+    const start = toIso(d, $("#ptm").value), place = $("#pp").value.trim();
+    S.plans.push({ title, start, end: new Date(new Date(start).getTime() + 36e5).toISOString(), place, address: "", notes: $("#pn").value.trim(), icon: "📝" });
+    save(); toast("Added!"); events();
+  };
 }
 
 /* ---------- PHOTO BOOTH ---------- */
