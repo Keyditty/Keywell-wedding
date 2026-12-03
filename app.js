@@ -24,13 +24,34 @@ const delPhoto = id => dbOp("readwrite", s => s.delete(id));
 const getPhoto = id => dbOp("readonly", s => s.get(id));
 
 /* ---------- helpers ---------- */
-const points = () => {
+// Two separate scores: "party" points (quizzes + challenges) and the scavenger hunt score.
+const partyPts = () => {
   let p = 0;
   W.quizzes.forEach(q => { const r = S.quiz[q.id]; if (r) p += r.score * q.points; });
   W.challenges.forEach(c => { if (S.chal[c.id]) p += c.points; });
-  W.hunt.clues.forEach(c => { if (S.hunt[c.id]) p += c.points; });
   return p;
 };
+const huntPts = () => W.hunt.clues.reduce((p, c) => p + (S.hunt[c.id] ? c.points : 0), 0);
+const photoCount = async () => (await allPhotos()).filter(p => p.kind === "booth").length;
+const BADGES = [
+  ["🧠", "Trivia Whiz", "Ace every quiz", () => W.quizzes.every(q => (S.quiz[q.id] || {}).score === q.questions.length)],
+  ["💑", "Knows the Couple", "Perfect on the couple quiz", () => { const q = W.quizzes[0], r = S.quiz[q.id]; return !!r && r.score === q.questions.length; }],
+  ["🌴", "Local Expert", "3+ right on Key West trivia", () => (S.quiz.kw || {}).score >= 3],
+  ["🎉", "Party Starter", "Finish 3 challenges", () => W.challenges.filter(c => S.chal[c.id]).length >= 3],
+  ["💃", "Dance Floor Legend", "Finish every challenge", () => W.challenges.every(c => S.chal[c.id])],
+  ["🧭", "Explorer", "Solve 3 hunt clues", () => W.hunt.clues.filter(c => S.hunt[c.id]).length >= 3],
+  ["🏴‍☠️", "Treasure Hunter", "Solve the whole hunt", () => W.hunt.clues.every(c => S.hunt[c.id])],
+  ["📸", "Shutterbug", "Take 5 booth photos", (n) => n >= 5]
+];
+const earnedBadges = n => BADGES.filter(b => b[3](n));
+// Scavenger hunt: same clues for everyone, personal order (stable per phone). Final clue is always last.
+function huntOrder() {
+  if (!S.seed) { S.seed = 1 + Math.floor(Math.random() * 2 ** 31); save(); }
+  let t = S.seed; const rnd = () => { t = (t + 0x6D2B79F5) | 0; let r = Math.imul(t ^ t >>> 15, 1 | t); r = r + Math.imul(r ^ r >>> 7, 61 | r) ^ r; return ((r ^ r >>> 14) >>> 0) / 4294967296; };
+  const mid = W.hunt.clues.filter(c => !c.final), fin = W.hunt.clues.filter(c => c.final);
+  for (let i = mid.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [mid[i], mid[j]] = [mid[j], mid[i]]; }
+  return [...mid, ...fin];
+}
 const TZ = "America/New_York"; // everything is shown in Key West time, wherever the phone is
 const fmt = (iso, o) => new Date(iso).toLocaleString("en-US", { timeZone: TZ, ...o });
 const ics = ev => {
@@ -52,7 +73,7 @@ const stopCam = () => { if (mapObj) { mapObj.remove(); mapObj = null; } camOff()
 const camOff = () => { if (cam.stream) { cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; } };
 
 /* ---------- router ---------- */
-const views = { home, events, map, booth, play, hunt };
+const views = { home, events, map, booth: () => (boothOpen() ? booth() : boothLocked()), play, hunt };
 let current = "home";
 function go(v) {
   stopCam(); current = v;
@@ -75,7 +96,9 @@ function home() {
   ${S.name && !S.editName ? `<h2>Hi ${esc(S.name)}! 👋 <button class="btn sm ghost" id="chg">Change name</button></h2>` : `<div class="card"><b>What's your name?</b><p class="muted">So we can keep your score and photos.</p>
     <div class="row" style="flex-wrap:nowrap"><input type="text" id="nm" placeholder="Your name" value="${esc(S.name || "")}" autocomplete="given-name" style="flex:1"><button class="btn" id="nmb">Save</button></div></div>`}
   <p>${esc(W.welcome)}</p>
-  <div class="card score"><div><small>YOUR SCORE</small><br><b>${points()}</b> pts</div><div style="font-size:2.2rem">🏆</div></div>
+  <div class="grid" style="margin-bottom:12px"><div class="score" style="margin:0"><div><small>PARTY POINTS</small><br><b>${partyPts()}</b></div><div style="font-size:1.8rem">🏆</div></div>
+  <div class="score" style="margin:0;background:linear-gradient(90deg,var(--coral),#e0407f)"><div><small>HUNT SCORE</small><br><b>${huntPts()}</b></div><div style="font-size:1.8rem">🧭</div></div></div>
+  <button class="btn block coral" id="rep">📄 Send my scores (PDF)</button>
   <div class="grid">
     <button class="tile" data-go="events"><span class="e">📅</span><b>Schedule</b><small>Events, maps &amp; your plans</small></button>
     <button class="tile" data-go="map"><span class="e">🗺️</span><b>Map</b><small>Ceremony, dinner &amp; stays</small></button>
@@ -88,6 +111,7 @@ function home() {
   const img = new Image(); img.onload = () => { $("#hp").innerHTML = ""; $("#hp").appendChild(img); }; img.src = W.couplePhoto;
   app.querySelectorAll("[data-go]").forEach(t => t.onclick = () => go(t.dataset.go));
   const nb = $("#nmb"); if (nb) { const sv = () => { const v = $("#nm").value.trim(); if (v) { S.name = v; S.editName = false; save(); home(); } }; nb.onclick = sv; $("#nm").onkeydown = e => e.key === "Enter" && sv(); }
+  const rp = $("#rep"); if (rp) rp.onclick = sendReport;
   const ch = $("#chg"); if (ch) ch.onclick = () => { S.editName = true; home(); };
   clearInterval(timer);
   const tick = () => { const c = $("#count"); if (!c) return clearInterval(timer);
@@ -182,8 +206,21 @@ function map() {
   draw();
 }
 
+/* ---------- PHOTO BOOTH LOCK (opens on the wedding day) ---------- */
+const boothOpen = () => S.boothUnlocked || Date.now() >= new Date(W.boothOpensAt);
+function boothLocked() {
+  app.innerHTML = `<h2>Photo Booth 📸</h2><div class="card" style="text-align:center;padding:34px 20px">
+    <div style="font-size:3.4rem" id="lk">🔒</div><h3 style="margin:10px 0 6px">Opens on the wedding day!</h3>
+    <p class="muted">The photo booth unlocks ${fmt(W.boothOpensAt, { weekday: "long", month: "long", day: "numeric" })}, Key West time. Dress up and get ready to strike a pose.</p>
+    <div class="count" id="bc" style="color:var(--ink)"></div></div>`;
+  let taps = 0; $("#lk").onclick = () => { if (++taps >= 5) { S.boothUnlocked = true; save(); toast("Host preview unlocked"); go("booth"); } }; // 5 taps = host test mode
+  const tick = () => { const c = $("#bc"); if (!c) return; let d = Math.max(0, new Date(W.boothOpensAt) - Date.now()) / 1000;
+    c.innerHTML = [["Days", d / 86400], ["Hours", d % 86400 / 3600], ["Min", d % 3600 / 60]].map(([l, v]) => `<div style="background:#22b57322"><b>${Math.floor(v)}</b><small>${l}</small></div>`).join(""); };
+  tick();
+}
+
 /* ---------- PHOTO BOOTH ---------- */
-const cam = { stream: null, facing: "user", stickers: [], sel: -1, frame: "sunset", file: false };
+const cam = { stream: null, facing: "user", stickers: [], sel: -1, frame: "sunset", file: false, set: 0 };
 function booth() {
   app.innerHTML = `<h2>Photo Booth 📸</h2>
   <div class="stage" id="stage">
@@ -199,16 +236,22 @@ function booth() {
   <button class="shutter" id="snap" aria-label="Take photo"></button>
   <div class="chips" id="frames"></div>
   <b>Props</b> <span class="muted">— tap to add, drag to move</span>
-  <div class="shelf" id="props">${W.stickers.map(s => `<button data-s="${s}">${s}</button>`).join("")}</div>
-  <div class="shelf txt" id="banners">${W.banners.map(s => `<button data-b="${esc(s)}">${esc(s)}</button>`).join("")}</div>
+  <div class="chips" id="sets">${W.propSets.map((p, i) => `<button class="chip ${i === cam.set ? "on" : ""}" data-set="${i}">${esc(p.name)}</button>`).join("")}</div>
+  <div class="shelf" id="props"></div><div class="shelf txt" id="banners"></div>
   <div class="row" id="selbar"></div>
   <h3 style="margin-top:20px">My Photos</h3><div class="gal" id="gal"></div>`;
   renderFrames(); renderStickers(); renderGallery();
   $("#start").onclick = startCam; $("#flip").onclick = () => { cam.facing = cam.facing === "user" ? "environment" : "user"; startCam(); };
   $("#snap").onclick = snap;
   $("#pick").onchange = e => { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.onload = () => { cam.file = img; $("#ph").hidden = true; $("#vid").hidden = true; drawFileBg(); }; img.src = URL.createObjectURL(f); };
+  const shelves = () => { const ps = W.propSets[cam.set];
+    $("#props").innerHTML = ps.props.map(s => `<button data-s="${s}">${s}</button>`).join("");
+    $("#banners").innerHTML = ps.banners.map(s => `<button data-b="${esc(s)}">${esc(s)}</button>`).join("");
+    $("#sets").querySelectorAll(".chip").forEach((c, i) => c.classList.toggle("on", i === cam.set)); };
+  shelves();
+  $("#sets").onclick = e => { const b = e.target.closest("button"); if (b) { cam.set = +b.dataset.set; shelves(); } };
   $("#props").onclick = e => { const b = e.target.closest("button"); if (b) addSticker({ t: b.dataset.s, size: 0.16 }); };
-  $("#banners").onclick = e => { const b = e.target.closest("button"); if (b) addSticker({ t: b.dataset.b, size: 0.07, banner: true }); };
+  $("#banners").onclick = e => { const b = e.target.closest("button"); if (b) addSticker({ t: b.dataset.b, size: Math.min(0.07, 1.5 / b.dataset.b.length), banner: true }); };
   setupDrag();
   if (cam.stream) startCam();
 }
@@ -308,10 +351,10 @@ function showPhotoWithDelete(p) {
 let playTab = "quiz";
 function play() {
   app.innerHTML = `<h2>Play 🎯</h2>
-  <div class="score"><div><small>YOUR SCORE</small><br><b>${points()}</b> pts</div><div style="font-size:2rem">🏆</div></div>
-  <div class="seg"><button data-t="quiz" class="${playTab === "quiz" ? "on" : ""}">Quizzes</button><button data-t="chal" class="${playTab === "chal" ? "on" : ""}">Challenges</button></div><div id="pb"></div>`;
+  <div class="score"><div><small>PARTY POINTS</small><br><b>${partyPts()}</b> pts</div><div style="font-size:2rem">🏆</div></div>
+  <div class="seg"><button data-t="quiz" class="${playTab === "quiz" ? "on" : ""}">Quizzes</button><button data-t="chal" class="${playTab === "chal" ? "on" : ""}">Challenges</button><button data-t="badge" class="${playTab === "badge" ? "on" : ""}">Badges</button></div><div id="pb"></div>`;
   app.querySelectorAll(".seg button").forEach(b => b.onclick = () => { playTab = b.dataset.t; play(); });
-  playTab === "quiz" ? quizList() : challenges();
+  playTab === "quiz" ? quizList() : playTab === "chal" ? challenges() : badges();
 }
 function quizList() {
   $("#pb").innerHTML = W.quizzes.map(q => { const r = S.quiz[q.id];
@@ -341,12 +384,50 @@ function challenges() {
   app.querySelectorAll("[data-c]").forEach(d => d.onclick = () => { const id = d.dataset.c; S.chal[id] = !S.chal[id]; save(); if (S.chal[id]) toast("Nice! 🎉"); play(); });
 }
 
+async function badges() {
+  const n = await photoCount(), got = earnedBadges(n).map(b => b[1]);
+  $("#pb").innerHTML = `<p class="muted">${got.length} of ${BADGES.length} earned</p><div class="grid">` + BADGES.map(b => `<div class="card" style="text-align:center;${got.includes(b[1]) ? "" : "opacity:.4;filter:grayscale(1)"}"><div style="font-size:2.2rem">${b[0]}</div><b>${b[1]}</b><div class="muted">${b[2]}</div></div>`).join("") + `</div>`;
+}
+
+/* ---------- PDF SCORE REPORT ---------- */
+async function sendReport() {
+  try { await buildReport(); } catch (e) { console.error(e); toast("Couldn't make the PDF — try again"); }
+}
+async function buildReport() {
+  if (!window.jspdf) return toast("PDF tool didn't load — check your connection");
+  const n = await photoCount(), { jsPDF } = window.jspdf, d = new jsPDF({ unit: "pt", format: "letter" });
+  const pw = 612; let y = 0;
+  d.setFillColor(34, 181, 115); d.rect(0, 0, pw, 110, "F"); d.setFillColor(255, 95, 162); d.rect(0, 100, pw, 10, "F");
+  d.setTextColor(255); d.setFont("helvetica", "bold"); d.setFontSize(26); d.text(`${W.names[0]} & ${W.names[1]}'s Wedding`, 40, 52);
+  d.setFontSize(13); d.setFont("helvetica", "normal"); d.text(`${W.location}  |  Guest score report`, 40, 78);
+  d.setTextColor(20, 49, 58); y = 150;
+  const H = t => { d.setFont("helvetica", "bold"); d.setFontSize(15); d.setTextColor(18, 138, 85); d.text(t, 40, y); y += 8; d.setDrawColor(255, 95, 162); d.line(40, y, pw - 40, y); y += 20; d.setTextColor(20, 49, 58); };
+  const L = (l, r) => { if (y > 730) { d.addPage(); y = 50; } d.setFont("helvetica", "normal"); d.setFontSize(12); d.text(String(l), 46, y); d.setFont("helvetica", "bold"); d.text(String(r), pw - 46, y, { align: "right" }); y += 19; };
+  d.setFont("helvetica", "bold"); d.setFontSize(20); d.text(S.name || "Guest", 40, y); d.setFont("helvetica", "normal"); d.setFontSize(10);
+  d.text("Generated " + fmt(new Date().toISOString(), { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }), pw - 40, y, { align: "right" }); y += 34;
+  d.setFontSize(12); d.setFont("helvetica", "bold");
+  d.setFillColor(231, 248, 240); d.roundedRect(40, y - 18, 250, 62, 8, 8, "F"); d.text("PARTY POINTS", 52, y); d.setFontSize(26); d.text(String(partyPts()), 52, y + 30);
+  d.setFontSize(12); d.setFillColor(255, 232, 242); d.roundedRect(310, y - 18, 262, 62, 8, 8, "F"); d.text("SCAVENGER HUNT SCORE", 322, y); d.setFontSize(26); d.text(String(huntPts()), 322, y + 30); y += 78;
+  H("Quizzes");
+  W.quizzes.forEach(q => { const r = S.quiz[q.id]; L(q.title, r ? `${r.score}/${q.questions.length}  (+${r.score * q.points})` : "not played"); }); y += 8;
+  H("Challenges");
+  W.challenges.forEach(c => L((S.chal[c.id] ? "[x] " : "[ ] ") + c.title, S.chal[c.id] ? "+" + c.points : "-")); y += 8;
+  H("Scavenger hunt");
+  W.hunt.clues.forEach(c => L((S.hunt[c.id] ? "[x] " : "[ ] ") + c.title, S.hunt[c.id] ? "+" + c.points : "-")); y += 8;
+  H("Badges");
+  const eb = earnedBadges(n); if (!eb.length) L("None yet", ""); eb.forEach(b => L(b[1], b[2]));
+  const blob = d.output("blob"), f = new File([blob], `${(S.name || "guest").replace(/\W+/g, "-")}-wedding-scores.pdf`, { type: "application/pdf" });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: "My wedding scores" }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  download(blob, f.name); toast("PDF saved — send it to the couple!");
+}
+
 /* ---------- SCAVENGER HUNT ---------- */
 function hunt() {
-  const H = W.hunt, done = H.clues.filter(c => S.hunt[c.id]).length;
-  app.innerHTML = `<h2>Scavenger Hunt 🗺️</h2><p>${esc(H.intro)}</p>
+  const H = W.hunt, order = huntOrder(), done = order.filter(c => S.hunt[c.id]).length;
+  app.innerHTML = `<h2>Scavenger Hunt 🧭</h2><p>${esc(H.intro)}</p>
+  <div class="score" style="background:linear-gradient(90deg,var(--coral),#e0407f)"><div><small>HUNT SCORE (separate from party points)</small><br><b>${huntPts()}</b> pts</div><div style="font-size:2rem">🧭</div></div>
   <div class="muted">${done} of ${H.clues.length} found</div><div class="bar"><i style="width:${done / H.clues.length * 100}%"></i></div>` +
-  H.clues.map((c, i) => {
+  order.map((c, i) => {
     const isDone = !!S.hunt[c.id], locked = !isDone && i > done;
     return `<div class="card clue ${isDone ? "done" : ""} ${locked ? "locked" : ""}" data-i="${i}"><div class="row" style="flex-wrap:nowrap"><div class="n">${isDone ? "✓" : locked ? "🔒" : i + 1}</div>
       <div style="flex:1"><b>${locked ? "Locked" : esc(c.title)}</b></div><div class="pts">+${c.points}</div></div>

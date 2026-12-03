@@ -66,8 +66,16 @@ window.WEDDING = {
   ],
 
   // ---------- PHOTO BOOTH ----------
-  stickers: ["🕶️","🌺","🦩","🥥","🍹","👑","💍","🌴","🐚","⚓","🎩","🎀","🍋","🐠","🦀","💐","🥂","❤️","⭐","🎉"],
-  banners: ["Just Married!", "Key West Wedding", "Cheers!", "Island Time", "Kiss the Bride"],
+  // The booth stays locked until this moment (Key West time) — guests see a countdown.
+  boothOpensAt: "2026-12-11T00:00:00-05:00",
+  propSets: [
+    { name: "Wedding", props: ["👰","🤵","💍","💐","🥂","🍾","🎂","💒","🕊️","👑","🎩","🎀","💃","🕺","❤️","🤍"],
+      banners: ["Just Married!", "Toni + Matthew", "Team Toni", "Team Matthew", "Cheers!", "Here Comes the Bride"] },
+    { name: "Step Brothers", props: ["🛏️","🥁","🚁","🍷","🕶️","🎤","🎸","🥋","🏀","🧑‍🎤"],
+      banners: ["Prestige Worldwide", "Catalina Wine Mixer", "Did we just become best friends?", "Step Brothers"] },
+    { name: "Silly", props: ["🥸","🤪","😎","🦄","🍕","🎭","🤡","🦩","🥥","🍹","🌴","🐚"],
+      banners: ["Island Time", "No Shoes No Problem", "Cheers!"] }
+  ],
 
   // ---------- QUIZZES ----------
   quizzes: [
@@ -101,7 +109,7 @@ window.WEDDING = {
   // type "photo": guest snaps a photo as proof.
   // type "code":  guest enters a secret word found at the spot (set code).
   hunt: {
-    intro: "Follow the clues around Key West! Solve each one in order. Some need a photo as proof, some need a secret word you'll find at the spot.",
+    intro: "Follow the clues around Key West! Everyone gets the same hunt but in a different order. Solve each one as it unlocks. Some need a photo as proof, some need a secret word you'll find at the spot.",
     clues: [
       { id: "h1", title: "The Southernmost Point", type: "photo", points: 20,
         clue: "Start where the continental U.S. ends. A giant painted buoy marks the spot — 90 miles to Cuba!",
@@ -115,7 +123,7 @@ window.WEDDING = {
       { id: "h4", title: "Sunset Celebration", type: "photo", points: 20,
         clue: "Every evening the whole island gathers at the harbor to applaud the sky. Capture the show.",
         hint: "Mallory Square, about an hour before sundown." },
-      { id: "h5", title: "The Final Treasure", type: "code", code: "forever", points: 30,
+      { id: "h5", title: "The Final Treasure", type: "code", final: true, code: "forever", points: 30,
         clue: "Find the couple at the reception — they'll whisper the final secret word to you.",
         hint: "Ask Toni!" }
     ]
