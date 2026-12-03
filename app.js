@@ -267,7 +267,7 @@ function booth() {
   <div class="chips" id="frames"></div>
   <b>Props</b> <span class="muted">— tap to add, drag to move</span>
   <div class="chips" id="sets">${W.propSets.map((p, i) => `<button class="chip ${i === cam.set ? "on" : ""}" data-set="${i}">${esc(p.name)}</button>`).join("")}</div>
-  <div class="shelf" id="props"></div><div class="shelf txt" id="banners"></div>
+  <div class="shelf" id="props"></div><div class="shelf txt" id="banners"></div><div class="shelf txt" id="bubbles" hidden></div>
   <div class="row" id="selbar"></div>
   <h3 style="margin-top:20px">My Photos</h3><div class="gal" id="gal"></div>`;
   renderFrames(); renderStickers(); renderGallery();
@@ -277,10 +277,12 @@ function booth() {
   const shelves = () => { const ps = W.propSets[cam.set];
     $("#props").innerHTML = ps.props.map(s => `<button data-s="${s}">${s}</button>`).join("");
     $("#banners").innerHTML = ps.banners.map(s => `<button data-b="${esc(s)}">${esc(s)}</button>`).join("");
+    const bb = $("#bubbles"); bb.hidden = !ps.bubbles; bb.innerHTML = (ps.bubbles || []).map(q => `<button data-q="${esc(q)}">💬 ${esc(q)}</button>`).join("");
     $("#sets").querySelectorAll(".chip").forEach((c, i) => c.classList.toggle("on", i === cam.set)); };
   shelves();
   $("#sets").onclick = e => { const b = e.target.closest("button"); if (b) { cam.set = +b.dataset.set; shelves(); } };
   $("#props").onclick = e => { const b = e.target.closest("button"); if (b) addSticker({ t: b.dataset.s, size: 0.16 }); };
+  $("#bubbles").onclick = e => { const b = e.target.closest("button"); if (b) addSticker({ t: b.dataset.q, size: 0.05, bubble: true }); };
   $("#banners").onclick = e => { const b = e.target.closest("button"); if (b) addSticker({ t: b.dataset.b, size: Math.min(0.07, 1.5 / b.dataset.b.length), banner: true }); };
   setupDrag();
   if (cam.stream) startCam();
@@ -309,12 +311,13 @@ function applyFrame() {
   const c = $("#cap"); c.hidden = cam.frame !== "polaroid"; c.textContent = capText();
 }
 const capText = () => `${W.names[0]} & ${W.names[1]} · Key West`;
-function addSticker(s) { Object.assign(s, { x: 0.5, y: 0.45, rot: 0 }); cam.stickers.push(s); cam.sel = cam.stickers.length - 1; renderStickers(); }
+const wrap = t => { const out = []; let line = ""; t.split(" ").forEach(w => { if (line && (line + " " + w).length > 17) { out.push(line); line = w; } else line = line ? line + " " + w : w; }); out.push(line); return out; };
+function addSticker(s) { Object.assign(s, { x: 0.5 + (Math.random() - .5) * .25, y: 0.45 + (Math.random() - .5) * .3, rot: 0 }); cam.stickers.push(s); cam.sel = cam.stickers.length - 1; renderStickers(); }
 function renderStickers() {
   const st = $("#stage"); st.querySelectorAll(".stk").forEach(n => n.remove());
   const w = st.clientWidth || 300;
   cam.stickers.forEach((s, i) => {
-    const n = document.createElement("div"); n.className = "stk" + (i === cam.sel ? " sel" : ""); n.dataset.i = i; n.textContent = s.t;
+    const n = document.createElement("div"); n.className = "stk" + (s.bubble ? " bubble" : "") + (i === cam.sel ? " sel" : ""); n.dataset.i = i; n.textContent = s.bubble ? wrap(s.t).join("\n") : s.t;
     n.style.cssText = `left:${s.x * 100}%;top:${s.y * 100}%;font-size:${s.size * w}px;transform:translate(-50%,-50%) rotate(${s.rot}deg)` + (s.banner ? ";background:#ff5fa2;color:#fff;padding:.25em .7em;border-radius:.4em;font-family:'Snell Roundhand','Brush Script MT',cursive" : "");
     st.appendChild(n);
   });
@@ -354,7 +357,14 @@ async function snap() {
   // stickers (positions are relative to the stage, which is 3:4 too)
   cam.stickers.forEach(s => {
     const px = s.size * W_; x.save(); x.translate(s.x * W_, s.y * H_); x.rotate(s.rot * Math.PI / 180); x.textAlign = "center"; x.textBaseline = "middle";
-    if (s.banner) { x.font = `800 ${px}px "Snell Roundhand","Brush Script MT",cursive`; const tw = x.measureText(s.t).width, pw = px * .7, ph = px * .5;
+    if (s.bubble) { const ls = wrap(s.t), lh = px * 1.15; x.font = `800 ${px}px -apple-system,"Helvetica Neue",Arial,sans-serif`;
+      const tw = Math.max(...ls.map(l => x.measureText(l).width)), pw = px * .7, ph = px * .5, bw = tw + pw * 2, bh = ls.length * lh + ph * 2;
+      x.fillStyle = "#fff"; x.strokeStyle = "#14313a"; x.lineWidth = px * .1; x.lineJoin = "round";
+      x.beginPath(); x.roundRect(-bw / 2, -bh / 2, bw, bh, px * .8); x.fill(); x.stroke();
+      const tx = -bw / 2 + bw * .22; x.beginPath(); x.moveTo(tx, bh / 2 - 1); x.lineTo(tx + px * .4, bh / 2 - 1); x.lineTo(tx + px * .1, bh / 2 + px * .5); x.closePath(); x.fill();
+      x.beginPath(); x.moveTo(tx, bh / 2); x.lineTo(tx + px * .1, bh / 2 + px * .5); x.lineTo(tx + px * .4, bh / 2); x.stroke();
+      x.fillStyle = "#14313a"; ls.forEach((l, k) => x.fillText(l, 0, -bh / 2 + ph + lh * (k + .5))); }
+    else if (s.banner) { x.font = `800 ${px}px "Snell Roundhand","Brush Script MT",cursive`; const tw = x.measureText(s.t).width, pw = px * .7, ph = px * .5;
       x.fillStyle = "#ff5fa2"; x.beginPath(); x.roundRect(-tw / 2 - pw, -px / 2 - ph / 2, tw + pw * 2, px + ph, px * .3); x.fill(); x.fillStyle = "#fff"; x.fillText(s.t, 0, 0); }
     else { x.font = `${px}px sans-serif`; x.shadowColor = "#0006"; x.shadowBlur = 8; x.fillText(s.t, 0, 0); }
     x.restore();

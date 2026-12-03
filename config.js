@@ -74,6 +74,11 @@ window.WEDDING = {
       banners: ["Prestige Worldwide", "Catalina Wine Mixer", "Did we just become best friends?", "Step Brothers"] },
     { name: "Key West", props: ["🐓","🐈","🍋","🌅","🏝️","⚓","🐚","🦀","🐠","🌊","🛥️","🎺"],
       banners: ["Conch Republic", "90 Miles to Cuba", "Mile Marker 0", "Southernmost Wedding", "Sunset Squad"] },
+    { name: "SpongeBob", props: ["🧽","🍍","🍔","🦀","🐌","🐙","⭐","💭","🪼","🐿️","🦑","🐟"],
+      banners: ["Best Friends Forever", "Bikini Bottom Bride"],
+      // Speech bubbles with quotes — swap in your family's favorites!
+      bubbles: ["I'm ready!", "Is mayonnaise an instrument?", "Barnacles!", "Oh, tartar sauce!",
+        "F is for friends who do stuff together", "I'm a Goofy Goober!", "Tentacles!", "Imagination!", "I'm ready... to say I do!"] },
     { name: "Silly", props: ["🥸","🤪","😎","🦄","🍕","🎭","🤡","🦩","🥥","🍹","🌴","🐚"],
       banners: ["Island Time", "No Shoes No Problem", "Cheers!"] }
   ],

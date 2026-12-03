@@ -127,3 +127,5 @@ input[type=date],input[type=time]{font:inherit;padding:11px 12px;border-radius:1
 #map .ph{position:static;height:100%;display:grid;place-items:center}
 .pin span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-size:1.1rem;border:3px solid #fff;box-shadow:0 2px 6px #0005}
 #tabs button{font-size:.62rem}
+.stk.bubble{background:#fff;color:#14313a;border:.1em solid #14313a;padding:.5em .7em;border-radius:.8em;white-space:pre;text-align:center;line-height:1.15;font-weight:800;text-shadow:none;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+.stk.bubble::after{content:"";position:absolute;left:22%;bottom:-.5em;border:.2em solid transparent;border-top:.5em solid #14313a;border-bottom:0}
