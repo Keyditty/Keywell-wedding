@@ -64,8 +64,8 @@ window.WEDDING = {
       note: "1435 Simonton St, Key West, FL 33040. The Reach Key West, Curio Collection by Hilton.",
       mapQuery: "1435 Simonton St, Key West, FL 33040" },
     { name: "Hilton Garden Inn Key West — Olivia & Maddison", cat: "stay",   // no lat/lng yet = list only, no pin
-      note: "Hilton Garden Inn Key West / The Keys Collection, on North Roosevelt Blvd (US-1).",
-      mapQuery: "Hilton Garden Inn Key West / The Keys Collection" },
+      note: "3850 N Roosevelt Blvd, Key West, FL 33040. Hilton Garden Inn Key West / The Keys Collection.",
+      mapQuery: "3850 N Roosevelt Blvd, Key West, FL 33040" },
     // More lodging — add one per place, for example:
     // { name: "Hotel / rental name (guest names)", cat: "stay", lat: 24.55, lng: -81.80,
     //   note: "123 Example St — rooms for the Smith family", mapQuery: "123 Example St, Key West, FL" },
