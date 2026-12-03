@@ -70,8 +70,8 @@ function home() {
     <div class="where">${esc(W.location)} · ${fmt(W.date, { month: "long", day: "numeric", year: "numeric" })}</div>
     <div class="count" id="count"></div>
   </section>
-  ${S.name ? `<h2>Hi ${esc(S.name)}! 👋</h2>` : `<div class="card"><b>What's your name?</b><p class="muted">So we can keep your score and photos.</p>
-    <div class="row"><input type="text" id="nm" placeholder="Your name" style="flex:1"><button class="btn" id="nmb">Go</button></div></div>`}
+  ${S.name && !S.editName ? `<h2>Hi ${esc(S.name)}! 👋 <button class="btn sm ghost" id="chg">Change name</button></h2>` : `<div class="card"><b>What's your name?</b><p class="muted">So we can keep your score and photos.</p>
+    <div class="row" style="flex-wrap:nowrap"><input type="text" id="nm" placeholder="Your name" value="${esc(S.name || "")}" autocomplete="given-name" style="flex:1"><button class="btn" id="nmb">Save</button></div></div>`}
   <p>${esc(W.welcome)}</p>
   <div class="card score"><div><small>YOUR SCORE</small><br><b>${points()}</b> pts</div><div style="font-size:2.2rem">🏆</div></div>
   <div class="grid">
@@ -84,7 +84,8 @@ function home() {
   <p class="muted" style="text-align:center">Tip: tap Share ⬆️ → <b>Add to Home Screen</b> to install this app.</p>`;
   const img = new Image(); img.onload = () => { $("#hp").innerHTML = ""; $("#hp").appendChild(img); }; img.src = W.couplePhoto;
   app.querySelectorAll("[data-go]").forEach(t => t.onclick = () => go(t.dataset.go));
-  const nb = $("#nmb"); if (nb) nb.onclick = () => { const v = $("#nm").value.trim(); if (v) { S.name = v; save(); home(); } };
+  const nb = $("#nmb"); if (nb) { const sv = () => { const v = $("#nm").value.trim(); if (v) { S.name = v; S.editName = false; save(); home(); } }; nb.onclick = sv; $("#nm").onkeydown = e => e.key === "Enter" && sv(); }
+  const ch = $("#chg"); if (ch) ch.onclick = () => { S.editName = true; home(); };
   clearInterval(timer);
   const tick = () => { const c = $("#count"); if (!c) return clearInterval(timer);
     let d = Math.max(0, new Date(W.date) - Date.now()) / 1000;
