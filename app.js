@@ -102,11 +102,13 @@ $("#tabs").addEventListener("click", e => { const b = e.target.closest("button")
 
 /* ---------- HOME ---------- */
 let timer;
+// Collage tile layout: [left %, top px, width %, height px, rotation deg, z-index]
+const COLLAGE = [[3, 14, 40, 218, -5, 2], [40, 0, 29, 120, 4, 3], [58, 64, 38, 118, -3, 4], [36, 150, 28, 124, 5, 5], [64, 192, 31, 96, -4, 6]];
 function home() {
   const [a, b] = W.names;
   app.innerHTML = `
   <section class="hero">
-    <div class="photo" id="hp">🌺</div>
+    ${W.collage && W.collage.length ? `<div class="collage">${COLLAGE.map((p, i) => `<div class="ct" style="left:${p[0]}%;top:${p[1]}px;width:${p[2]}%;height:${p[3]}px;transform:rotate(${p[4]}deg);z-index:${p[5]}"><img src="${esc(W.collage[i % W.collage.length])}" alt="" onerror="this.remove()"></div>`).join("")}</div>` : `<div class="photo" id="hp">🌺</div>`}
     <h1>${esc(a)} &amp; ${esc(b)}</h1>
     <div class="where">${esc(W.location)} · ${fmt(W.date, { month: "long", day: "numeric", year: "numeric" })}</div>
     <div class="count" id="count"></div>
@@ -131,7 +133,7 @@ function home() {
   </div>
   <p class="muted" style="text-align:center;margin-top:22px">${esc(W.hashtag)}</p>
   <p class="muted" style="text-align:center">Tip: tap Share ⬆️ → <b>Add to Home Screen</b> to install this app.</p>`;
-  const img = new Image(); img.onload = () => { $("#hp").innerHTML = ""; $("#hp").appendChild(img); }; img.src = W.couplePhoto;
+  if ($("#hp")) { const img = new Image(); img.onload = () => { $("#hp").innerHTML = ""; $("#hp").appendChild(img); }; img.src = W.couplePhoto; }
   app.querySelectorAll("[data-go]").forEach(t => t.onclick = () => go(t.dataset.go));
   const nb = $("#nmb"); if (nb) { const sv = () => { const v = $("#nm").value.trim(); if (v) { S.name = v; S.editName = false; save(); home(); } }; nb.onclick = sv; $("#nm").onkeydown = e => e.key === "Enter" && sv(); }
   const rp = $("#rep"); if (rp) rp.onclick = sendReport;
@@ -284,13 +286,13 @@ function booth() {
   $("#snap").onclick = snap;
   $("#pick").onchange = e => { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.onload = () => { cam.file = img; $("#ph").hidden = true; $("#vid").hidden = true; drawFileBg(); }; img.src = URL.createObjectURL(f); };
   const shelves = () => { const ps = W.propSets[cam.set];
-    $("#props").innerHTML = ps.props.map(s => `<button data-s="${s}">${s}</button>`).join("");
+    $("#props").innerHTML = (ps.art || []).map(a => `<button data-art="${a}"><img src="${artUrl(a)}" alt="${a}"></button>`).join("") + ps.props.map(s => `<button data-s="${s}">${s}</button>`).join("");
     $("#banners").innerHTML = ps.banners.map(s => `<button data-b="${esc(s)}">${esc(s)}</button>`).join("");
     const bb = $("#bubbles"); bb.hidden = !ps.bubbles; bb.innerHTML = (ps.bubbles || []).map((q, i) => `<button data-qi="${i}">💬 ${esc(q.t || q)}</button>`).join("");
     $("#sets").querySelectorAll(".chip").forEach((c, i) => c.classList.toggle("on", i === cam.set)); };
   shelves();
   $("#sets").onclick = e => { const b = e.target.closest("button"); if (b) { cam.set = +b.dataset.set; shelves(); } };
-  $("#props").onclick = e => { const b = e.target.closest("button"); if (b) addSticker({ t: b.dataset.s, size: 0.16 }); };
+  $("#props").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.art) addSticker({ art: b.dataset.art, size: b.dataset.art === "spatula" || b.dataset.art === "pineapple" ? 0.22 : 0.3 }); else addSticker({ t: b.dataset.s, size: 0.16 }); };
   $("#bubbles").onclick = e => { const b = e.target.closest("button"); if (b) { const q = W.propSets[cam.set].bubbles[+b.dataset.qi]; addSticker({ t: q.t || q, size: q.size || 0.05, bubble: true, fill: q.fill }); } };
   $("#banners").onclick = e => { const b = e.target.closest("button"); if (b) addSticker({ t: b.dataset.b, size: Math.min(0.07, 1.5 / b.dataset.b.length), banner: true }); };
   setupDrag();
@@ -321,12 +323,14 @@ function applyFrame() {
 }
 const capText = () => `${W.names[0]} & ${W.names[1]} · Key West`;
 const wrap = t => { const out = []; let line = ""; t.split(" ").forEach(w => { if (line && (line + " " + w).length > 17) { out.push(line); line = w; } else line = line ? line + " " + w : w; }); out.push(line); return out; };
+const artCache = {};
+const artImg = id => artCache[id] || (artCache[id] = new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = artUrl(id); }));
 function addSticker(s) { Object.assign(s, { x: 0.5 + (Math.random() - .5) * .25, y: 0.45 + (Math.random() - .5) * .3, rot: 0 }); cam.stickers.push(s); cam.sel = cam.stickers.length - 1; renderStickers(); }
 function renderStickers() {
   const st = $("#stage"); st.querySelectorAll(".stk").forEach(n => n.remove());
   const w = st.clientWidth || 300;
   cam.stickers.forEach((s, i) => {
-    const n = document.createElement("div"); n.className = "stk" + (s.bubble ? " bubble" : "") + (i === cam.sel ? " sel" : ""); n.dataset.i = i; n.textContent = s.bubble ? wrap(s.t).join("\n") : s.t;
+    const n = document.createElement("div"); n.className = "stk" + (s.bubble ? " bubble" : "") + (i === cam.sel ? " sel" : ""); n.dataset.i = i; if (s.art) n.innerHTML = `<img src="${artUrl(s.art)}" style="width:${s.size * w}px;display:block;pointer-events:none" draggable="false">`; else n.textContent = s.bubble ? wrap(s.t).join("\n") : s.t;
     n.style.cssText = `left:${s.x * 100}%;top:${s.y * 100}%;font-size:${s.size * w}px;transform:translate(-50%,-50%) rotate(${s.rot}deg)` + (s.bubble && s.fill ? ";background:" + s.fill : "") + (s.banner ? ";background:#ff5fa2;color:#fff;padding:.25em .7em;border-radius:.4em;font-family:'Snell Roundhand','Brush Script MT',cursive" : "");
     st.appendChild(n);
   });
@@ -364,9 +368,10 @@ async function snap() {
   if (cam.frame === "polaroid") { x.fillStyle = "#fff"; x.fillRect(0, 0, W_, b); x.fillRect(0, 0, b, H_); x.fillRect(W_ - b, 0, b, H_); x.fillRect(0, H_ - b * 5.6, W_, b * 5.6);
     x.fillStyle = "#128a55"; x.font = `700 ${W_ * 0.06}px "Snell Roundhand","Brush Script MT",cursive`; x.textAlign = "center"; x.fillText(capText(), W_ / 2, H_ - b * 1.9); }
   // stickers (positions are relative to the stage, which is 3:4 too)
-  cam.stickers.forEach(s => {
+  for (const s of cam.stickers) {
     const px = s.size * W_; x.save(); x.translate(s.x * W_, s.y * H_); x.rotate(s.rot * Math.PI / 180); x.textAlign = "center"; x.textBaseline = "middle";
-    if (s.bubble) { const ls = wrap(s.t), lh = px * 1.15; x.font = `800 ${px}px -apple-system,"Helvetica Neue",Arial,sans-serif`;
+    if (s.art) { const im = await artImg(s.art), pw = s.size * W_, ph = pw * artAspect(s.art); x.shadowColor = "#0004"; x.shadowBlur = 10; x.drawImage(im, -pw / 2, -ph / 2, pw, ph); }
+    else if (s.bubble) { const ls = wrap(s.t), lh = px * 1.15; x.font = `800 ${px}px -apple-system,"Helvetica Neue",Arial,sans-serif`;
       const tw = Math.max(...ls.map(l => x.measureText(l).width)), pw = px * .7, ph = px * .5, bw = tw + pw * 2, bh = ls.length * lh + ph * 2;
       x.fillStyle = s.fill || "#fff"; x.strokeStyle = "#14313a"; x.lineWidth = px * .1; x.lineJoin = "round";
       x.beginPath(); x.roundRect(-bw / 2, -bh / 2, bw, bh, px * .8); x.fill(); x.stroke();
@@ -377,7 +382,7 @@ async function snap() {
       x.fillStyle = "#ff5fa2"; x.beginPath(); x.roundRect(-tw / 2 - pw, -px / 2 - ph / 2, tw + pw * 2, px + ph, px * .3); x.fill(); x.fillStyle = "#fff"; x.fillText(s.t, 0, 0); }
     else { x.font = `${px}px sans-serif`; x.shadowColor = "#0006"; x.shadowBlur = 8; x.fillText(s.t, 0, 0); }
     x.restore();
-  });
+  }
   const fl = document.createElement("div"); fl.className = "flash go"; document.body.appendChild(fl); setTimeout(() => fl.remove(), 400);
   c.toBlob(async blob => { await addPhoto(blob, "booth"); renderGallery(); showPhoto(blob); }, "image/jpeg", 0.92);
 }

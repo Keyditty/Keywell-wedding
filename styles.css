@@ -129,3 +129,7 @@ input[type=date],input[type=time]{font:inherit;padding:11px 12px;border-radius:1
 #tabs button{font-size:.62rem}
 .stk.bubble{background:#fff;color:#14313a;border:.1em solid #14313a;padding:.5em .7em;border-radius:.8em;white-space:pre;text-align:center;line-height:1.15;font-weight:800;text-shadow:none;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
 .stk.bubble::after{content:"";position:absolute;left:22%;bottom:-.5em;border:.2em solid transparent;border-top:.5em solid #14313a;border-bottom:0}
+.collage{position:relative;height:300px;max-width:380px;margin:0 auto 10px}
+.collage .ct{position:absolute;border:5px solid #fff;border-radius:6px;box-shadow:0 6px 16px #0005;overflow:hidden;background:#ffffff44}
+.collage .ct img{width:100%;height:100%;object-fit:cover;display:block}
+.shelf img{width:36px;height:36px;object-fit:contain;display:block;margin:auto}

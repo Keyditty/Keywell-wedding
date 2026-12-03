@@ -12,6 +12,8 @@ window.WEDDING = {
   // Drop your photos in /assets and set the filenames here.
   // (If a file is missing the app shows a tropical placeholder.)
   couplePhoto: "assets/couple.jpg",
+  // Cover collage (5 photos, in this order: big portrait, top, wide, square, small). Add/replace files in /assets.
+  collage: ["assets/collage-1.jpg", "assets/collage-2.jpg", "assets/collage-3.jpg", "assets/collage-4.jpg", "assets/collage-5.jpg"],
 
   // Our aisle song (links open the song in the guest's music app; audio itself isn't bundled — it's copyrighted).
   // To play a file you have the rights to, drop it in /assets and set file: "assets/song.mp3".
@@ -89,7 +91,7 @@ window.WEDDING = {
       banners: ["Prestige Worldwide", "Catalina Wine Mixer", "Did we just become best friends?", "Step Brothers"] },
     { name: "Key West", props: ["🐓","🐈","🍋","🌅","🏝️","⚓","🐚","🦀","🐠","🌊","🛥️","🎺"],
       banners: ["Conch Republic", "90 Miles to Cuba", "Mile Marker 0", "Southernmost Wedding", "Sunset Squad"] },
-    { name: "SpongeBob", props: ["🧽","🍍","🍔","🦀","🐌","🐙","⭐","💭","🪼","🐿️","🦑","🐟"],
+    { name: "SpongeBob", props: [], art: ["sponge","star","pineapple","burger","jelly","crab","spatula","flower","hat","bubbles"],
       banners: ["Best Friends Forever", "Bikini Bottom Bride"],
       // Speech bubbles with quotes — swap in your family's favorites!
       bubbles: [
