@@ -30,6 +30,9 @@ window.WEDDING = {
     { title: "Free Day on the Island", start: "2026-12-12T09:00:00-05:00", end: "2026-12-12T17:00:00-05:00",
       icon: "🌴", noMap: true,
       notes: "Explore Key West! Add your own plans below so everyone can see what you're up to." },
+    { title: "Scavenger Hunt", start: "2026-12-12T18:00:00-05:00", end: "2026-12-12T21:00:00-05:00",
+      icon: "🧭", noMap: true,
+      notes: "Your assignments are revealed at 6:00 PM in the app. No peeking!" },
     { title: "Farewell Brunch", start: "2026-12-13T10:30:00-05:00", end: "2026-12-13T12:30:00-05:00",
       place: "TBD", address: "Key West, FL", icon: "🥐", noMap: true,
       notes: "Last hugs and mimosas. (Place to be announced.)" }
@@ -68,6 +71,8 @@ window.WEDDING = {
   // ---------- PHOTO BOOTH ----------
   // The booth stays locked until this moment (Key West time) — guests see a countdown.
   boothOpensAt: "2026-12-11T00:00:00-05:00",
+  // The scavenger hunt stays hidden ("No peeking!") until this moment (Key West time).
+  huntOpensAt: "2026-12-12T18:00:00-05:00",
   propSets: [
     { name: "Wedding", props: ["👰","🤵","💍","💐","🥂","🍾","🎂","💒","🕊️","👑","🎩","🎀","💃","🕺","❤️","🤍"],
       banners: ["Just Married!", "Toni + Matthew", "Team Toni", "Team Matthew", "Cheers!", "Here Comes the Bride"] },

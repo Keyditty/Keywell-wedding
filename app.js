@@ -73,7 +73,7 @@ const stopCam = () => { if (mapObj) { mapObj.remove(); mapObj = null; } camOff()
 const camOff = () => { if (cam.stream) { cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; } };
 
 /* ---------- router ---------- */
-const views = { home, events, map, booth: () => (boothOpen() ? booth() : boothLocked()), play, hunt };
+const views = { home, events, map, booth: () => (boothOpen() ? booth() : boothLocked()), play, hunt: () => (huntOpen() ? hunt() : huntLocked()) };
 let current = "home";
 function go(v) {
   stopCam(); current = v;
@@ -104,7 +104,7 @@ function home() {
     <button class="tile" data-go="map"><span class="e">🗺️</span><b>Map</b><small>Ceremony, dinner &amp; stays</small></button>
     <button class="tile" data-go="booth"><span class="e">📸</span><b>Photo Booth</b><small>Props &amp; frames</small></button>
     <button class="tile" data-go="play"><span class="e">🎯</span><b>Quizzes</b><small>&amp; challenges</small></button>
-    <button class="tile" data-go="hunt"><span class="e">🧭</span><b>Scavenger Hunt</b><small>Explore the island</small></button>
+    <button class="tile" data-go="hunt"><span class="e">🧭</span><b>Scavenger Hunt</b><small>${huntOpen() ? "Explore the island" : "Revealed Sat 6 PM 🙈"}</small></button>
   </div>
   <p class="muted" style="text-align:center;margin-top:22px">${esc(W.hashtag)}</p>
   <p class="muted" style="text-align:center">Tip: tap Share ⬆️ → <b>Add to Home Screen</b> to install this app.</p>`;
@@ -175,17 +175,18 @@ function events() {
 const CATS = { wedding: ["💍", "Wedding", "#ff5fa2"], eat: ["🍽️", "Eat", "#e8892b"], stay: ["🛏️", "Stay", "#22b573"], hunt: ["🧭", "Hunt", "#7b61ff"], info: ["ℹ️", "Info", "#3a8fd8"] };
 let mapObj = null, mapCat = "all";
 function map() {
-  const cats = [...new Set(W.places.map(p => p.cat))];
+  const PL = W.places.filter(p => p.cat !== "hunt" || huntOpen()); // hunt spots stay secret until the hunt opens
+  const cats = [...new Set(PL.map(p => p.cat))];
   app.innerHTML = `<h2>Map 🗺️</h2>
   <div class="chips" id="mchips"><button class="chip" data-c="all">All</button>${cats.map(k => `<button class="chip" data-c="${k}">${CATS[k][0]} ${CATS[k][1]}</button>`).join("")}</div>
   <div id="map"></div>
   <p class="muted" id="mnote"></p>
   <div id="plist"></div>
   ${W.info.length ? `<div class="card"><h3>Good to know</h3>${W.info.map(i => `<p>• ${esc(i)}</p>`).join("")}</div>` : ""}
-  ${W.places.some(p => p.cat === "stay") ? "" : `<div class="card"><b>🛏️ Where everyone is staying</b><p class="muted">Lodging pins will appear here soon.</p></div>`}`;
+  ${PL.some(p => p.cat === "stay") ? "" : `<div class="card"><b>🛏️ Where everyone is staying</b><p class="muted">Lodging pins will appear here soon.</p></div>`}`;
   const draw = () => {
     $("#mchips").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.c === mapCat));
-    const shown = W.places.filter(p => mapCat === "all" || p.cat === mapCat);
+    const shown = PL.filter(p => mapCat === "all" || p.cat === mapCat);
     $("#plist").innerHTML = shown.map(p => `<div class="card ev"><div class="ico" style="background:${CATS[p.cat][2]}22">${CATS[p.cat][0]}</div><div style="flex:1">
       <h3>${esc(p.name)}</h3><p>${esc(p.note || "")}</p><div class="row">${mapLinks(p)}</div></div></div>`).join("");
     if (!mapObj) return;
@@ -201,23 +202,27 @@ function map() {
   if (window.L) {
     mapObj = L.map("map", { zoomControl: true, attributionControl: true }).setView(W.mapCenter, 13);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(mapObj);
-    $("#mnote").textContent = W.places.some(p => p.approx) ? "Pin positions are approximate — tap Apple Maps or Google Maps below for turn-by-turn directions." : "";
+    $("#mnote").textContent = PL.some(p => p.approx) ? "Pin positions are approximate — tap Apple Maps or Google Maps below for turn-by-turn directions." : "";
   } else { $("#map").innerHTML = `<div class="ph" style="padding:30px;text-align:center">Map couldn't load. Use the Apple Maps / Google Maps buttons below.</div>`; }
   draw();
 }
 
 /* ---------- PHOTO BOOTH LOCK (opens on the wedding day) ---------- */
 const boothOpen = () => S.boothUnlocked || Date.now() >= new Date(W.boothOpensAt);
-function boothLocked() {
-  app.innerHTML = `<h2>Photo Booth 📸</h2><div class="card" style="text-align:center;padding:34px 20px">
-    <div style="font-size:3.4rem" id="lk">🔒</div><h3 style="margin:10px 0 6px">Opens on the wedding day!</h3>
-    <p class="muted">The photo booth unlocks ${fmt(W.boothOpensAt, { weekday: "long", month: "long", day: "numeric" })}, Key West time. Dress up and get ready to strike a pose.</p>
-    <div class="count" id="bc" style="color:var(--ink)"></div></div>`;
-  let taps = 0; $("#lk").onclick = () => { if (++taps >= 5) { S.boothUnlocked = true; save(); toast("Host preview unlocked"); go("booth"); } }; // 5 taps = host test mode
-  const tick = () => { const c = $("#bc"); if (!c) return; let d = Math.max(0, new Date(W.boothOpensAt) - Date.now()) / 1000;
+const huntOpen = () => S.huntUnlocked || Date.now() >= new Date(W.huntOpensAt);
+function lockScreen(title, emoji, headline, msg, opensAt, unlockKey, view) {
+  app.innerHTML = `<h2>${title}</h2><div class="card" style="text-align:center;padding:34px 20px">
+    <div style="font-size:3.4rem" id="lk">${emoji}</div><h3 style="margin:10px 0 6px">${headline}</h3>
+    <p class="muted">${msg}</p><div class="count" id="bc" style="color:var(--ink)"></div></div>`;
+  let taps = 0; $("#lk").onclick = () => { if (++taps >= 5) { S[unlockKey] = true; save(); toast("Host preview unlocked"); go(view); } }; // 5 taps = host test mode
+  const tick = () => { const c = $("#bc"); if (!c) return; const d = Math.max(0, new Date(opensAt) - Date.now()) / 1000;
     c.innerHTML = [["Days", d / 86400], ["Hours", d % 86400 / 3600], ["Min", d % 3600 / 60]].map(([l, v]) => `<div style="background:#22b57322"><b>${Math.floor(v)}</b><small>${l}</small></div>`).join(""); };
   tick();
 }
+const boothLocked = () => lockScreen("Photo Booth 📸", "🔒", "Opens on the wedding day!",
+  `The photo booth unlocks ${fmt(W.boothOpensAt, { weekday: "long", month: "long", day: "numeric" })}, Key West time. Dress up and get ready to strike a pose.`, W.boothOpensAt, "boothUnlocked", "booth");
+const huntLocked = () => lockScreen("Scavenger Hunt 🧭", "🙈", "No peeking!",
+  `Your scavenger hunt assignments will be revealed ${fmt(W.huntOpensAt, { weekday: "long", month: "long", day: "numeric" })} at ${fmt(W.huntOpensAt, { hour: "numeric", minute: "2-digit" })} (Key West time). It's a surprise — see you then!`, W.huntOpensAt, "huntUnlocked", "hunt");
 
 /* ---------- PHOTO BOOTH ---------- */
 const cam = { stream: null, facing: "user", stickers: [], sel: -1, frame: "sunset", file: false, set: 0 };
@@ -413,7 +418,7 @@ async function buildReport() {
   H("Challenges");
   W.challenges.forEach(c => L((S.chal[c.id] ? "[x] " : "[ ] ") + c.title, S.chal[c.id] ? "+" + c.points : "-")); y += 8;
   H("Scavenger hunt");
-  W.hunt.clues.forEach(c => L((S.hunt[c.id] ? "[x] " : "[ ] ") + c.title, S.hunt[c.id] ? "+" + c.points : "-")); y += 8;
+  if (!huntOpen()) L("Revealed on hunt day", ""); else W.hunt.clues.forEach(c => L((S.hunt[c.id] ? "[x] " : "[ ] ") + c.title, S.hunt[c.id] ? "+" + c.points : "-")); y += 8;
   H("Badges");
   const eb = earnedBadges(n); if (!eb.length) L("None yet", ""); eb.forEach(b => L(b[1], b[2]));
   const blob = d.output("blob"), f = new File([blob], `${(S.name || "guest").replace(/\W+/g, "-")}-wedding-scores.pdf`, { type: "application/pdf" });
