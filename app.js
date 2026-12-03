@@ -31,7 +31,25 @@ const partyPts = () => {
   W.challenges.forEach(c => { if (S.chal[c.id]) p += c.points; });
   return p;
 };
-const huntPts = () => W.hunt.clues.reduce((p, c) => p + (S.hunt[c.id] ? c.points : 0), 0);
+// The hunt is NOT in the app files. It ships encrypted (hunt.enc.json); the key (hunt-key.txt) is only
+// published to the site at reveal time, so nobody can read it before then — not even by viewing the source.
+let HUNT = null; try { HUNT = JSON.parse(localStorage.getItem("kw-hunt-data") || "null"); } catch (e) {}
+const huntClues = () => (HUNT ? HUNT.clues : []);
+const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function openHunt(key) {
+  try {
+    const enc = await (await fetch("hunt.enc.json", { cache: "no-store" })).json(), te = new TextEncoder();
+    const base = await crypto.subtle.importKey("raw", te.encode(key.trim()), "PBKDF2", false, ["deriveKey"]);
+    const k = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(enc.salt), iterations: enc.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(enc.iv) }, k, b64(enc.ct));
+    HUNT = JSON.parse(new TextDecoder().decode(pt)); localStorage.setItem("kw-hunt-data", JSON.stringify(HUNT)); return true;
+  } catch (e) { return false; }
+}
+async function loadHunt() {
+  if (HUNT) return true;
+  try { const r = await fetch("hunt-key.txt?" + Date.now(), { cache: "no-store" }); if (!r.ok) return false; return await openHunt(await r.text()); } catch (e) { return false; }
+}
+const huntPts = () => huntClues().reduce((p, c) => p + (S.hunt[c.id] ? c.points : 0), 0);
 const photoCount = async () => (await allPhotos()).filter(p => p.kind === "booth").length;
 const BADGES = [
   ["🧠", "Trivia Whiz", "Ace every quiz", () => W.quizzes.every(q => (S.quiz[q.id] || {}).score === q.questions.length)],
@@ -39,8 +57,8 @@ const BADGES = [
   ["🌴", "Local Expert", "3+ right on Key West trivia", () => (S.quiz.kw || {}).score >= 3],
   ["🎉", "Party Starter", "Finish 3 challenges", () => W.challenges.filter(c => S.chal[c.id]).length >= 3],
   ["💃", "Dance Floor Legend", "Finish every challenge", () => W.challenges.every(c => S.chal[c.id])],
-  ["🧭", "Explorer", "Solve 3 hunt clues", () => W.hunt.clues.filter(c => S.hunt[c.id]).length >= 3],
-  ["🏴‍☠️", "Treasure Hunter", "Solve the whole hunt", () => W.hunt.clues.every(c => S.hunt[c.id])],
+  ["🧭", "Explorer", "Solve 3 hunt clues", () => huntClues().filter(c => S.hunt[c.id]).length >= 3],
+  ["🏴‍☠️", "Treasure Hunter", "Solve the whole hunt", () => huntClues().length > 0 && huntClues().every(c => S.hunt[c.id])],
   ["📸", "Shutterbug", "Take 5 booth photos", (n) => n >= 5]
 ];
 const earnedBadges = n => BADGES.filter(b => b[3](n));
@@ -48,7 +66,7 @@ const earnedBadges = n => BADGES.filter(b => b[3](n));
 function huntOrder() {
   if (!S.seed) { S.seed = 1 + Math.floor(Math.random() * 2 ** 31); save(); }
   let t = S.seed; const rnd = () => { t = (t + 0x6D2B79F5) | 0; let r = Math.imul(t ^ t >>> 15, 1 | t); r = r + Math.imul(r ^ r >>> 7, 61 | r) ^ r; return ((r ^ r >>> 14) >>> 0) / 4294967296; };
-  const mid = W.hunt.clues.filter(c => !c.final), fin = W.hunt.clues.filter(c => c.final);
+  const mid = huntClues().filter(c => !c.final), fin = huntClues().filter(c => c.final);
   for (let i = mid.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [mid[i], mid[j]] = [mid[j], mid[i]]; }
   return [...mid, ...fin];
 }
@@ -175,7 +193,7 @@ function events() {
 const CATS = { wedding: ["💍", "Wedding", "#ff5fa2"], eat: ["🍽️", "Eat", "#e8892b"], stay: ["🛏️", "Stay", "#22b573"], hunt: ["🧭", "Hunt", "#7b61ff"], info: ["ℹ️", "Info", "#3a8fd8"] };
 let mapObj = null, mapCat = "all";
 function map() {
-  const PL = W.places.filter(p => p.cat !== "hunt" || huntOpen()); // hunt spots stay secret until the hunt opens
+  const PL = [...W.places, ...huntClues().filter(c => c.place).map(c => ({ ...c.place, cat: "hunt" }))]; // hunt spots only exist once the hunt is revealed
   const cats = [...new Set(PL.map(p => p.cat))];
   app.innerHTML = `<h2>Map 🗺️</h2>
   <div class="chips" id="mchips"><button class="chip" data-c="all">All</button>${cats.map(k => `<button class="chip" data-c="${k}">${CATS[k][0]} ${CATS[k][1]}</button>`).join("")}</div>
@@ -209,20 +227,27 @@ function map() {
 
 /* ---------- PHOTO BOOTH LOCK (opens on the wedding day) ---------- */
 const boothOpen = () => S.boothUnlocked || Date.now() >= new Date(W.boothOpensAt);
-const huntOpen = () => S.huntUnlocked || Date.now() >= new Date(W.huntOpensAt);
-function lockScreen(title, emoji, headline, msg, opensAt, unlockKey, view) {
+const huntOpen = () => !!HUNT;
+function lockScreen(title, emoji, headline, msg, opensAt, onHost) {
   app.innerHTML = `<h2>${title}</h2><div class="card" style="text-align:center;padding:34px 20px">
     <div style="font-size:3.4rem" id="lk">${emoji}</div><h3 style="margin:10px 0 6px">${headline}</h3>
     <p class="muted">${msg}</p><div class="count" id="bc" style="color:var(--ink)"></div></div>`;
-  let taps = 0; $("#lk").onclick = () => { if (++taps >= 5) { S[unlockKey] = true; save(); toast("Host preview unlocked"); go(view); } }; // 5 taps = host test mode
+  let taps = 0; $("#lk").onclick = () => { if (++taps >= 5) { taps = 0; onHost(); } }; // 5 taps = host test mode
   const tick = () => { const c = $("#bc"); if (!c) return; const d = Math.max(0, new Date(opensAt) - Date.now()) / 1000;
     c.innerHTML = [["Days", d / 86400], ["Hours", d % 86400 / 3600], ["Min", d % 3600 / 60]].map(([l, v]) => `<div style="background:#22b57322"><b>${Math.floor(v)}</b><small>${l}</small></div>`).join(""); };
   tick();
 }
 const boothLocked = () => lockScreen("Photo Booth 📸", "🔒", "Opens on the wedding day!",
-  `The photo booth unlocks ${fmt(W.boothOpensAt, { weekday: "long", month: "long", day: "numeric" })}, Key West time. Dress up and get ready to strike a pose.`, W.boothOpensAt, "boothUnlocked", "booth");
-const huntLocked = () => lockScreen("Scavenger Hunt 🧭", "🙈", "No peeking!",
-  `Your scavenger hunt assignments will be revealed ${fmt(W.huntOpensAt, { weekday: "long", month: "long", day: "numeric" })} at ${fmt(W.huntOpensAt, { hour: "numeric", minute: "2-digit" })} (Key West time). It's a surprise — see you then!`, W.huntOpensAt, "huntUnlocked", "hunt");
+  `The photo booth unlocks ${fmt(W.boothOpensAt, { weekday: "long", month: "long", day: "numeric" })}, Key West time. Dress up and get ready to strike a pose.`, W.boothOpensAt, () => { S.boothUnlocked = true; save(); toast("Host preview unlocked"); go("booth"); });
+let huntPoll;
+const huntLocked = () => {
+  lockScreen("Scavenger Hunt 🧭", "🙈", "No peeking!",
+    `Your scavenger hunt assignments are a secret until ${fmt(W.huntOpensAt, { weekday: "long", month: "long", day: "numeric" })} at ${fmt(W.huntOpensAt, { hour: "numeric", minute: "2-digit" })} (Key West time). They aren't even in the app yet — see you then!`, W.huntOpensAt,
+    () => { const c = $(".card"); c.insertAdjacentHTML("beforeend", `<div class="form" style="margin-top:14px"><input type="text" id="hk" placeholder="Host key (testing only)" autocapitalize="none"><button class="btn" id="hkb">Unlock</button></div>`);
+      $("#hkb").onclick = async () => { if (await openHunt($("#hk").value)) go("hunt"); else toast("That key didn't work"); }; });
+  const check = async () => { if (current !== "hunt") return clearInterval(huntPoll); if (await loadHunt()) { clearInterval(huntPoll); go("hunt"); } };
+  clearInterval(huntPoll); check(); huntPoll = setInterval(check, 30000);
+};
 
 /* ---------- PHOTO BOOTH ---------- */
 const cam = { stream: null, facing: "user", stickers: [], sel: -1, frame: "sunset", file: false, set: 0 };
@@ -394,6 +419,16 @@ async function badges() {
   $("#pb").innerHTML = `<p class="muted">${got.length} of ${BADGES.length} earned</p><div class="grid">` + BADGES.map(b => `<div class="card" style="text-align:center;${got.includes(b[1]) ? "" : "opacity:.4;filter:grayscale(1)"}"><div style="font-size:2.2rem">${b[0]}</div><b>${b[1]}</b><div class="muted">${b[2]}</div></div>`).join("") + `</div>`;
 }
 
+/* ---------- image helpers ---------- */
+function thumb(blob, max, q) { // -> {url (JPEG data URL), w, h}
+  return new Promise((res, rej) => { const u = URL.createObjectURL(blob), im = new Image();
+    im.onload = () => { const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+      const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h); URL.revokeObjectURL(u);
+      res({ url: c.toDataURL("image/jpeg", q), w, h, canvas: c }); };
+    im.onerror = rej; im.src = u; });
+}
+const toBlob = (c, q) => new Promise(r => c.toBlob(r, "image/jpeg", q));
+
 /* ---------- PDF SCORE REPORT ---------- */
 async function sendReport() {
   try { await buildReport(); } catch (e) { console.error(e); toast("Couldn't make the PDF — try again"); }
@@ -418,7 +453,15 @@ async function buildReport() {
   H("Challenges");
   W.challenges.forEach(c => L((S.chal[c.id] ? "[x] " : "[ ] ") + c.title, S.chal[c.id] ? "+" + c.points : "-")); y += 8;
   H("Scavenger hunt");
-  if (!huntOpen()) L("Revealed on hunt day", ""); else W.hunt.clues.forEach(c => L((S.hunt[c.id] ? "[x] " : "[ ] ") + c.title, S.hunt[c.id] ? "+" + c.points : "-")); y += 8;
+  if (!huntOpen()) L("Not revealed yet", ""); else huntClues().forEach(c => L((S.hunt[c.id] ? "[x] " : "[ ] ") + c.title, S.hunt[c.id] ? "+" + c.points : "-")); y += 8;
+  if (huntOpen()) { // tiny proof photos (about 200px, heavy JPEG compression) so the PDF stays small
+    const done = huntClues().filter(c => S.hunt[c.id] && S.hunt[c.id].photo);
+    if (done.length) { y += 8; if (y > 590) { d.addPage(); y = 50; } H("Hunt photo proof"); let col = 0, rowH = 0; const cw = 168, gap = 12;
+      for (const c of done) { const ph = await getPhoto(S.hunt[c.id].photo); if (!ph) continue; const t = await thumb(ph.blob, 220, 0.5);
+        const w = cw, h = Math.min(130, Math.round(cw * t.h / t.w)); if (col === 0 && y + h + 24 > 740) { d.addPage(); y = 50; }
+        const x = 40 + col * (cw + gap); d.addImage(t.url, "JPEG", x, y, w, h); d.setFontSize(9); d.setFont("helvetica", "normal"); d.text(c.title.slice(0, 32), x, y + h + 12);
+        rowH = Math.max(rowH, h + 22); if (++col === 3) { col = 0; y += rowH + 6; rowH = 0; } }
+      if (col) y += rowH + 6; y += 6; } }
   H("Badges");
   const eb = earnedBadges(n); if (!eb.length) L("None yet", ""); eb.forEach(b => L(b[1], b[2]));
   const blob = d.output("blob"), f = new File([blob], `${(S.name || "guest").replace(/\W+/g, "-")}-wedding-scores.pdf`, { type: "application/pdf" });
@@ -428,7 +471,7 @@ async function buildReport() {
 
 /* ---------- SCAVENGER HUNT ---------- */
 function hunt() {
-  const H = W.hunt, order = huntOrder(), done = order.filter(c => S.hunt[c.id]).length;
+  const H = HUNT, order = huntOrder(), done = order.filter(c => S.hunt[c.id]).length;
   app.innerHTML = `<h2>Scavenger Hunt 🧭</h2><p>${esc(H.intro)}</p>
   <div class="score" style="background:linear-gradient(90deg,var(--coral),#e0407f)"><div><small>HUNT SCORE (separate from party points)</small><br><b>${huntPts()}</b> pts</div><div style="font-size:2rem">🧭</div></div>
   <div class="muted">${done} of ${H.clues.length} found</div><div class="bar"><i style="width:${done / H.clues.length * 100}%"></i></div>` +
@@ -438,18 +481,17 @@ function hunt() {
       <div style="flex:1"><b>${locked ? "Locked" : esc(c.title)}</b></div><div class="pts">+${c.points}</div></div>
       ${locked ? "" : `<p>${esc(c.clue)}</p>`}
       ${isDone || locked ? "" : `<details><summary class="muted">Need a hint?</summary><p class="muted">${esc(c.hint)}</p></details>
-        ${c.type === "photo" ? `<label class="btn block coral">📷 Snap proof photo<input type="file" accept="image/*" capture="environment" data-p="${c.id}" hidden></label>`
-          : `<div class="row" style="flex-wrap:nowrap"><input type="text" placeholder="Secret word" data-code="${c.id}" autocapitalize="none"><button class="btn" data-sub="${c.id}">Submit</button></div>`}`}
-      ${isDone && c.type === "photo" ? `<img class="proof" data-proof="${c.id}" hidden>` : ""}</div>`; }).join("") +
+        <label class="btn block coral">📷 Snap your photo proof<input type="file" accept="image/*" capture="environment" data-p="${c.id}" hidden></label>`}
+      ${isDone ? `<img class="proof" data-proof="${c.id}" hidden>` : ""}</div>`; }).join("") +
   (done === H.clues.length ? `<div class="card" style="text-align:center"><div style="font-size:3rem">🏴‍☠️</div><h3>You found all the treasure!</h3><p>Find the couple to claim your prize.</p></div>` : "");
   app.querySelectorAll("[data-p]").forEach(inp => inp.onchange = async () => {
-    const f = inp.files[0]; if (!f) return; const id = await addPhoto(f, "hunt"); S.hunt[inp.dataset.p] = { photo: id }; save(); toast("Clue solved! 🎉"); hunt(); });
-  app.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => {
-    const c = H.clues.find(x => x.id === b.dataset.sub), v = $(`[data-code="${c.id}"]`).value.trim().toLowerCase();
-    if (v === c.code.toLowerCase()) { S.hunt[c.id] = { ok: 1 }; save(); toast("Correct! 🎉"); hunt(); } else toast("Not quite — try again!"); });
+    const f = inp.files[0]; if (!f) return;
+    try { const t = await thumb(f, 720, 0.7), id = await addPhoto(await toBlob(t.canvas, 0.7), "hunt"); S.hunt[inp.dataset.p] = { photo: id }; save(); toast("Photo saved — clue solved! 🎉"); hunt(); }
+    catch (e) { toast("Couldn't read that photo — try again"); } });
   app.querySelectorAll("[data-proof]").forEach(async img => { const r = S.hunt[img.dataset.proof]; if (r && r.photo) { const p = await getPhoto(r.photo); if (p) { img.src = URL.createObjectURL(p.blob); img.hidden = false; } } });
 }
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 go("home");
+if (!HUNT) loadHunt().then(ok => ok && current === "home" && home());
 })();

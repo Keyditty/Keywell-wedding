@@ -1,6 +1,6 @@
 // Simple offline cache so the app works with spotty island reception.
-const CACHE = "kw-wedding-v8";
-const FILES = ["./", "index.html", "styles.css", "app.js", "config.js", "manifest.webmanifest", "vendor/leaflet/leaflet.js", "vendor/jspdf/jspdf.umd.min.js", "vendor/leaflet/leaflet.css",
+const CACHE = "kw-wedding-v10";
+const FILES = ["./", "index.html", "styles.css", "app.js", "config.js", "manifest.webmanifest", "vendor/leaflet/leaflet.js", "vendor/jspdf/jspdf.umd.min.js", "hunt.enc.json", "vendor/leaflet/leaflet.css",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-180.png"];
 
 self.addEventListener("install", e => {
@@ -12,12 +12,12 @@ self.addEventListener("activate", e => {
     .then(() => self.clients.claim()));
 });
 // Network first (so edits show up), fall back to cache offline.
+// Never cache failures, and never cache the hunt key (it must be re-checked every time).
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
+  if (e.request.method !== "GET" || new URL(e.request.url).pathname.endsWith("hunt-key.txt")) return;
   e.respondWith(
     fetch(e.request).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy));
+      if (res.ok && res.type === "basic") { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
       return res;
     }).catch(() => caches.match(e.request))
   );

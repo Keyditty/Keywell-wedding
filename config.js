@@ -50,13 +50,7 @@ window.WEDDING = {
       note: "917 Duval St, Key West, FL 33040. Dinner after the ceremony and pictures.",
       mapQuery: "Martin's 917 Duval St, Key West, FL 33040" },
     { name: "Key West Airport (EYW)", cat: "info", lat: 24.5561, lng: -81.7596,
-      note: "Fly in here. Taxis, rideshares and rentals are right outside.", mapQuery: "Key West International Airport" },
-    { name: "Mallory Square", cat: "hunt", lat: 24.5597, lng: -81.8078,
-      note: "Nightly sunset celebration at the harbor.", mapQuery: "Mallory Square, Key West" },
-    { name: "Southernmost Point", cat: "hunt", lat: 24.5466, lng: -81.7976,
-      note: "The big painted buoy. 90 miles to Cuba!", mapQuery: "Southernmost Point Buoy, Key West" },
-    { name: "Hemingway Home", cat: "hunt", lat: 24.5509, lng: -81.8007,
-      note: "Home of the six-toed cats.", mapQuery: "Ernest Hemingway Home and Museum, Key West" }
+      note: "Fly in here. Taxis, rideshares and rentals are right outside.", mapQuery: "Key West International Airport" }
     // WHERE EVERYONE IS STAYING — add one per lodging, for example:
     // { name: "Hotel / rental name (Guest names)", cat: "stay", lat: 24.55, lng: -81.80,
     //   note: "123 Example St — rooms for the Smith family", mapQuery: "123 Example St, Key West, FL" },
@@ -108,29 +102,7 @@ window.WEDDING = {
     { id: "c5", title: "Hug someone from the other side's family", points: 10, icon: "🤗" },
     { id: "c6", title: "Photo booth with 5+ people", points: 20, icon: "📸" },
     { id: "c7", title: "Write a wish for the couple on the guest board", points: 10, icon: "✍️" }
-  ],
+  ]
 
-  // ---------- SCAVENGER HUNT ----------
-  // type "photo": guest snaps a photo as proof.
-  // type "code":  guest enters a secret word found at the spot (set code).
-  hunt: {
-    intro: "Follow the clues around Key West! Everyone gets the same hunt but in a different order. Solve each one as it unlocks. Some need a photo as proof, some need a secret word you'll find at the spot.",
-    clues: [
-      { id: "h1", title: "The Southernmost Point", type: "photo", points: 20,
-        clue: "Start where the continental U.S. ends. A giant painted buoy marks the spot — 90 miles to Cuba!",
-        hint: "Corner of South St & Whitehead St." },
-      { id: "h2", title: "Chicken Crossing", type: "photo", points: 15,
-        clue: "The island's unofficial mascots strut freely. Find one and get a photo with it.",
-        hint: "Look near any Old Town corner." },
-      { id: "h3", title: "Hemingway's Hideout", type: "code", code: "polydactyl", points: 25,
-        clue: "A famous writer's home is guarded by cats with extra toes. What's the word for those toes? (Ask the tour guide!)",
-        hint: "Starts with 'poly...'" },
-      { id: "h4", title: "Sunset Celebration", type: "photo", points: 20,
-        clue: "Every evening the whole island gathers at the harbor to applaud the sky. Capture the show.",
-        hint: "Mallory Square, about an hour before sundown." },
-      { id: "h5", title: "The Final Treasure", type: "code", final: true, code: "forever", points: 30,
-        clue: "Find the couple at the reception — they'll whisper the final secret word to you.",
-        hint: "Ask Toni!" }
-    ]
-  }
+  // The scavenger hunt is NOT here on purpose: it lives encrypted in hunt.enc.json (see README).
 };
