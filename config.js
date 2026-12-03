@@ -45,18 +45,21 @@ window.WEDDING = {
   // ---------- MAP ----------
   // lat/lng are APPROXIMATE for now — send exact pins/addresses and we'll fix them.
   // cat: "wedding" | "eat" | "stay" | "hunt" | "info"
-  mapCenter: [24.5535, -81.7900],
+  mapCenter: [24.5510, -81.7900],
   places: [
     { name: "Wedding Ceremony — Smathers Beach, Entrance 8", cat: "wedding", lat: 24.5512, lng: -81.7730,
       note: "Fri Dec 11, 5:00 PM. Use beach access #8 off S Roosevelt Blvd.",
       mapQuery: "Smathers Beach Entrance 8, Key West, FL", approx: true },
-    { name: "Martin's (Wedding Dinner)", cat: "eat", lat: 24.5519, lng: -81.8003,
+    { name: "Martin's (Wedding Dinner)", cat: "eat", lat: 24.5501, lng: -81.7995, approx: true,
       note: "917 Duval St, Key West, FL 33040. Dinner after the ceremony and pictures.",
       mapQuery: "Martin's 917 Duval St, Key West, FL 33040" },
     { name: "Key West Airport (EYW)", cat: "info", lat: 24.5561, lng: -81.7596,
-      note: "Fly in here. Taxis, rideshares and rentals are right outside.", mapQuery: "Key West International Airport" }
-    // WHERE EVERYONE IS STAYING — add one per lodging, for example:
-    // { name: "Hotel / rental name (Guest names)", cat: "stay", lat: 24.55, lng: -81.80,
+      note: "Fly in here. Taxis, rideshares and rentals are right outside.", mapQuery: "Key West International Airport" },
+    { name: "Where Toni & Matthew are staying", cat: "stay", lat: 24.5487, lng: -81.7997, approx: true,
+      note: "1102 Duval St, Key West, FL 33040. The girls get ready here before the ceremony.",
+      mapQuery: "1102 Duval St, Key West, FL 33040" }
+    // More lodging — add one per place, for example:
+    // { name: "Hotel / rental name (guest names)", cat: "stay", lat: 24.55, lng: -81.80,
     //   note: "123 Example St — rooms for the Smith family", mapQuery: "123 Example St, Key West, FL" },
   ],
   // Handy tips shown under the map
