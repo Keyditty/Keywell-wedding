@@ -91,7 +91,7 @@ const stopCam = () => { if (mapObj) { mapObj.remove(); mapObj = null; } camOff()
 const camOff = () => { if (cam.stream) { cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; } };
 
 /* ---------- router ---------- */
-const views = { home, events, map, booth: () => (boothOpen() ? booth() : boothLocked()), play, hunt: () => (huntOpen() ? hunt() : huntLocked()) };
+const views = { home, events, map, music, booth: () => (boothOpen() ? booth() : boothLocked()), play, hunt: () => (huntOpen() ? hunt() : huntLocked()) };
 let current = "home";
 function go(v) {
   stopCam(); current = v;
@@ -118,17 +118,13 @@ function home() {
   <p>${esc(W.welcome)}</p>
   <div class="grid" style="margin-bottom:12px"><div class="score" style="margin:0"><div><small>PARTY POINTS</small><br><b>${partyPts()}</b></div><div style="font-size:1.8rem">🏆</div></div>
   <div class="score" style="margin:0;background:linear-gradient(90deg,var(--coral),#e0407f)"><div><small>HUNT SCORE</small><br><b>${huntPts()}</b></div><div style="font-size:1.8rem">🧭</div></div></div>
-  ${(W.songs || []).map(sg => { const q = encodeURIComponent(sg.query);
-    const L = [["Apple Music", sg.apple, `https://music.apple.com/us/search?term=${q}`], ["Spotify", sg.spotify, `https://open.spotify.com/search/${q}`], ["YouTube", sg.youtube, `https://www.youtube.com/results?search_query=${q}`]];
-    return `<div class="card"><div class="row" style="flex-wrap:nowrap"><div style="font-size:2rem">🎵</div><div><div class="muted">${esc(sg.role)}</div><b>“${esc(sg.title)}”</b><div class="muted">${esc(sg.from)}</div></div></div>
-    ${sg.file ? `<audio controls src="${esc(sg.file)}" style="width:100%;margin-top:10px"></audio>` : ""}
-    <div class="row" style="margin-top:10px">${L.map(([n, direct, search], i) => `<a class="btn sm ${i ? "ghost" : ""}" target="_blank" rel="noopener" href="${esc(direct || search)}">${direct ? "▶ " : ""}${n}</a>`).join("")}</div></div>`; }).join("")}
   <button class="btn block coral" id="rep">📄 Send my scores (PDF)</button>
   <div class="grid">
     <button class="tile" data-go="events"><span class="e">📅</span><b>Schedule</b><small>Events, maps &amp; your plans</small></button>
     <button class="tile" data-go="map"><span class="e">🗺️</span><b>Map</b><small>Ceremony, dinner &amp; stays</small></button>
     <button class="tile" data-go="booth"><span class="e">📸</span><b>Photo Booth</b><small>Props &amp; frames</small></button>
     <button class="tile" data-go="play"><span class="e">🎯</span><b>Quizzes</b><small>&amp; challenges</small></button>
+    <button class="tile" data-go="music"><span class="e">🎵</span><b>Playlist</b><small>Our wedding songs</small></button>
     <button class="tile" data-go="hunt"><span class="e">🧭</span><b>Scavenger Hunt</b><small>${huntOpen() ? "Explore the island" : "Revealed Sat 6 PM 🙈"}</small></button>
   </div>
   <p class="muted" style="text-align:center;margin-top:22px">${esc(W.hashtag)}</p>
@@ -144,6 +140,20 @@ function home() {
     const parts = [["Days", d / 86400], ["Hours", d % 86400 / 3600], ["Min", d % 3600 / 60], ["Sec", d % 60]];
     c.innerHTML = parts.map(([l, v]) => `<div><b>${Math.floor(v)}</b><small>${l}</small></div>`).join(""); };
   tick(); timer = setInterval(tick, 1000);
+}
+
+/* ---------- PLAYLIST ---------- */
+function songCard(sg) {
+  const q = encodeURIComponent(sg.query);
+  const L = [["Apple Music", sg.apple, `https://music.apple.com/us/search?term=${q}`], ["Spotify", sg.spotify, `https://open.spotify.com/search/${q}`], ["YouTube", sg.youtube, `https://www.youtube.com/results?search_query=${q}`]];
+  return `<div class="card"><div class="row" style="flex-wrap:nowrap"><div style="font-size:2rem">🎵</div><div><div class="muted">${esc(sg.role)}</div><b>“${esc(sg.title)}”</b><div class="muted">${esc(sg.from)}</div></div></div>
+    ${sg.file ? `<audio controls src="${esc(sg.file)}" style="width:100%;margin-top:10px"></audio>` : ""}
+    <div class="row" style="margin-top:10px">${L.map(([n, direct, search], i) => `<a class="btn sm ${i ? "ghost" : ""}" target="_blank" rel="noopener" href="${esc(direct || search)}">${direct ? "▶ " : ""}${n}</a>`).join("")}</div></div>`;
+}
+function music() {
+  const groups = [...new Set((W.songs || []).map(s => s.group || "Songs"))];
+  app.innerHTML = `<h2>Wedding Playlist 🎵</h2><p class="muted">Tap a song to open it in your music app. ▶ means it goes straight to the song; otherwise it opens a search.</p>` +
+    groups.map(g => `<h3 style="margin:16px 2px 8px;color:var(--teal-d)">${esc(g)}</h3>` + W.songs.filter(s => (s.group || "Songs") === g).map(songCard).join("")).join("");
 }
 
 /* ---------- SCHEDULE (official events + guests' own plan blocks) ---------- */

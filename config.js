@@ -19,14 +19,16 @@ window.WEDDING = {
   // Any link left blank falls back to a search for the song. Audio isn't bundled (copyrighted); to play a file you
   // have the rights to, drop it in /assets and set file: "assets/song.mp3".
   songs: [
-    { role: "Our aisle song", title: "Best Day Ever", from: "SpongeBob SquarePants", query: "Best Day Ever SpongeBob SquarePants",
+    { group: "Wedding moments", role: "Our aisle song", title: "Best Day Ever", from: "SpongeBob SquarePants", query: "Best Day Ever SpongeBob SquarePants",
       apple: "https://music.apple.com/us/album/the-best-day-ever-with-sandy-mr-krabs-plankton-patrick/323049082?i=323049174", spotify: "", youtube: "", file: "" },
-    { role: "Our first dance", title: "You Are the Best Thing", from: "Ray LaMontagne", query: "You Are the Best Thing Ray LaMontagne",
+    { group: "Wedding moments", role: "Our first dance", title: "You Are the Best Thing", from: "Ray LaMontagne", query: "You Are the Best Thing Ray LaMontagne",
       apple: "https://music.apple.com/us/album/you-are-the-best-thing/311130634?i=311130635", spotify: "", youtube: "", file: "" },
-    { role: "Matthew's walk song", title: "F.U.N. Song", from: "SpongeBob SquarePants", query: "F.U.N. Song SpongeBob SquarePants",
+    { group: "Wedding moments", role: "Matthew's walk song", title: "F.U.N. Song", from: "SpongeBob SquarePants", query: "F.U.N. Song SpongeBob SquarePants",
       apple: "https://music.apple.com/us/album/f-u-n-song/323049082?i=323049099", spotify: "", youtube: "", file: "" },
-    { role: "Also on our list", title: "Stadium Rave", from: "SpongeBob SquarePants", query: "Stadium Rave SpongeBob SquarePants",
-      apple: "https://music.apple.com/us/album/stadium-rave/323049082?i=323049172", spotify: "", youtube: "", file: "" }
+    { group: "SpongeBob soundtrack", role: "On the playlist", title: "Stadium Rave", from: "SpongeBob SquarePants", query: "Stadium Rave SpongeBob SquarePants",
+      apple: "https://music.apple.com/us/album/stadium-rave/323049082?i=323049172", spotify: "", youtube: "", file: "" },
+    { group: "SpongeBob soundtrack", role: "On the playlist", title: "Goofy Goober Rock", from: "SpongeBob SquarePants", query: "Goofy Goober Rock SpongeBob SquarePants",
+      apple: "https://music.apple.com/us/album/goofy-goober-rock/323049082?i=323049173", spotify: "", youtube: "", file: "" }
   ],
 
   // ---------- EVENTS ----------
