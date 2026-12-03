@@ -226,7 +226,7 @@ function map() {
 }
 
 /* ---------- PHOTO BOOTH LOCK (opens on the wedding day) ---------- */
-const boothOpen = () => S.boothUnlocked || Date.now() >= new Date(W.boothOpensAt);
+const boothOpen = () => !W.boothOpensAt || S.boothUnlocked || Date.now() >= new Date(W.boothOpensAt);
 const huntOpen = () => !!HUNT;
 function lockScreen(title, emoji, headline, msg, opensAt, onHost) {
   app.innerHTML = `<h2>${title}</h2><div class="card" style="text-align:center;padding:34px 20px">

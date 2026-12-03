@@ -63,8 +63,8 @@ window.WEDDING = {
   ],
 
   // ---------- PHOTO BOOTH ----------
-  // The booth stays locked until this moment (Key West time) — guests see a countdown.
-  boothOpensAt: "2026-12-11T00:00:00-05:00",
+  // Photo booth is open all the time. (Set an ISO time here to lock it until then.)
+  boothOpensAt: null,
   // The scavenger hunt stays hidden ("No peeking!") until this moment (Key West time).
   huntOpensAt: "2026-12-12T18:00:00-05:00",
   propSets: [
@@ -72,6 +72,8 @@ window.WEDDING = {
       banners: ["Just Married!", "Toni + Matthew", "Team Toni", "Team Matthew", "Cheers!", "Here Comes the Bride"] },
     { name: "Step Brothers", props: ["🛏️","🥁","🚁","🍷","🕶️","🎤","🎸","🥋","🏀","🧑‍🎤"],
       banners: ["Prestige Worldwide", "Catalina Wine Mixer", "Did we just become best friends?", "Step Brothers"] },
+    { name: "Key West", props: ["🐓","🐈","🍋","🌅","🏝️","⚓","🐚","🦀","🐠","🌊","🛥️","🎺"],
+      banners: ["Conch Republic", "90 Miles to Cuba", "Mile Marker 0", "Southernmost Wedding", "Sunset Squad"] },
     { name: "Silly", props: ["🥸","🤪","😎","🦄","🍕","🎭","🤡","🦩","🥥","🍹","🌴","🐚"],
       banners: ["Island Time", "No Shoes No Problem", "Cheers!"] }
   ],
