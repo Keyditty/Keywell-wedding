@@ -133,3 +133,9 @@ input[type=date],input[type=time]{font:inherit;padding:11px 12px;border-radius:1
 .collage .ct{position:absolute;border:5px solid #fff;border-radius:6px;box-shadow:0 6px 16px #0005;overflow:hidden;background:#ffffff44}
 .collage .ct img{width:100%;height:100%;object-fit:cover;display:block}
 .shelf img{width:36px;height:36px;object-fit:contain;display:block;margin:auto}
+
+.selbar{margin:10px 0 0;min-height:36px;justify-content:center}
+.stage .stk .x{position:absolute;top:-22px;right:-22px;width:30px;height:30px;border-radius:50%;background:#ff5a5f;color:#fff;font:700 15px/30px sans-serif;text-align:center;text-shadow:none;border:2px solid #fff;box-shadow:0 2px 6px #0006}
+.stk.bubble.think{border-radius:1.2em}
+.stk.bubble.think::after{border:.1em solid #14313a;background:inherit;border-radius:50%;width:.36em;height:.36em;left:20%;bottom:-.75em}
+.stk.bubble.think::before{content:"";position:absolute;left:14%;bottom:-1.2em;width:.2em;height:.2em;border:.08em solid #14313a;background:inherit;border-radius:50%}
