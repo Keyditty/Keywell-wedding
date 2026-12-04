@@ -139,3 +139,12 @@ input[type=date],input[type=time]{font:inherit;padding:11px 12px;border-radius:1
 .stk.bubble.think{border-radius:1.2em}
 .stk.bubble.think::after{border:.1em solid #14313a;background:inherit;border-radius:50%;width:.36em;height:.36em;left:20%;bottom:-.75em}
 .stk.bubble.think::before{content:"";position:absolute;left:14%;bottom:-1.2em;width:.2em;height:.2em;border:.08em solid #14313a;background:inherit;border-radius:50%}
+
+.tipov{position:fixed;inset:0;z-index:60;background:#fff;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 20px 28px;overflow:auto;text-align:center}
+.tipov h2{margin:6px 0 0}
+.tipov img{width:min(88vw,430px);height:auto;border-radius:14px;box-shadow:0 4px 18px #0003}
+.tipov b{font-size:1.3rem}
+.tipov .tipx{position:absolute;top:10px;right:12px;border:0;background:#0001;width:38px;height:38px;border-radius:50%;font-size:1.1rem}
+.tipov .btn{width:min(88vw,430px);text-align:center;text-decoration:none;color:#fff}
+.tabsm{display:flex;gap:8px}.tabsm button{border:2px solid var(--teal);background:#fff;color:var(--teal);border-radius:999px;padding:8px 18px;font-weight:700}
+.tabsm button.on{background:var(--teal);color:#fff}

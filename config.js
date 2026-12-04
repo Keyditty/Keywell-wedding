@@ -35,6 +35,13 @@ window.WEDDING = {
       apple: "https://music.apple.com/us/album/islands-in-the-stream/282883573?i=282883594", spotify: "", youtube: "", file: "" }
   ],
 
+  // ---------- BUY US A DRINK ----------
+  // Guests show these QR codes to strangers (part of the fun!). Tapping a button opens the payment app.
+  tips: [
+    { name: "Venmo", handle: "@KeyWestKeywells", url: "https://venmo.com/u/KeyWestKeywells", qr: "assets/qr-venmo.jpg", color: "#3d95ce" },
+    { name: "Cash App", handle: "$KeyWestKeywells", url: "https://cash.app/$KeyWestKeywells", qr: "assets/qr-cashapp.jpg", color: "#00c244" }
+  ],
+
   // ---------- EVENTS ----------
   // start: ISO time, place + address (address opens in Apple Maps)
   events: [
