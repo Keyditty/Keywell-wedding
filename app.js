@@ -632,8 +632,8 @@ async function saveBackup() {
 const makeCode = () => "KWW1:" + btoa(unescape(encodeURIComponent(JSON.stringify(backupData()))));
 async function copyCode() {
   const code = makeCode();
-  try { await navigator.clipboard.writeText(code); toast("Code copied! Paste it somewhere safe or into the other copy of the app"); }
-  catch (e) { const ta = $("#codebox"); if (ta) { ta.value = code; ta.hidden = false; ta.select(); } toast("Select the code and copy it"); }
+  try { await navigator.clipboard.writeText(code); toast("Copied! Now paste it into a Note or text to yourself"); }
+  catch (e) { const ta = $("#codebox"); if (ta) { ta.value = code; ta.hidden = false; ta.select(); } toast("Select all the text and copy it"); }
 }
 // Merging is a union of what each side has done, so nothing can be counted twice, even if you restore the same backup again.
 function mergeState(inc) {
@@ -654,15 +654,18 @@ function applyBackup(d) {
   mergeState(d.state); save(); toast("Progress restored ✅"); saver();
 }
 async function restoreFile(file) { if (!file) return; try { applyBackup(JSON.parse(await file.text())); } catch (e) { toast("Couldn't read that file"); } }
-function restoreCode(t) { try { const m = String(t).trim().match(/KWW1:([A-Za-z0-9+/=]+)/); if (!m) return toast("That doesn't look like a progress code"); applyBackup(JSON.parse(decodeURIComponent(escape(atob(m[1]))))); } catch (e) { toast("Couldn't read that code"); } }
+function restoreCode(t) { try { const m = String(t).trim().match(/KWW1:([A-Za-z0-9+/=]+)/); if (!m) return toast("That doesn\'t look like copied progress"); applyBackup(JSON.parse(decodeURIComponent(escape(atob(m[1]))))); } catch (e) { toast("Couldn't read that code"); } }
 function saver() {
   app.innerHTML = `<h2>Save 💾</h2>
   <div class="card" style="background:#fff4c8"><b>📲 Safari or Home Screen app: pick one!</b><p class="muted" style="margin:6px 0 0">Using this in Safari and using it from an icon on your Home Screen are two separate places. They don't share your points. Pick one and stick with it. The Home Screen app is best: it opens like a real app and works with weak signal.</p></div>
   <div class="card"><b>💾 Save a backup</b><p class="muted" style="margin:6px 0 10px">Your points live on this phone. Save a backup now and then (Saturday night and Sunday morning are good times) in case anything gets cleared.</p>
-    <div class="row"><button class="btn" id="bak">💾 Save backup file</button><button class="btn ghost" id="cpc">📋 Copy code</button></div><textarea id="codebox" hidden rows="3" style="width:100%;margin-top:8px" readonly></textarea></div>
+    <div class="row"><button class="btn" id="bak">💾 Save backup file</button></div>
+    <p class="muted" style="margin:12px 0 6px"><b>Or copy your progress as text.</b> This makes a short block of letters and numbers that holds all your points. Tap the button, then press and hold in a Note, a text to yourself, or an email and tap <b>Paste</b>. Keep it somewhere safe.</p>
+    <button class="btn ghost" id="cpc">📋 Copy my progress as text</button><textarea id="codebox" hidden rows="3" style="width:100%;margin-top:8px" readonly></textarea></div>
   <div class="card"><b>♻️ Restore</b><p class="muted" style="margin:6px 0 10px">Switching between Safari and the Home Screen app, or got a new phone? Save a backup in the old one, then open the new one and restore it here. It's added to whatever is already here, so nothing is counted twice.</p>
-    <div class="row"><label class="btn ghost">📁 From a backup file<input type="file" accept=".json,application/json" id="rest" hidden></label><button class="btn ghost" id="pcode">📋 Paste a code</button></div>
-    <div id="pastebox" hidden><textarea id="pastein" rows="3" placeholder="Paste your code here" style="width:100%;margin-top:8px"></textarea><button class="btn sm" id="pgo" style="margin-top:6px">Restore from code</button></div></div>
+    <div class="row"><label class="btn ghost">📁 From a backup file<input type="file" accept=".json,application/json" id="rest" hidden></label></div>
+    <p class="muted" style="margin:12px 0 6px">Or, if you copied your progress as text, paste it here:</p><button class="btn ghost" id="pcode">📋 Paste copied text</button>
+    <div id="pastebox" hidden><textarea id="pastein" rows="3" placeholder="Press and hold here, then tap Paste" style="width:100%;margin-top:8px"></textarea><button class="btn sm" id="pgo" style="margin-top:6px">Restore from this text</button></div></div>
   <div class="card"><b>📄 Scores report</b><p class="muted" style="margin:6px 0 10px">A PDF of your scores and badges to text to the couple.</p><button class="btn coral" id="rep">📄 Make my scores PDF</button></div>
   <div class="card"><b>⚙️ Extras</b><div class="row" style="margin-top:8px"><button class="btn sm ghost" id="tour">▶ Replay the app tour</button><button class="btn sm ghost" id="fx">🎊 Celebrations: ${S.noFx ? "Off" : "On"}</button></div>
     <p class="muted" style="margin:10px 0 0">To install on iPhone: tap Share ⬆️ in Safari, then <b>Add to Home Screen</b>.</p></div>`;
@@ -775,7 +778,16 @@ function hunt() {
     $("#jx").onclick = () => { sessionStorage.removeItem("kw-judge"); hunt(); }; }
 }
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); }); // check for a new version whenever the app comes back to the screen
+    setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener("controllerchange", () => { // a new version just took over: offer a refresh (never reload by surprise, it could lose a photo in progress)
+    if (!hadController || document.getElementById("upd")) return;
+    const u = document.createElement("div"); u.id = "upd"; u.innerHTML = `✨ A new version is ready <button>Refresh</button>`; u.querySelector("button").onclick = () => location.reload(); document.body.appendChild(u); });
+}
 refreshBooth();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 go("home");
