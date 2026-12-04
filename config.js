@@ -114,14 +114,14 @@ window.WEDDING = {
     { name: "Where Toni & Matthew are staying", cat: "stay", lat: 24.5487, lng: -81.7997, approx: true,
       note: "1102 Duval St, Key West, FL 33040. The girls get ready here before the ceremony.",
       mapQuery: "1102 Duval St, Key West, FL 33040" },
-    { name: "Grandma Jenny & Papa Rich", cat: "stay",   // no lat/lng yet = shows in the list with map buttons, no pin
-      note: "209 Ann St, Key West, FL 33040.", mapQuery: "209 Ann St, Key West, FL 33040" },
+    { name: "Grandma Jenny & Papa Rich", cat: "stay", lat: 24.5592203, lng: -81.8042197,
+      note: "209 Ann St, Key West, FL 33040.", mapQuery: "209 Ann St, Key West, FL 33040", ll: [24.5592203, -81.8042197] },
     { name: "The Reach Key West — Armand & Allison, Jasmine, Desi, Maddie", cat: "stay", lat: 24.5452, lng: -81.7998, approx: true,
       note: "1435 Simonton St, Key West, FL 33040. The Reach Key West, Curio Collection by Hilton.",
       mapQuery: "1435 Simonton St, Key West, FL 33040" },
-    { name: "Hilton Garden Inn Key West — Olivia & Maddison", cat: "stay",   // no lat/lng yet = list only, no pin
+    { name: "Hilton Garden Inn Key West — Olivia & Maddison", cat: "stay", lat: 24.569945, lng: -81.753203,
       note: "3850 N Roosevelt Blvd, Key West, FL 33040. Hilton Garden Inn Key West / The Keys Collection.",
-      mapQuery: "3850 N Roosevelt Blvd, Key West, FL 33040" },
+      mapQuery: "3850 N Roosevelt Blvd, Key West, FL 33040", ll: [24.569945, -81.753203] },
     // More lodging — add one per place, for example:
     // { name: "Hotel / rental name (guest names)", cat: "stay", lat: 24.55, lng: -81.80,
     //   note: "123 Example St — rooms for the Smith family", mapQuery: "123 Example St, Key West, FL" },
