@@ -231,7 +231,7 @@ function home() {
   <div class="grid">
     <button class="tile" data-go="events"><span class="e">📅</span><b>Schedule</b><small>Events, maps &amp; your plans</small></button>
     <button class="tile" data-go="map"><span class="e">🗺️</span><b>Map</b><small>Ceremony, dinner &amp; stays</small></button>
-    <button class="tile" data-go="booth"><span class="e">📸</span><b>Photo Booth</b><small>Props &amp; frames</small></button>
+    <button class="tile" data-go="booth"><span class="e">📸</span><b>Photo Booth</b><small>Filters &amp; props</small></button>
     <button class="tile" data-go="play"><span class="e">🎯</span><b>Quizzes</b><small>&amp; challenges</small></button>
     <button class="tile" data-go="music"><span class="e">🎵</span><b>Playlist</b><small>Our wedding songs</small></button>
     <button class="tile" data-go="hunt"><span class="e">🧭</span><b>Scavenger Hunt</b><small>${huntOpen() ? "Explore the island" : "Revealed Sat 6 PM 🙈"}</small></button>
@@ -379,14 +379,15 @@ const huntLocked = () => {
 };
 
 /* ---------- PHOTO BOOTH ---------- */
-const cam = { stream: null, facing: "user", stickers: [], sel: -1, frame: "sunset", file: false, set: 0, fromCam: false };
+const cam = { stream: null, facing: "user", stickers: [], sel: -1, filter: "wedding", file: false, set: 0, fromCam: false };
 function booth() {
   app.innerHTML = `<h2>Photo Booth 📸</h2>
   <div class="stage" id="stage">
     <video id="vid" playsinline muted autoplay></video>
     <div class="ph" id="ph"><div><div style="font-size:3rem">📷</div><p>Tap <b>Start Camera</b> to begin</p></div></div>
-    <div class="frame ${cam.frame}" id="frame"></div><div class="cap" id="cap" hidden></div>
+    <img class="fil" id="fil" alt="" hidden>
   </div>
+  <div class="chips fchips" id="frames"></div>
   <div id="livebar">
     <div class="row" style="margin:12px 0;justify-content:center">
       <button class="btn" id="start">Start Camera</button>
@@ -403,7 +404,6 @@ function booth() {
     <div class="chips" id="sets">${W.propSets.map((p, i) => `<button class="chip ${i === cam.set ? "on" : ""}" data-set="${i}">${esc(p.name)}</button>`).join("")}</div>
     <div class="shelf" id="props"></div><div class="shelf txt" id="banners"></div><div class="shelf txt" id="bubbles" hidden></div>
   </div>
-  <div class="chips" id="frames"></div>
   <h3 style="margin-top:20px">My Photos</h3><div class="gal" id="gal"></div>`;
   renderFrames(); renderStickers(); renderGallery();
   $("#start").onclick = startCam; $("#flip").onclick = () => { cam.facing = cam.facing === "user" ? "environment" : "user"; startCam(); };
@@ -444,22 +444,26 @@ async function startCam() {
   stopCam(); cam.file = false; const fb = $("#filebg"); if (fb) fb.remove(); $("#vid").hidden = false;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast("Camera not available — use “Use a photo”");
   try {
-    cam.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: cam.facing, width: { ideal: 1280 }, height: { ideal: 1706 } }, audio: false });
-    const v = $("#vid"); v.srcObject = cam.stream; v.classList.toggle("mirror", cam.facing === "user"); await v.play().catch(() => {});
+    const get = vc => navigator.mediaDevices.getUserMedia({ video: Object.assign({ facingMode: cam.facing }, vc), audio: false });
+    const v = $("#vid"), want = 3 / 4, ar = () => v.videoWidth / (v.videoHeight || 1);
+    // Ask for the full 4:3 sensor view (not a cropped 16:9 one) so it isn't zoomed in.
+    cam.stream = await get({ width: { ideal: 1440 }, height: { ideal: 1920 }, aspectRatio: { ideal: want } });
+    v.srcObject = cam.stream; await v.play().catch(() => {});
+    const e1 = Math.abs(ar() - want);
+    if (e1 > 0.06) { // some phones want the numbers in sensor (landscape) order; keep whichever is closer to 3:4
+      try { const old = cam.stream, s2 = await get({ width: { ideal: 1920 }, height: { ideal: 1440 } }); v.srcObject = s2; await v.play().catch(() => {});
+        if (Math.abs(ar() - want) < e1) { cam.stream = s2; old.getTracks().forEach(t => t.stop()); } else { v.srcObject = old; s2.getTracks().forEach(t => t.stop()); await v.play().catch(() => {}); } } catch (e) {}
+    }
+    try { const tr = cam.stream.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; if (cap.zoom && cap.zoom.min != null) await tr.applyConstraints({ advanced: [{ zoom: cap.zoom.min }] }); } catch (e) {}
+    v.classList.toggle("mirror", cam.facing === "user");
     $("#ph").hidden = true; $("#start").textContent = "Camera On";
   } catch (e) { toast("Camera blocked — allow it in Settings, or use “Use a photo”"); }
 }
 function renderFrames() {
-  const fr = [["none", "No frame"], ["sunset", "Sunset"], ["palm", "Island"], ["polaroid", "Polaroid"]];
-  $("#frames").innerHTML = fr.map(([k, l]) => `<button class="chip ${cam.frame === k ? "on" : ""}" data-f="${k}">${l}</button>`).join("");
-  $("#frames").onclick = e => { const b = e.target.closest("button"); if (!b) return; cam.frame = b.dataset.f; renderFrames(); applyFrame(); };
-  applyFrame();
+  $("#frames").innerHTML = FILTERS.map(f => `<button class="chip ${cam.filter === f.id ? "on" : ""}" data-f="${f.id}">${f.icon} ${f.name}</button>`).join("");
+  $("#frames").onclick = e => { const b = e.target.closest("button"); if (!b) return; cam.filter = b.dataset.f; renderFrames(); };
+  const fl = $("#fil"); fl.hidden = cam.filter === "none"; if (cam.filter !== "none") fl.src = filterUrl(cam.filter);
 }
-function applyFrame() {
-  $("#frame").className = "frame " + (cam.frame === "none" ? "" : cam.frame);
-  const c = $("#cap"); c.hidden = cam.frame !== "polaroid"; c.textContent = capText();
-}
-const capText = () => `${W.names[0]} & ${W.names[1]} · Key West`;
 const wrap = t => { const out = []; let line = ""; t.split(" ").forEach(w => { if (line && (line + " " + w).length > 17) { out.push(line); line = w; } else line = line ? line + " " + w : w; }); out.push(line); return out; };
 const artCache = {};
 const artImg = id => artCache[id] || (artCache[id] = new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = artUrl(id); }));
@@ -504,12 +508,8 @@ async function snap() {
   if (sa > ta) { cw = sh * ta; cx = (sw - cw) / 2; } else { ch = sw / ta; cy = (sh - ch) / 2; }
   x.save(); if (!cam.file && cam.facing === "user") { x.translate(W_, 0); x.scale(-1, 1); }
   x.drawImage(src, cx, cy, cw, ch, 0, 0, W_, H_); x.restore();
-  // frame (scaled from stage px: 10px of ~340 => 3%)
-  const b = W_ * 0.03;
-  if (cam.frame === "sunset") { const g = x.createLinearGradient(0, 0, W_, H_); g.addColorStop(0, "#ff7eb6"); g.addColorStop(.5, "#ffc2d9"); g.addColorStop(1, "#22b573"); x.strokeStyle = g; x.lineWidth = b * 2; x.strokeRect(0, 0, W_, H_); }
-  if (cam.frame === "palm") { x.strokeStyle = "#fff"; x.lineWidth = b * 2; x.strokeRect(0, 0, W_, H_); x.strokeStyle = "#22b573"; x.lineWidth = 8; x.strokeRect(b, b, W_ - 2 * b, H_ - 2 * b); }
-  if (cam.frame === "polaroid") { x.fillStyle = "#fff"; x.fillRect(0, 0, W_, b); x.fillRect(0, 0, b, H_); x.fillRect(W_ - b, 0, b, H_); x.fillRect(0, H_ - b * 5.6, W_, b * 5.6);
-    x.fillStyle = "#128a55"; x.font = `700 ${W_ * 0.06}px "Snell Roundhand","Brush Script MT",cursive`; x.textAlign = "center"; x.fillText(capText(), W_ / 2, H_ - b * 1.9); }
+  // filter overlay
+  if (cam.filter !== "none") { try { x.drawImage(await filterImg(cam.filter), 0, 0, W_, H_); } catch (e) {} }
   // stickers (positions are relative to the stage, which is 3:4 too)
   for (const s of cam.stickers) {
     const px = s.size * W_; x.save(); x.translate(s.x * W_, s.y * H_); x.rotate(s.rot * Math.PI / 180); x.textAlign = "center"; x.textBaseline = "middle";
