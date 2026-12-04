@@ -379,7 +379,7 @@ const huntLocked = () => {
 };
 
 /* ---------- PHOTO BOOTH ---------- */
-const cam = { stream: null, facing: "user", stickers: [], sel: -1, filter: "wedding", file: false, set: 0, fromCam: false };
+const cam = { stream: null, facing: "user", stickers: [], sel: -1, filter: "wedding", tab: "props", grp: "hats", mode: "say", theme: 0, file: false, set: 0, fromCam: false };
 function booth() {
   app.innerHTML = `<h2>Photo Booth 📸</h2>
   <div class="stage" id="stage">
@@ -401,26 +401,44 @@ function booth() {
     <p style="text-align:center;margin:10px 0 0"><b>Now add props!</b> <span class="muted">Tap to add, drag to move.</span></p>
     <div class="row selbar" id="selbar"></div>
     <div class="row" style="margin:10px 0;justify-content:center"><button class="btn" id="save">💾 Save photo</button><button class="btn ghost" id="retake">↩ Retake</button></div>
-    <div class="chips" id="sets">${W.propSets.map((p, i) => `<button class="chip ${i === cam.set ? "on" : ""}" data-set="${i}">${esc(p.name)}</button>`).join("")}</div>
-    <div class="shelf" id="props"></div><div class="shelf txt" id="banners"></div><div class="shelf txt" id="bubbles" hidden></div>
+    <div class="chips tabs" id="btabs"></div><div id="pane"></div>
   </div>
   <h3 style="margin-top:20px">My Photos</h3><div class="gal" id="gal"></div>`;
   renderFrames(); renderStickers(); renderGallery();
   $("#start").onclick = startCam; $("#flip").onclick = () => { cam.facing = cam.facing === "user" ? "environment" : "user"; startCam(); };
   $("#snap").onclick = capture; $("#save").onclick = snap; $("#retake").onclick = retake;
   $("#pick").onchange = e => { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.onload = () => { cam.file = img; cam.fromCam = false; camOff(); $("#ph").hidden = true; $("#vid").hidden = true; drawFileBg(); setMode(); }; img.src = URL.createObjectURL(f); };
-  const shelves = () => { const ps = W.propSets[cam.set];
-    $("#props").innerHTML = (ps.art || []).map(a => `<button data-art="${a}"><img src="${artUrl(a)}" alt="${a}"></button>`).join("") + ps.props.map(s => `<button data-s="${s}">${s}</button>`).join("");
-    $("#banners").innerHTML = ps.banners.map(s => `<button data-b="${esc(s)}">${esc(s)}</button>`).join("");
-    const bb = $("#bubbles"); bb.hidden = !ps.bubbles; bb.innerHTML = (ps.bubbles || []).map((q, i) => `<button data-qi="${i}">${q.think ? "💭" : "💬"} ${esc(q.t || q)}</button>`).join("");
-    $("#sets").querySelectorAll(".chip").forEach((c, i) => c.classList.toggle("on", i === cam.set)); };
-  shelves();
-  $("#sets").onclick = e => { const b = e.target.closest("button"); if (b) { cam.set = +b.dataset.set; shelves(); } };
-  $("#props").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.art) addSticker({ art: b.dataset.art, size: b.dataset.art === "spatula" || b.dataset.art === "pineapple" ? 0.22 : 0.3 }); else addSticker({ t: b.dataset.s, size: 0.16 }); };
-  $("#bubbles").onclick = e => { const b = e.target.closest("button"); if (b) { const q = W.propSets[cam.set].bubbles[+b.dataset.qi]; addSticker({ t: q.t || q, size: q.size || 0.05, bubble: true, think: !!q.think, fill: q.fill }); } };
-  $("#banners").onclick = e => { const b = e.target.closest("button"); if (b) addSticker({ t: b.dataset.b, size: Math.min(0.07, 1.5 / b.dataset.b.length), banner: true }); };
+  renderPane();
+  $("#editbar").addEventListener("click", e => { if (e.target.closest("#pane,#btabs")) paneClick(e); });
   setupDrag(); setMode();
   if (cam.file) { $("#ph").hidden = true; $("#vid").hidden = true; drawFileBg(); } else if (cam.stream) startCam();
+}
+const TABS = [["props", "🎩 Props"], ["talk", "💬 Speech bubbles"], ["banners", "🏷️ Banners"]];
+function renderPane() {
+  $("#btabs").innerHTML = TABS.map(([k, l]) => `<button class="chip ${cam.tab === k ? "on" : ""}" data-t="${k}">${l}</button>`).join("");
+  const pane = $("#pane"), themes = W.propSets.filter(p => p.bubbles);
+  if (cam.tab === "props") {
+    const g = PROPGROUPS.find(x => x.id === cam.grp) || PROPGROUPS[0];
+    pane.innerHTML = `<div class="chips grp">${PROPGROUPS.map(x => `<button class="chip ${x.id === g.id ? "on" : ""}" data-g="${x.id}">${x.icon} ${x.name}</button>`).join("")}</div>
+      <div class="shelf art">${g.items.map(i => `<button data-art="${i.art}"><img src="${artUrl(i.art)}" alt=""><span>${esc(i.label)}</span></button>`).join("")}</div>`;
+  } else if (cam.tab === "talk") {
+    const th = themes[cam.theme] || themes[0], say = cam.mode === "say";
+    pane.innerHTML = `<div class="modes"><button class="${say ? "on" : ""}" data-m="say"><span class="mb say">Hello!</span><small>Say it · pointed tail</small></button><button class="${say ? "" : "on"}" data-m="think"><span class="mb think">Hmm…</span><small>Think it · bubbles</small></button></div>
+      <div class="chips grp">${themes.map((x, i) => `<button class="chip ${x === th ? "on" : ""}" data-th="${i}">${esc(x.name)}</button>`).join("")}</div>
+      <div class="blist">${th.bubbles.map((q, i) => `<button data-qi="${i}">${esc(q.t || q)}</button>`).join("")}<button data-own="1" class="own">✏️ Write your own…</button></div>`;
+  } else {
+    const all = [...new Set(W.propSets.flatMap(p => p.banners || []))];
+    pane.innerHTML = `<p class="muted" style="margin:6px 0">Tap a banner to add it to your photo.</p><div class="blist">${all.map(b => `<button data-b="${esc(b)}" class="ban">${esc(b)}</button>`).join("")}</div>`;
+  }
+}
+function paneClick(e) {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.t) cam.tab = d.t; else if (d.g) cam.grp = d.g; else if (d.m) cam.mode = d.m; else if (d.th) cam.theme = +d.th;
+  else if (d.art) { const it = PROPGROUPS.flatMap(g => g.items).find(i => i.art === d.art); addSticker({ art: d.art, size: it.size, y: it.y + (Math.random() - .5) * .06 }); return; }
+  else if (d.qi) { const th = W.propSets.filter(p => p.bubbles)[cam.theme], q = th.bubbles[+d.qi]; addSticker({ t: q.t || q, size: q.size || 0.05, bubble: true, think: cam.mode === "think", fill: q.fill }); return; }
+  else if (d.own) { const t = (prompt("Type what to say:") || "").trim().slice(0, 60); if (t) addSticker({ t, size: 0.05, bubble: true, think: cam.mode === "think" }); return; }
+  else if (d.b) { addSticker({ t: d.b, size: Math.min(0.07, 1.5 / d.b.length), banner: true }); return; }
+  renderPane();
 }
 // Two steps: 1) take (or pick) the photo, 2) add props, then save.
 function setMode() { const edit = !!cam.file; $("#livebar").hidden = edit; $("#editbar").hidden = !edit; }
@@ -467,7 +485,7 @@ function renderFrames() {
 const wrap = t => { const out = []; let line = ""; t.split(" ").forEach(w => { if (line && (line + " " + w).length > 17) { out.push(line); line = w; } else line = line ? line + " " + w : w; }); out.push(line); return out; };
 const artCache = {};
 const artImg = id => artCache[id] || (artCache[id] = new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = artUrl(id); }));
-function addSticker(s) { Object.assign(s, { x: 0.5 + (Math.random() - .5) * .25, y: 0.45 + (Math.random() - .5) * .3, rot: 0 }); cam.stickers.push(s); cam.sel = cam.stickers.length - 1; renderStickers(); }
+function addSticker(s) { s = Object.assign({ x: 0.5 + (Math.random() - .5) * .25, y: 0.45 + (Math.random() - .5) * .3, rot: 0 }, s); cam.stickers.push(s); cam.sel = cam.stickers.length - 1; renderStickers(); }
 function renderStickers() {
   const st = $("#stage"); st.querySelectorAll(".stk").forEach(n => n.remove());
   const w = st.clientWidth || 300;
@@ -519,8 +537,8 @@ async function snap() {
       x.fillStyle = s.fill || "#fff"; x.strokeStyle = "#14313a"; x.lineWidth = px * .1; x.lineJoin = "round";
       x.beginPath(); x.roundRect(-bw / 2, -bh / 2, bw, bh, s.think ? px * 1.1 : px * .8); x.fill(); x.stroke();
       if (s.think) { const cx = -bw / 2 + bw * .24; [[bh / 2 + px * .3, px * .22], [bh / 2 + px * .72, px * .13]].forEach(([cy, r]) => { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.stroke(); }); }
-      else { const tx = -bw / 2 + bw * .22; x.beginPath(); x.moveTo(tx, bh / 2 - 1); x.lineTo(tx + px * .4, bh / 2 - 1); x.lineTo(tx + px * .1, bh / 2 + px * .5); x.closePath(); x.fill();
-      x.beginPath(); x.moveTo(tx, bh / 2); x.lineTo(tx + px * .1, bh / 2 + px * .5); x.lineTo(tx + px * .4, bh / 2); x.stroke(); }
+      else { const tx = -bw / 2 + bw * .2, ty = bh / 2; x.beginPath(); x.moveTo(tx, ty - 2); x.lineTo(tx + px * .75, ty - 2); x.lineTo(tx - px * .15, ty + px * .95); x.closePath(); x.fill();
+      x.beginPath(); x.moveTo(tx, ty); x.lineTo(tx - px * .15, ty + px * .95); x.lineTo(tx + px * .75, ty); x.stroke(); }
       x.fillStyle = "#14313a"; ls.forEach((l, k) => x.fillText(l, 0, -bh / 2 + ph + lh * (k + .5))); }
     else if (s.banner) { x.font = `800 ${px}px "Snell Roundhand","Brush Script MT",cursive`; const tw = x.measureText(s.t).width, pw = px * .7, ph = px * .5;
       x.fillStyle = "#ff5fa2"; x.beginPath(); x.roundRect(-tw / 2 - pw, -px / 2 - ph / 2, tw + pw * 2, px + ph, px * .3); x.fill(); x.fillStyle = "#fff"; x.fillText(s.t, 0, 0); }
