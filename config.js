@@ -40,7 +40,7 @@ window.WEDDING = {
     { icon: "💍", title: "Welcome to Keywell Wedding!", text: "Your guide to Toni & Matthew's Key West wedding weekend, Dec 10–13. Here's a quick look around." },
     { icon: "👋", title: "Add your name", text: "On the Home screen, type your name so we can keep your score and your photos. You can change it any time." },
     { icon: "📅", title: "Schedule & Map", text: "See every event with Apple Maps and Google Maps buttons. Add your own plans too. The Map shows the ceremony, dinners and where everyone is staying.", go: "events", goLabel: "See the schedule" },
-    { icon: "📸", title: "Photo Booth", text: "Open all weekend! Take a photo first, then add wedding, Step Brothers, Key West and SpongeBob props and quote bubbles on top, and save it right to your phone. Tap a prop to resize or remove it.", go: "booth", goLabel: "Try the booth" },
+    { icon: "📸", title: "Photo Booth", text: "Open all weekend! Pick a filter, take a photo, then add hats, glasses, Key West, SpongeBob and Step Brothers props, speech and thought bubbles, and banners on top. Save it right to your phone. Tap a prop to resize or remove it.", go: "booth", goLabel: "Try the booth" },
     { icon: "🎯", title: "Quizzes, challenges & badges", text: "Over 100 challenges, 6 trivia quizzes and 50+ badges. Earn Party Points all weekend and level up from New Conch in Town to Key West Legend!", go: "play", goLabel: "Start playing" },
     { icon: "🧭", title: "The scavenger hunt", text: "It stays hidden until Saturday, Dec 12 at 6:00 PM. No peeking! You'll play with a team, and it's scored separately from Party Points." },
     { icon: "🍹", title: "Buy us a drink?", text: "Tap the 🍹 button on Home to show a Venmo or Cash App QR code. Show it to a stranger and see what happens!" },
@@ -162,29 +162,25 @@ window.WEDDING = {
   // The scavenger hunt stays hidden ("No peeking!") until this moment (Key West time).
   huntOpensAt: "2026-12-12T18:00:00-05:00",
   propSets: [
-    { name: "Wedding", props: ["👰","🤵","💍","💐","🥂","🍾","🎂","💒","🕊️","👑","🎩","🎀","💃","🕺","❤️","🤍"],
-      banners: ["Just Married!", "Toni + Matthew", "Team Toni", "Team Matthew", "Cheers!", "Here Comes the Bride"] },
-    { name: "Step Brothers", props: ["🛏️","🥁","🚁","🍷","🕶️","🎤","🎸","🥋","🏀","🧑‍🎤"],
-      banners: ["Prestige Worldwide", "Catalina Wine Mixer", "Step Brothers"],
-      // Speech bubbles (💬 talking) and thought bubbles (think: true 💭). Swap in your favorite quotes!
+    // Each set = a theme for the Speech bubbles & Banners tabs. (Props live in props2.js.)
+    { name: "Wedding", banners: ["Just Married!", "Toni + Matthew", "Team Toni", "Team Matthew", "Cheers!", "Here Comes the Bride"],
+      bubbles: ["I do!", "She said yes!", "He said yes!", "Open bar? Yes please!", "Cheers!", "Best. Day. Ever.", "Kiss! Kiss! Kiss!", "Who's ready to party?", { t: "Is it cake time yet?", think: true }] },
+    { name: "Step Brothers", banners: ["Prestige Worldwide", "Catalina Wine Mixer", "Step Brothers"],
       bubbles: [
         "I didn't want salmon. I said it 4 times.", "This wedding's horseshit.", "I just put my nutsack on your drum set.", "I'm not going to call him Dad, even if there's a fire.",
         "Did we just become best friends?", "Holy shnikes!", "Prestige Worldwide!", "Catalina Wine Mixer!", "Step Brothers!",
         { t: "Wait... we're getting married?", think: true }, { t: "Is this the Catalina Wine Mixer?", think: true }] },
-    { name: "Key West", props: ["🐓","🐈","🍋","🌅","🏝️","⚓","🐚","🦀","🐠","🌊","🛥️","🎺"],
-      banners: ["Conch Republic", "90 Miles to Cuba", "Mile Marker 0", "Southernmost Wedding", "Sunset Squad"] },
-    { name: "SpongeBob", props: [], art: ["sponge","star","pineapple","burger","jelly","crab","spatula","flower","hat","bubbles"],
+    { name: "Key West", banners: ["Conch Republic", "90 Miles to Cuba", "Mile Marker 0", "Southernmost Wedding", "Sunset Squad", "Island Time", "No Shoes No Problem"],
+      bubbles: ["Ninety miles to Cuba!", "It's 5 o'clock somewhere!", "Bok bok!", "Rooster crossed the road for the wedding", "Conch Republic forever!", "Save a rooster, ride a bike", "Where's the key lime pie?", { t: "Is that rooster judging me?", think: true }] },
+    { name: "SpongeBob",
       banners: ["Best Friends Forever", "Bikini Bottom Bride"],
-      // Speech bubbles with quotes — swap in your family's favorites!
       bubbles: [
         { t: "Best Day Ever!", size: 0.09, fill: "#ffe14d" },   // big & yellow: our aisle song!
         "Chocolate! Sweet, sweet chocolate!",
         "This is the Krusty Krab? No, this is Patrick!",
         "The Hash-Slinging Slasher!",
         "I'm ready!", "Is mayonnaise an instrument?", "Barnacles!", "Oh, tartar sauce!",
-        "F is for friends who do stuff together", "I'm a Goofy Goober!", "Tentacles!", "Imagination!", { t: "I'm ready... to say I do!", think: true }] },
-    { name: "Silly", props: ["🥸","🤪","😎","🦄","🍕","🎭","🤡","🦩","🥥","🍹","🌴","🐚"],
-      banners: ["Island Time", "No Shoes No Problem", "Cheers!"] }
+        "F is for friends who do stuff together", "I'm a Goofy Goober!", "Tentacles!", "Imagination!", { t: "I'm ready... to say I do!", think: true }] }
   ],
 
   // ---------- QUIZZES ----------
