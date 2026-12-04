@@ -28,7 +28,11 @@ window.WEDDING = {
     { group: "SpongeBob soundtrack", role: "On the playlist", title: "Stadium Rave", from: "SpongeBob SquarePants", query: "Stadium Rave SpongeBob SquarePants",
       apple: "https://music.apple.com/us/album/stadium-rave/323049082?i=323049172", spotify: "", youtube: "", file: "" },
     { group: "SpongeBob soundtrack", role: "On the playlist", title: "Goofy Goober Rock", from: "SpongeBob SquarePants", query: "Goofy Goober Rock SpongeBob SquarePants",
-      apple: "https://music.apple.com/us/album/goofy-goober-rock/323049082?i=323049173", spotify: "", youtube: "", file: "" }
+      apple: "https://music.apple.com/us/album/goofy-goober-rock/323049082?i=323049173", spotify: "", youtube: "", file: "" },
+    { group: "More songs", role: "On the playlist", title: "You're My Best Friend", from: "", query: "You're My Best Friend",
+      apple: "https://music.apple.com/us/album/youre-my-best-friend/6781024026?i=6781024428", spotify: "", youtube: "", file: "" },
+    { group: "More songs", role: "On the playlist", title: "Islands in the Stream", from: "", query: "Islands in the Stream",
+      apple: "https://music.apple.com/us/album/islands-in-the-stream/282883573?i=282883594", spotify: "", youtube: "", file: "" }
   ],
 
   // ---------- EVENTS ----------

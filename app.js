@@ -146,7 +146,7 @@ function home() {
 function songCard(sg) {
   const q = encodeURIComponent(sg.query);
   const L = [["Apple Music", sg.apple, `https://music.apple.com/us/search?term=${q}`], ["Spotify", sg.spotify, `https://open.spotify.com/search/${q}`], ["YouTube", sg.youtube, `https://www.youtube.com/results?search_query=${q}`]];
-  return `<div class="card"><div class="row" style="flex-wrap:nowrap"><div style="font-size:2rem">🎵</div><div><div class="muted">${esc(sg.role)}</div><b>“${esc(sg.title)}”</b><div class="muted">${esc(sg.from)}</div></div></div>
+  return `<div class="card"><div class="row" style="flex-wrap:nowrap"><div style="font-size:2rem">🎵</div><div><div class="muted">${esc(sg.role)}</div><b>“${esc(sg.title)}”</b>${sg.from ? `<div class="muted">${esc(sg.from)}</div>` : ""}</div></div>
     ${sg.file ? `<audio controls src="${esc(sg.file)}" style="width:100%;margin-top:10px"></audio>` : ""}
     <div class="row" style="margin-top:10px">${L.map(([n, direct, search], i) => `<a class="btn sm ${i ? "ghost" : ""}" target="_blank" rel="noopener" href="${esc(direct || search)}">${direct ? "▶ " : ""}${n}</a>`).join("")}</div></div>`;
 }
