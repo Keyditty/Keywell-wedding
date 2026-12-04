@@ -173,3 +173,6 @@ details.cat>summary::-webkit-details-marker{display:none}details.cat[open]>summa
 .confetti i{position:fixed;top:-10%;font-style:normal;font-size:1.8rem;animation:fall 3s linear infinite}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes fall{to{transform:translateY(120vh) rotate(360deg)}}
+
+.qtop{display:flex;justify-content:space-between;font-size:.9rem;font-weight:700;color:var(--muted);margin-bottom:4px}.qpts{color:var(--teal-d)}
+.fb{border-radius:12px;padding:10px 12px;margin-top:12px;font-weight:700}.fb.good{background:#d9f5e7;color:#0d6b40}.fb.badm{background:#ffe0e6;color:#a01e3f}

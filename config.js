@@ -40,10 +40,11 @@ window.WEDDING = {
     { icon: "💍", title: "Welcome to Keywell Wedding!", text: "Your guide to Toni & Matthew's Key West wedding weekend, Dec 10–13. Here's a quick look around." },
     { icon: "👋", title: "Add your name", text: "On the Home screen, type your name so we can keep your score and your photos. You can change it any time." },
     { icon: "📅", title: "Schedule & Map", text: "See every event with Apple Maps and Google Maps buttons. Add your own plans too. The Map shows the ceremony, dinners and where everyone is staying.", go: "events", goLabel: "See the schedule" },
-    { icon: "📸", title: "Photo Booth", text: "Open all weekend! Take a photo with wedding, Step Brothers, Key West and SpongeBob props and quote bubbles, then save it right to your phone. Tap a prop to resize or remove it.", go: "booth", goLabel: "Try the booth" },
+    { icon: "📸", title: "Photo Booth", text: "Open all weekend! Take a photo first, then add wedding, Step Brothers, Key West and SpongeBob props and quote bubbles on top, and save it right to your phone. Tap a prop to resize or remove it.", go: "booth", goLabel: "Try the booth" },
     { icon: "🎯", title: "Quizzes, challenges & badges", text: "Over 100 challenges, 6 trivia quizzes and 50+ badges. Earn Party Points all weekend and level up from New Conch in Town to Key West Legend!", go: "play", goLabel: "Start playing" },
-    { icon: "🧭", title: "The scavenger hunt", text: "It stays hidden until Saturday, Dec 12 at 6:00 PM. No peeking! You'll play with a team, and it's scored separately from Party Points. Add your team name on the Home screen." },
+    { icon: "🧭", title: "The scavenger hunt", text: "It stays hidden until Saturday, Dec 12 at 6:00 PM. No peeking! You'll play with a team, and it's scored separately from Party Points." },
     { icon: "🍹", title: "Buy us a drink?", text: "Tap the 🍹 button on Home to show a Venmo or Cash App QR code. Show it to a stranger and see what happens!" },
+    { icon: "💾", title: "Save your progress", text: "Your points live on your phone. Tap Save backup on the Home screen now and then, just in case." },
     { icon: "📲", title: "Add it to your Home Screen", text: "On iPhone, tap the Share button ⬆️ in Safari, then Add to Home Screen. It'll open like a real app, even with spotty island signal." }
   ],
 
