@@ -111,6 +111,7 @@ window.WEDDING = {
       banners: ["Prestige Worldwide", "Catalina Wine Mixer", "Step Brothers"],
       // Speech bubbles (💬 talking) and thought bubbles (think: true 💭). Swap in your favorite quotes!
       bubbles: [
+        "I didn't want salmon. I said it 4 times.", "This wedding's horseshit.", "I just put my nutsack on your drum set.", "I'm not going to call him Dad, even if there's a fire.",
         "Did we just become best friends?", "Holy shnikes!", "Prestige Worldwide!", "Catalina Wine Mixer!", "Step Brothers!",
         { t: "Wait... we're getting married?", think: true }, { t: "Is this the Catalina Wine Mixer?", think: true }] },
     { name: "Key West", props: ["🐓","🐈","🍋","🌅","🏝️","⚓","🐚","🦀","🐠","🌊","🛥️","🎺"],
