@@ -7,7 +7,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 /* ---------- state (localStorage) ---------- */
 const KEY = "kw-wedding-v1";
 const S = Object.assign({ name: "", quiz: {}, chal: {}, hunt: {} }, JSON.parse(localStorage.getItem(KEY) || "{}"));
-const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const save = () => { localStorage.setItem(KEY, JSON.stringify(S)); setTimeout(checkLevel, 0); };
 const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); };
 
 /* ---------- IndexedDB for photos ---------- */
@@ -18,19 +18,36 @@ const db = new Promise((res, rej) => {
 });
 const dbOp = async (mode, fn) => { const d = await db; return new Promise((res, rej) => {
   const tx = d.transaction("photos", mode); const rq = fn(tx.objectStore("photos")); tx.oncomplete = () => res(rq && rq.result); tx.onerror = () => rej(tx.error); }); };
-const addPhoto = (blob, kind) => dbOp("readwrite", s => s.add({ blob, kind, t: Date.now() }));
+const addPhoto = (blob, kind) => dbOp("readwrite", s => s.add({ blob, kind, t: Date.now() })).then(r => { refreshBooth(); return r; });
 const allPhotos = () => dbOp("readonly", s => s.getAll());
-const delPhoto = id => dbOp("readwrite", s => s.delete(id));
+const delPhoto = id => dbOp("readwrite", s => s.delete(id)).then(r => { refreshBooth(); return r; });
 const getPhoto = id => dbOp("readonly", s => s.get(id));
 
 /* ---------- helpers ---------- */
 // Two separate scores: "party" points (quizzes + challenges) and the scavenger hunt score.
-const partyPts = () => {
-  let p = 0;
-  W.quizzes.forEach(q => { const r = S.quiz[q.id]; if (r) p += r.score * q.points; });
-  W.challenges.forEach(c => { if (S.chal[c.id]) p += c.points; });
-  return p;
-};
+let BOOTH_N = 0; // booth photos taken (used by the "use the photo booth five times" challenge and a badge)
+function refreshBooth() { photoCount().then(n => { BOOTH_N = n; checkLevel(); }); }
+const chDone = c => c.auto === "booth5" ? BOOTH_N >= 5 : !!S.chal[c.id];
+// A quiz question only ever scores once, however many times the quiz is retaken. (r.got = indexes answered right.)
+const quizGot = q => { const r = S.quiz[q.id]; return r ? (r.got || Array.from({ length: r.score || 0 }, (_, k) => k)) : []; };
+const quizPerfect = q => q.questions.length > 0 && quizGot(q).length === q.questions.length;
+const quizPts = q => quizGot(q).length * q.points + (quizPerfect(q) ? (q.bonus || 0) : 0);
+const partyPts = () => W.quizzes.reduce((p, q) => p + quizPts(q), 0) + W.challenges.reduce((p, c) => p + (chDone(c) ? c.points : 0), 0);
+const totalPts = () => partyPts() + huntPts(); // Party Points + Hunt Score (two separate ledgers)
+// ----- levels -----
+const levelOf = t => W.levels.reduce((L, l) => (t >= l.min ? l : L), W.levels[0]);
+const nextLevel = L => W.levels.find(l => l.n === L.n + 1);
+function checkLevel() {
+  const L = levelOf(totalPts());
+  if (S.lvl == null) { S.lvl = L.n; localStorage.setItem(KEY, JSON.stringify(S)); return; }
+  if (L.n > S.lvl) { S.lvl = L.n; localStorage.setItem(KEY, JSON.stringify(S)); if (!S.noFx) showLevelUp(L); }
+}
+function showLevelUp(L) {
+  const o = document.createElement("div"); o.className = "lvlup";
+  o.innerHTML = `<div class="confetti">${"🎉✨🫧⭐🍍🎊".repeat(4).split(/(?:)/u).filter(Boolean).slice(0, 18).map((c, k) => `<i style="left:${(k * 37) % 100}%;animation-delay:${(k % 6) * .25}s">${c}</i>`).join("")}</div>
+    <div class="lvlbox"><div class="lvbig">${L.icon}</div><small>LEVEL ${L.n}</small><h2>${esc(L.title)}</h2><p>${esc(L.msg)}</p><button class="btn">Keep going!</button></div>`;
+  document.body.appendChild(o); const off = () => o.remove(); o.querySelector("button").onclick = off; setTimeout(off, 6500);
+}
 // The hunt is NOT in the app files. It ships encrypted (hunt.enc.json); the key (hunt-key.txt) is only
 // published to the site at reveal time, so nobody can read it before then — not even by viewing the source.
 let HUNT = null; try { HUNT = JSON.parse(localStorage.getItem("kw-hunt-data") || "null"); } catch (e) {}
@@ -51,17 +68,73 @@ async function loadHunt() {
 }
 const huntPts = () => huntClues().reduce((p, c) => p + (S.hunt[c.id] ? c.points : 0), 0);
 const photoCount = async () => (await allPhotos()).filter(p => p.kind === "booth").length;
+const CHM = Object.fromEntries(W.challenges.map(c => [c.id, c]));
+const dn = id => (id[0] === "L" || id[0] === "W") ? !!S.hunt[id] : !!CHM[id] && chDone(CHM[id]);
+const cnt = ids => ids.filter(dn).length;
+const rng = (p, a, b) => Array.from({ length: b - a + 1 }, (_, k) => p + String(a + k).padStart(2, "0"));
+const huntCount = () => Object.keys(S.hunt).filter(k => /^[LW]\d/.test(k) && S.hunt[k]).length;
+const GD = ["P01", "P02", "P03", "P04", "P09"], BB = rng("P", 53, 69), PW = rng("P", 70, 86), KWC = rng("P", 13, 37), CRE = rng("P", 38, 52), MEM = rng("P", 87, 100);
+const DANCE = ["P04", "P05", "P06", "P07", "P10", "P11", "P12", "P63", "P78", "P79", "W08", "W09"], SING = ["P04", "P05", "P06", "P10"];
+const BOATS = rng("L", 1, 18), WATER = rng("L", 1, 23), PEOPLE = rng("W", 1, 15);
+const LANDMARKS = [["L25", "L26"], ["L27"], ["L29"], ["L30"], ["L31"], ["L32"], ["L33", "L34"], ["L35"], ["L36"], ["L37"], ["L38"]];
+const atLeast = (ids, n) => ({ test: () => cnt(ids) >= n, prog: () => [Math.min(cnt(ids), n), n] });
+const allOf = ids => ({ test: () => cnt(ids) === ids.length, prog: () => [cnt(ids), ids.length] });
+const perfect = id => ({ test: () => { const q = W.quizzes.find(x => x.id === id); return !!q && quizPerfect(q); }, prog: () => null });
+const B = (icon, name, desc, o, hunt) => Object.assign({ icon, name, desc, hunt: !!hunt }, o);
 const BADGES = [
-  ["🧠", "Trivia Whiz", "Ace every quiz", () => W.quizzes.every(q => (S.quiz[q.id] || {}).score === q.questions.length)],
-  ["💑", "Knows the Couple", "Perfect on the couple quiz", () => { const q = W.quizzes[0], r = S.quiz[q.id]; return !!r && r.score === q.questions.length; }],
-  ["🌴", "Local Expert", "3+ right on Key West trivia", () => (S.quiz.kw || {}).score >= 3],
-  ["🎉", "Party Starter", "Finish 3 challenges", () => W.challenges.filter(c => S.chal[c.id]).length >= 3],
-  ["💃", "Dance Floor Legend", "Finish every challenge", () => W.challenges.every(c => S.chal[c.id])],
-  ["🧭", "Explorer", "Solve 3 hunt clues", () => huntClues().filter(c => S.hunt[c.id]).length >= 3],
-  ["🏴‍☠️", "Treasure Hunter", "Solve the whole hunt", () => huntClues().length > 0 && huntClues().every(c => S.hunt[c.id])],
-  ["📸", "Shutterbug", "Take 5 booth photos", (n) => n >= 5]
+  B("🧠", "Trivia Whiz", "Get a perfect score on every available quiz.", { test: () => { const qs = W.quizzes.filter(q => q.questions.length); return qs.length > 0 && qs.every(quizPerfect); }, prog: () => { const qs = W.quizzes.filter(q => q.questions.length); return [qs.filter(quizPerfect).length, qs.length]; } }),
+  B("💑", "Knows the Couple", "Get a perfect score on the Matthew & Toni quiz.", perfect("us")),
+  B("🌴", "Local Expert", "Answer at least 3 Key West trivia questions correctly.", { test: () => { const q = W.quizzes.find(x => x.id === "kw"); return !!q && quizGot(q).length >= 3; }, prog: () => { const q = W.quizzes.find(x => x.id === "kw"); return [Math.min(q ? quizGot(q).length : 0, 3), 3]; } }),
+  B("🎉", "Party Starter", "Complete 3 Party Points challenges.", { test: () => W.challenges.filter(chDone).length >= 3, prog: () => [Math.min(W.challenges.filter(chDone).length, 3), 3] }),
+  B("💃", "Dance Floor Legend", "Complete 5 different dance or musical performance challenges.", atLeast(DANCE, 5)),
+  B("🧭", "Explorer", "Complete 3 location-based scavenger hunt challenges.", atLeast(rng("L", 1, 41), 3), 1),
+  B("🏴‍☠️", "Treasure Hunter", "Complete 25 scavenger hunt challenges.", { test: () => huntCount() >= 25, prog: () => [Math.min(huntCount(), 25), 25] }, 1),
+  B("📸", "Shutterbug", "Take 5 photos with the app's photo booth.", { test: () => BOOTH_N >= 5, prog: () => [Math.min(BOOTH_N, 5), 5] }),
+  B("🍍", "I'm Ready!", "Complete your first Party Points challenge.", atLeast(W.challenges.map(c => c.id), 1)),
+  B("🪼", "Jellyfisher", "Complete 5 Bikini Bottom challenges.", atLeast(BB, 5)),
+  B("🥜", "Goofy Goober", "Sing a SpongeBob song with a stranger.", allOf(["P05"])),
+  B("🍔", "Krabby Patty", "Complete the Krabby Patty burger challenge.", allOf(["P55"])),
+  B("🐿️", "Sandy's Sidekick", "Complete the Sandy Cheeks challenge.", allOf(["P66"])),
+  B("⭐", "Patrick's Best Friend", "Complete the SpongeBob and Patrick friendship challenge.", allOf(["P62"])),
+  B("🎨", "Imagination", "Complete the imagination pose and SpongeBob meme challenges.", allOf(["P56", "P67"])),
+  B("🦀", "Employee of the Month", "Complete 10 Bikini Bottom challenges.", atLeast(BB, 10)),
+  B("🧽", "Bikini Bottom Expert", "Get a perfect score on SpongeBob trivia.", perfect("sb")),
+  B("🔱", "King of Bikini Bottom", "Complete 15 Bikini Bottom challenges.", atLeast(BB, 15)),
+  B("🤝", "Did We Just Become Best Friends?", "Complete the best-friends reenactment.", allOf(["P71"])),
+  B("🛏️", "Room for Activities", "Complete the bunk bed challenge.", allOf(["P81"])),
+  B("🥁", "Drum Kit Defender", "Complete the imaginary drum solo challenge.", allOf(["P78"])),
+  B("💼", "Prestige Worldwide", "Complete the Prestige Worldwide sales pitch.", allOf(["P74"])),
+  B("🛥️", "Boats & Hoes", "Complete 8 boat-related scavenger hunt challenges.", atLeast(BOATS, 8), 1),
+  B("🍷", "Catalina Wine Mixer VIP", "Complete the Catalina performance and beverage challenges.", allOf(["P79", "P85"])),
+  B("🥋", "Karate in the Garage", "Complete the karate reenactment challenge.", allOf(["P72"])),
+  B("🎬", "Brennan & Dale", "Recreate the Step Brothers movie poster.", allOf(["P70"])),
+  B("🕶️", "Step Brothers Superfan", "Get a perfect score on Step Brothers trivia.", perfect("sbro")),
+  B("🌎", "Global Entrepreneur", "Complete 10 Prestige Worldwide challenges.", atLeast(PW, 10)),
+  B("🐟", "Fish Whisperer", "Successfully land the quarter in the fish's mouth.", allOf(["L26"]), 1),
+  B("✈️", "Pan Am Pioneer", "Complete both First Flight challenges.", allOf(["L33", "L34"]), 1),
+  B("🎄", "Holiday Hero", "Complete all three official harbor Christmas tree challenges.", allOf(["L19", "L21", "L23"]), 1),
+  B("🌹", "Deadhead", "Complete 3 Grateful Dead challenges.", atLeast(GD, 3)),
+  B("💀", "Grateful Legend", "Complete all 5 Grateful Dead challenges.", allOf(GD)),
+  B("🐓", "Conch Local", "Complete 8 Only in Key West challenges.", atLeast(KWC, 8)),
+  B("📍", "Southernmost Explorer", "Complete the Southernmost Expedition.", allOf(["W63"]), 1),
+  B("⚓", "Captain of the Bight", "Complete 12 waterfront scavenger hunt challenges.", atLeast(WATER, 12), 1),
+  B("🍪", "Sweet Victory", "Reach the finish line by the official scavenger hunt deadline.", allOf(["L41"]), 1),
+  B("⛵", "Admiral of the Fleet", "Complete 15 Deck the Hulls challenges.", atLeast(BOATS, 15), 1),
+  B("🗺️", "Old Town Adventurer", "Complete 8 different Old Town landmark challenges.", { test: () => LANDMARKS.filter(g => g.some(dn)).length >= 8, prog: () => [Math.min(LANDMARKS.filter(g => g.some(dn)).length, 8), 8] }, 1),
+  B("💍", "Love Detective", "Find newlyweds and a couple married at least 40 years.", allOf(["W17", "W18"]), 1),
+  B("❤️", "Lifetime of Love", "Win the longest-married couple competitive challenge.", { test: () => !!(S.bonus && S.bonus.life), prog: () => null }, 1),
+  B("🥂", "Wedding Ambassador", "Get 3 unique wedding drink contributions during the hunt.", { test: () => (S.contrib || []).length >= 3, prog: () => [Math.min((S.contrib || []).length, 3), 3] }, 1),
+  B("🍹", "Drinks on Us", "Complete the buy-a-stranger-a-drink and receive-a-drink challenges.", allOf(["W14", "W15"]), 1),
+  B("🤗", "Professional Hugger", "Complete the stranger hug challenge.", allOf(["W02"]), 1),
+  B("🎤", "Karaoke King or Queen", "Complete 3 challenges that involve singing with other people.", atLeast(SING, 3)),
+  B("📣", "Social Butterfly", "Complete 8 people-based scavenger hunt challenges.", atLeast(PEOPLE, 8), 1),
+  B("🎥", "Hollywood Producer", "Complete 5 Creative Weekend challenges.", atLeast(CRE, 5)),
+  B("👨‍👩‍👧‍👦", "Family First", "Complete 5 Wedding Weekend Memories challenges.", atLeast(MEM, 5)),
+  B("💒", "Wedding VIP", "Complete 10 Wedding Weekend Memories challenges.", atLeast(MEM, 10)),
+  B("🏆", "Weekend Warrior", "Earn at least 500 Total Weekend Points.", { test: () => totalPts() >= 500, prog: () => [Math.min(totalPts(), 500), 500] }),
+  B("👑", "Key West Royalty", "Earn at least 1,500 Total Weekend Points.", { test: () => totalPts() >= 1500, prog: () => [Math.min(totalPts(), 1500), 1500] })
 ];
-const earnedBadges = n => BADGES.filter(b => b[3](n));
+const earnedBadges = () => BADGES.filter(b => b.test());
 // Scavenger hunt: same clues for everyone, personal order (stable per phone). Final clue is always last.
 function huntOrder() {
   if (!S.seed) { S.seed = 1 + Math.floor(Math.random() * 2 ** 31); save(); }
@@ -151,7 +224,14 @@ function home() {
   <p>${esc(W.welcome)}</p>
   <div class="grid" style="margin-bottom:12px"><div class="score" style="margin:0"><div><small>PARTY POINTS</small><br><b>${partyPts()}</b></div><div style="font-size:1.8rem">🏆</div></div>
   <div class="score" style="margin:0;background:linear-gradient(90deg,var(--coral),#e0407f)"><div><small>HUNT SCORE</small><br><b>${huntPts()}</b></div><div style="font-size:1.8rem">🧭</div></div></div>
+  ${(() => { const t = totalPts(), L = levelOf(t), nx = nextLevel(L), pct = nx ? Math.round((t - L.min) / (nx.min - L.min) * 100) : 100;
+    return `<div class="lvlcard"><div class="lvico">${L.icon}</div><div style="flex:1;min-width:0"><small>TOTAL WEEKEND POINTS</small><div class="tot">${t}</div>
+      <div class="lvname">Level ${L.n} · ${esc(L.title)}</div><div class="bar"><i style="width:${pct}%"></i></div>
+      <small>${nx ? `${nx.min - t} points to ${nx.icon} ${esc(nx.title)}` : "Highest level reached! 👑"}</small></div></div>
+      <div class="muted" style="text-align:center;margin:-4px 0 12px">🏅 ${earnedBadges().length} of ${BADGES.length} badges earned</div>`; })()}
+  <div class="card"><b>Scavenger hunt team</b><div class="row" style="flex-wrap:nowrap;margin-top:8px"><input type="text" id="team" placeholder="Team name (optional)" value="${esc(S.team || "")}" style="flex:1"><button class="btn sm ghost" id="teamb">Save</button></div></div>
   <button class="btn block coral" id="rep">📄 Send my scores (PDF)</button>
+  <a class="btn block ghost" style="margin-bottom:12px;text-align:center;text-decoration:none" href="https://maps.apple.com/?q=${encodeURIComponent(W.finishLine.name + " " + W.finishLine.address)}" target="_blank" rel="noopener">🍪 Saturday finish line: ${esc(W.finishLine.name)}, ${esc(W.finishLine.time)} · Open in Maps</a>
   <button class="btn block sun" id="drink" style="margin-bottom:12px">🍹 Buy the couple a drink! (show a stranger)</button>
   <div class="grid">
     <button class="tile" data-go="events"><span class="e">📅</span><b>Schedule</b><small>Events, maps &amp; your plans</small></button>
@@ -162,11 +242,13 @@ function home() {
     <button class="tile" data-go="hunt"><span class="e">🧭</span><b>Scavenger Hunt</b><small>${huntOpen() ? "Explore the island" : "Revealed Sat 6 PM 🙈"}</small></button>
   </div>
   <p class="muted" style="text-align:center;margin-top:22px">${esc(W.hashtag)}</p>
-  <p class="muted" style="text-align:center"><button class="linkbtn" id="tour">▶ Replay the app tour</button></p>
+  <p class="muted" style="text-align:center"><button class="linkbtn" id="tour">▶ Replay the app tour</button> · <button class="linkbtn" id="fx">🎊 Celebrations: ${S.noFx ? "Off" : "On"}</button></p>
   <p class="muted" style="text-align:center">Tip: tap Share ⬆️ → <b>Add to Home Screen</b> to install this app.</p>`;
   if ($("#hp")) { const img = new Image(); img.onload = () => { $("#hp").innerHTML = ""; $("#hp").appendChild(img); }; img.src = W.couplePhoto; }
   app.querySelectorAll("[data-go]").forEach(t => t.onclick = () => go(t.dataset.go));
   const nb = $("#nmb"); if (nb) { const sv = () => { const v = $("#nm").value.trim(); if (v) { S.name = v; S.editName = false; save(); home(); } }; nb.onclick = sv; $("#nm").onkeydown = e => e.key === "Enter" && sv(); }
+  const tb = $("#teamb"); if (tb) tb.onclick = () => { S.team = $("#team").value.trim(); save(); toast(S.team ? "Team saved" : "Team cleared"); };
+  const fx = $("#fx"); if (fx) fx.onclick = () => { S.noFx = !S.noFx; save(); home(); };
   const tr = $("#tour"); if (tr) tr.onclick = () => showTour(true);
   const dk = $("#drink"); if (dk) dk.onclick = () => showTip(0);
   const rp = $("#rep"); if (rp) rp.onclick = sendReport;
@@ -466,36 +548,55 @@ function play() {
   playTab === "quiz" ? quizList() : playTab === "chal" ? challenges() : badges();
 }
 function quizList() {
-  $("#pb").innerHTML = W.quizzes.map(q => { const r = S.quiz[q.id];
+  $("#pb").innerHTML = W.quizzes.filter(q => q.questions.length).map(q => { const g = quizGot(q).length, n = q.questions.length;
     return `<button class="tile" style="margin-bottom:12px" data-q="${q.id}"><span class="e">${q.icon}</span><b>${esc(q.title)}</b>
-    <small>${r ? `Best: ${r.score}/${q.questions.length} · tap to retake` : `${q.questions.length} questions · ${q.points} pts each`}</small></button>`; }).join("");
+    <small>${g ? `${g}/${n} right so far${quizPerfect(q) ? " · perfect! 🎉" : " · tap to keep going"}` : `${n} questions · ${q.points} pts each${q.bonus ? ` · +${q.bonus} for a perfect score` : ""}`}</small></button>`; }).join("");
   app.querySelectorAll("[data-q]").forEach(b => b.onclick = () => runQuiz(W.quizzes.find(q => q.id === b.dataset.q)));
 }
 function runQuiz(q) {
-  let i = 0, score = 0;
+  let i = 0; const right = []; const before = quizPts(q);
   const step = () => {
     if (i >= q.questions.length) {
-      const best = Math.max(score, (S.quiz[q.id] || {}).score || 0); S.quiz[q.id] = { score: best }; save();
-      $("#pb").innerHTML = `<div class="card" style="text-align:center"><div style="font-size:3rem">${score === q.questions.length ? "🎉" : "👏"}</div><h2>${score} / ${q.questions.length}</h2>
-      <p>+${score * q.points} points</p><button class="btn block" id="bk">Back</button></div>`; $("#bk").onclick = play; return; }
+      const old = quizGot(q), all = [...new Set([...old, ...right])].sort((x, y) => x - y); S.quiz[q.id] = { score: all.length, got: all }; save();
+      const gained = quizPts(q) - before;
+      $("#pb").innerHTML = `<div class="card" style="text-align:center"><div style="font-size:3rem">${right.length === q.questions.length ? "🎉" : "👏"}</div><h2>${right.length} / ${q.questions.length}</h2>
+      <p>${gained > 0 ? `+${gained} Party Points!` : "No new points this time. Each question only scores once."}${quizPerfect(q) && q.bonus && gained >= q.bonus ? " (perfect-score bonus included)" : ""}</p><button class="btn block" id="bk">Back</button></div>`; $("#bk").onclick = play; return; }
     const it = q.questions[i];
     $("#pb").innerHTML = `<div class="muted">${esc(q.title)} · ${i + 1}/${q.questions.length}</div><div class="bar"><i style="width:${i / q.questions.length * 100}%"></i></div>
       <h3 style="margin-bottom:10px">${esc(it.q)}</h3>` + it.options.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join("");
     app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
       const k = +b.dataset.k; app.querySelectorAll(".opt").forEach(o => { o.disabled = true; if (+o.dataset.k === it.a) o.classList.add("ok"); });
-      if (k === it.a) score++; else b.classList.add("bad"); i++; setTimeout(step, 900); });
+      if (k === it.a) right.push(i); else b.classList.add("bad"); i++; setTimeout(step, 900); });
   };
   step();
 }
+let chFilter = "all", openCats = new Set(), openCh = null;
+const EV = { "Photo": "📷 Photo", "Photos": "📷 Photos", "Video": "🎥 Video", "Photo or video": "📷/🎥 Photo or video", "Tracked by the app": "🤖 Tracked by the app" };
 function challenges() {
-  $("#pb").innerHTML = `<p class="muted">Tap a challenge when you've done it.</p>` + W.challenges.map(c => `
-    <div class="card ck ${S.chal[c.id] ? "done" : ""}" data-c="${c.id}"><div class="box">${S.chal[c.id] ? "✓" : ""}</div><div><span style="font-size:1.3rem">${c.icon}</span> <b>${esc(c.title)}</b></div><div class="pts">+${c.points}</div></div>`).join("");
-  app.querySelectorAll("[data-c]").forEach(d => d.onclick = () => { const id = d.dataset.c; S.chal[id] = !S.chal[id]; save(); if (S.chal[id]) toast("Nice! 🎉"); play(); });
+  const all = W.challenges, done = all.filter(chDone).length;
+  const seg = (k, t) => `<button data-f="${k}" class="${chFilter === k ? "on" : ""}">${t}</button>`;
+  $("#pb").innerHTML = `<p class="muted"><b>${done} of ${all.length}</b> challenges done. Tap one, then confirm you have the photo or video. Evidence stays on your phone.</p>
+    <div class="seg fseg">${seg("all", "All")}${seg("todo", "To do")}${seg("done", "Done")}</div>` +
+    W.challengeCats.map(cat => { const list = all.filter(c => c.cat === cat.id), d = list.filter(chDone).length;
+      const shown = list.filter(c => chFilter === "all" || (chFilter === "done") === chDone(c)); if (!shown.length) return "";
+      return `<details class="cat" data-cat="${cat.id}" ${openCats.has(cat.id) || chFilter !== "all" ? "open" : ""}><summary><span>${cat.icon} ${esc(cat.name)}</span><span class="cnt">${d}/${list.length}</span></summary>` +
+      shown.map(c => { const dd = chDone(c), op = openCh === c.id && !dd && !c.auto;
+        return `<div class="card ck ${dd ? "done" : ""}" data-c="${c.id}"><div class="box">${dd ? "✓" : ""}</div>
+          <div style="flex:1;min-width:0"><b>${esc(c.title)}</b><div class="muted ev">${EV[c.ev] || esc(c.ev)}${c.auto ? ` · ${Math.min(BOOTH_N, 5)} of 5 so far` : ""}</div>
+          ${op ? `<button class="btn sm" data-ok="${c.id}" style="margin-top:8px">✅ Yes, I have the ${c.ev === "Video" ? "video" : c.ev === "Photo or video" ? "photo or video" : "photo"}!</button>` : ""}</div><div class="pts">+${c.points}</div></div>`; }).join("") + `</details>`; }).join("");
+  app.querySelectorAll(".fseg button").forEach(b => b.onclick = () => { chFilter = b.dataset.f; challenges(); });
+  app.querySelectorAll("details.cat").forEach(d => d.addEventListener("toggle", () => { d.open ? openCats.add(d.dataset.cat) : openCats.delete(d.dataset.cat); }));
+  app.querySelectorAll("[data-ok]").forEach(b => b.onclick = e => { e.stopPropagation(); S.chal[b.dataset.ok] = true; openCh = null; save(); toast("Nice! 🎉"); play(); });
+  app.querySelectorAll(".ck").forEach(d => d.onclick = () => { const c = CHM[d.dataset.c]; if (!c || c.auto) return;
+    if (chDone(c)) { S.chal[c.id] = false; save(); toast("Unchecked"); play(); } else { openCh = openCh === c.id ? null : c.id; challenges(); } });
 }
 
-async function badges() {
-  const n = await photoCount(), got = earnedBadges(n).map(b => b[1]);
-  $("#pb").innerHTML = `<p class="muted">${got.length} of ${BADGES.length} earned</p><div class="grid">` + BADGES.map(b => `<div class="card" style="text-align:center;${got.includes(b[1]) ? "" : "opacity:.4;filter:grayscale(1)"}"><div style="font-size:2.2rem">${b[0]}</div><b>${b[1]}</b><div class="muted">${b[2]}</div></div>`).join("") + `</div>`;
+function badges() {
+  const got = earnedBadges(), open = huntOpen();
+  $("#pb").innerHTML = `<p class="muted"><b>${got.length} of ${BADGES.length}</b> badges earned</p><div class="grid">` + BADGES.map(b => {
+    const ok = got.includes(b), secret = b.hunt && !open && !ok, pr = !ok && !secret && b.prog ? b.prog() : null;
+    return `<div class="card badge ${ok ? "got" : ""}" style="text-align:center;${ok ? "" : "opacity:.55;filter:grayscale(1)"}"><div style="font-size:2.2rem">${secret ? "❓" : b.icon}</div><b>${secret ? "Secret badge" : esc(b.name)}</b>
+      <div class="muted">${secret ? "Unlocks during Saturday's scavenger hunt." : esc(b.desc)}</div>${pr ? `<div class="bar"><i style="width:${pr[0] / pr[1] * 100}%"></i></div><small>${pr[0]} of ${pr[1]}</small>` : ""}</div>`; }).join("") + `</div>`;
 }
 
 /* ---------- image helpers ---------- */
@@ -514,35 +615,33 @@ async function sendReport() {
 }
 async function buildReport() {
   if (!window.jspdf) return toast("PDF tool didn't load — check your connection");
-  const n = await photoCount(), { jsPDF } = window.jspdf, d = new jsPDF({ unit: "pt", format: "letter" });
+  const { jsPDF } = window.jspdf, d = new jsPDF({ unit: "pt", format: "letter" });
   const pw = 612; let y = 0;
   d.setFillColor(34, 181, 115); d.rect(0, 0, pw, 110, "F"); d.setFillColor(255, 95, 162); d.rect(0, 100, pw, 10, "F");
   d.setTextColor(255); d.setFont("helvetica", "bold"); d.setFontSize(26); d.text(`${W.names[0]} & ${W.names[1]}'s Wedding`, 40, 52);
   d.setFontSize(13); d.setFont("helvetica", "normal"); d.text(`${W.location}  |  Guest score report`, 40, 78);
   d.setTextColor(20, 49, 58); y = 150;
-  const H = t => { d.setFont("helvetica", "bold"); d.setFontSize(15); d.setTextColor(18, 138, 85); d.text(t, 40, y); y += 8; d.setDrawColor(255, 95, 162); d.line(40, y, pw - 40, y); y += 20; d.setTextColor(20, 49, 58); };
-  const L = (l, r) => { if (y > 730) { d.addPage(); y = 50; } d.setFont("helvetica", "normal"); d.setFontSize(12); d.text(String(l), 46, y); d.setFont("helvetica", "bold"); d.text(String(r), pw - 46, y, { align: "right" }); y += 19; };
+  const H = t => { if (y > 690) { d.addPage(); y = 50; } d.setFont("helvetica", "bold"); d.setFontSize(15); d.setTextColor(18, 138, 85); d.text(t, 40, y); y += 8; d.setDrawColor(255, 95, 162); d.line(40, y, pw - 40, y); y += 20; d.setTextColor(20, 49, 58); };
+  const L = (l, r) => { if (y > 730) { d.addPage(); y = 50; } d.setFont("helvetica", "normal"); d.setFontSize(11); d.text(String(l).slice(0, 78), 46, y); d.setFont("helvetica", "bold"); d.text(String(r), pw - 46, y, { align: "right" }); y += 17; };
+  const t = totalPts(), Lv = levelOf(t), chd = W.challenges.filter(chDone), hc = Object.keys(S.hunt).filter(k => S.hunt[k]);
   d.setFont("helvetica", "bold"); d.setFontSize(20); d.text(S.name || "Guest", 40, y); d.setFont("helvetica", "normal"); d.setFontSize(10);
-  d.text("Generated " + fmt(new Date().toISOString(), { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }), pw - 40, y, { align: "right" }); y += 34;
-  d.setFontSize(12); d.setFont("helvetica", "bold");
-  d.setFillColor(231, 248, 240); d.roundedRect(40, y - 18, 250, 62, 8, 8, "F"); d.text("PARTY POINTS", 52, y); d.setFontSize(26); d.text(String(partyPts()), 52, y + 30);
-  d.setFontSize(12); d.setFillColor(255, 232, 242); d.roundedRect(310, y - 18, 262, 62, 8, 8, "F"); d.text("SCAVENGER HUNT SCORE", 322, y); d.setFontSize(26); d.text(String(huntPts()), 322, y + 30); y += 78;
+  d.text("Exported " + fmt(new Date().toISOString(), { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }), pw - 40, y, { align: "right" }); y += 18;
+  d.setFontSize(12); d.text("Scavenger hunt team: " + (S.team || "(none entered)"), 40, y); y += 26;
+  const box = (x, w, label, val, rgb) => { d.setFillColor(...rgb); d.roundedRect(x, y - 18, w, 62, 8, 8, "F"); d.setFont("helvetica", "bold"); d.setFontSize(10); d.text(label, x + 10, y - 2); d.setFontSize(26); d.text(String(val), x + 10, y + 30); };
+  box(40, 168, "PARTY POINTS", partyPts(), [231, 248, 240]); box(222, 168, S.huntVerified ? "HUNT SCORE (verified)" : "HUNT SCORE (provisional)", huntPts(), [255, 232, 242]); box(404, 168, "TOTAL WEEKEND POINTS", t, [255, 244, 200]); y += 70;
+  d.setFont("helvetica", "bold"); d.setFontSize(13); d.text(`Level ${Lv.n}: ${Lv.title}`, 40, y); y += 22;
+  H("Summary");
+  L("Party Points challenges completed", `${chd.length} of ${W.challenges.length}`); L("Scavenger hunt challenges completed", String(hc.length)); L("Badges earned", `${earnedBadges().length} of ${BADGES.length}`); y += 8;
   H("Quizzes");
-  W.quizzes.forEach(q => { const r = S.quiz[q.id]; L(q.title, r ? `${r.score}/${q.questions.length}  (+${r.score * q.points})` : "not played"); }); y += 8;
-  H("Challenges");
-  W.challenges.forEach(c => L((S.chal[c.id] ? "[x] " : "[ ] ") + c.title, S.chal[c.id] ? "+" + c.points : "-")); y += 8;
+  W.quizzes.filter(q => q.questions.length).forEach(q => { const g = quizGot(q).length; L(q.title, g ? `${g}/${q.questions.length} right  (+${quizPts(q)})` : "not played"); }); y += 8;
+  H("Party Points challenges completed");
+  if (!chd.length) L("None yet", ""); chd.forEach(c => L(`[x] ${c.title}`, "+" + c.points)); y += 8;
   H("Scavenger hunt");
-  if (!huntOpen()) L("Not revealed yet", ""); else huntClues().forEach(c => L((S.hunt[c.id] ? "[x] " : "[ ] ") + c.title, S.hunt[c.id] ? "+" + c.points : "-")); y += 8;
-  if (huntOpen()) { // tiny proof photos (about 200px, heavy JPEG compression) so the PDF stays small
-    const done = huntClues().filter(c => S.hunt[c.id] && S.hunt[c.id].photo);
-    if (done.length) { y += 8; if (y > 590) { d.addPage(); y = 50; } H("Hunt photo proof"); let col = 0, rowH = 0; const cw = 168, gap = 12;
-      for (const c of done) { const ph = await getPhoto(S.hunt[c.id].photo); if (!ph) continue; const t = await thumb(ph.blob, 220, 0.5);
-        const w = cw, h = Math.min(130, Math.round(cw * t.h / t.w)); if (col === 0 && y + h + 24 > 740) { d.addPage(); y = 50; }
-        const x = 40 + col * (cw + gap); d.addImage(t.url, "JPEG", x, y, w, h); d.setFontSize(9); d.setFont("helvetica", "normal"); d.text(c.title.slice(0, 32), x, y + h + 12);
-        rowH = Math.max(rowH, h + 22); if (++col === 3) { col = 0; y += rowH + 6; rowH = 0; } }
-      if (col) y += rowH + 6; y += 6; } }
+  if (!huntOpen()) L("Not revealed yet", ""); else { const hd = huntClues().filter(c => S.hunt[c.id]); if (!hd.length) L("None yet", ""); hd.forEach(c => L(`[x] ${c.title}`, "+" + c.points)); } y += 8;
+  H("Competitive bonuses");
+  const bo = Object.entries(S.bonus || {}); if (!bo.length) L("None verified yet", ""); bo.forEach(([k, v]) => L(k, String(v))); y += 8;
   H("Badges");
-  const eb = earnedBadges(n); if (!eb.length) L("None yet", ""); eb.forEach(b => L(b[1], b[2]));
+  const eb = earnedBadges(); if (!eb.length) L("None yet", ""); eb.forEach(b => L(`${b.name}`, b.desc.slice(0, 40)));
   const blob = d.output("blob"), f = new File([blob], `${(S.name || "guest").replace(/\W+/g, "-")}-wedding-scores.pdf`, { type: "application/pdf" });
   if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: "My wedding scores" }); return; } catch (e) { if (e.name === "AbortError") return; } }
   download(blob, f.name); toast("PDF saved — send it to the couple!");
@@ -571,6 +670,7 @@ function hunt() {
 }
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+refreshBooth();
 go("home");
 setTimeout(() => showTour(), 400);
 if (!HUNT) loadHunt().then(ok => ok && current === "home" && home());
