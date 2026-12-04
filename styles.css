@@ -150,3 +150,11 @@ input[type=date],input[type=time]{font:inherit;padding:11px 12px;border-radius:1
 .tabsm button.on{background:var(--teal);color:#fff}
 
 .stage .ph[hidden],.stage video[hidden]{display:none}
+
+.tour{justify-content:center;gap:18px}
+.tourbody{max-width:430px}.tourico{font-size:4.5rem}.tourbody h2{margin:8px 0}.tourbody p{font-size:1.05rem;line-height:1.5;margin:0 0 14px}
+.dots{display:flex;gap:7px}.dots i{width:9px;height:9px;border-radius:50%;background:#0002}.dots i.on{background:var(--teal)}
+.tour .skip{border:0;background:none;color:var(--ink);opacity:.6;font-size:.95rem;min-height:1.2em}
+.linkbtn{border:0;background:none;color:var(--teal-d);font-weight:700;text-decoration:underline;font-size:.95rem}
+.tour .btn{width:auto;text-decoration:none}
+.tour .btn.ghost{color:var(--teal-d)}
