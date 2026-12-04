@@ -17,9 +17,9 @@ p{line-height:1.45}
 /* tabs */
 #tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;
   border-top:1px solid #0001;padding-bottom:var(--safe-b);z-index:10}
-#tabs button{flex:1;border:0;background:none;padding:8px 0 7px;font-size:.68rem;color:var(--muted);
+#tabs button{flex:1;min-width:0;border:0;background:none;padding:8px 0 7px;font-size:.62rem;color:var(--muted);
   display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:600}
-#tabs button span{font-size:1.4rem;filter:grayscale(1);opacity:.7}
+#tabs button span{font-size:1.3rem;filter:grayscale(1);opacity:.7}
 #tabs button.on{color:var(--teal)}
 #tabs button.on span{filter:none;opacity:1}
 
