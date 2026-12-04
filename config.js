@@ -3,7 +3,7 @@
 // ============================================================
 window.WEDDING = {
   names: ["Toni", "Matthew"],
-  hashtag: "#ToniAndMatthewInKeyWest",
+  hashtag: "#KeyWestKeywells",
   location: "Key West, Florida",
   // ISO date/time of the ceremony (used for the countdown)
   date: "2026-12-11T17:00:00-05:00",
