@@ -227,9 +227,8 @@ function home() {
       <div class="lvname">Level ${L.n} · ${esc(L.title)}</div><div class="bar"><i style="width:${pct}%"></i></div>
       <small>${nx ? `${nx.min - t} points to ${nx.icon} ${esc(nx.title)}` : "Highest level reached! 👑"}</small></div></div>
       <div class="muted" style="text-align:center;margin:-4px 0 12px">🏅 ${earnedBadges().length} of ${BADGES.length} badges earned</div>`; })()}
-  <div class="card"><b>Scavenger hunt team</b><div class="row" style="flex-wrap:nowrap;margin-top:8px"><input type="text" id="team" placeholder="Team name (optional)" value="${esc(S.team || "")}" style="flex:1"><button class="btn sm ghost" id="teamb">Save</button></div></div>
-  <button class="btn block coral" id="rep">📄 Send my scores (PDF)</button>
-  <a class="btn block ghost" style="margin-bottom:12px;text-align:center;text-decoration:none" href="https://maps.apple.com/?q=${encodeURIComponent(W.finishLine.name + " " + W.finishLine.address)}" target="_blank" rel="noopener">🍪 Saturday finish line: ${esc(W.finishLine.name)}, ${esc(W.finishLine.time)} · Open in Maps</a>
+  <div class="card"><b>💾 Save my progress</b><p class="muted" style="margin:4px 0 8px">Your points and badges live on this phone. Save a backup file now and then, just in case.</p>
+    <div class="row"><button class="btn" id="bak">💾 Save backup</button><label class="btn ghost">♻️ Restore<input type="file" accept=".json,application/json" id="rest" hidden></label><button class="btn ghost" id="rep">📄 Scores PDF</button></div></div>
   <button class="btn block sun" id="drink" style="margin-bottom:12px">🍹 Buy the couple a drink! (show a stranger)</button>
   <div class="grid">
     <button class="tile" data-go="events"><span class="e">📅</span><b>Schedule</b><small>Events, maps &amp; your plans</small></button>
@@ -245,7 +244,8 @@ function home() {
   if ($("#hp")) { const img = new Image(); img.onload = () => { $("#hp").innerHTML = ""; $("#hp").appendChild(img); }; img.src = W.couplePhoto; }
   app.querySelectorAll("[data-go]").forEach(t => t.onclick = () => go(t.dataset.go));
   const nb = $("#nmb"); if (nb) { const sv = () => { const v = $("#nm").value.trim(); if (v) { S.name = v; S.editName = false; save(); home(); } }; nb.onclick = sv; $("#nm").onkeydown = e => e.key === "Enter" && sv(); }
-  const tb = $("#teamb"); if (tb) tb.onclick = () => { S.team = $("#team").value.trim(); save(); toast(S.team ? "Team saved" : "Team cleared"); };
+  const bk = $("#bak"); if (bk) bk.onclick = saveBackup;
+  const rs = $("#rest"); if (rs) rs.onchange = e => restoreBackup(e.target.files[0]);
   const fx = $("#fx"); if (fx) fx.onclick = () => { S.noFx = !S.noFx; save(); home(); };
   const tr = $("#tour"); if (tr) tr.onclick = () => showTour(true);
   const dk = $("#drink"); if (dk) dk.onclick = () => showTip(0);
@@ -388,7 +388,7 @@ const huntLocked = () => {
 };
 
 /* ---------- PHOTO BOOTH ---------- */
-const cam = { stream: null, facing: "user", stickers: [], sel: -1, frame: "sunset", file: false, set: 0 };
+const cam = { stream: null, facing: "user", stickers: [], sel: -1, frame: "sunset", file: false, set: 0, fromCam: false };
 function booth() {
   app.innerHTML = `<h2>Photo Booth 📸</h2>
   <div class="stage" id="stage">
@@ -396,22 +396,28 @@ function booth() {
     <div class="ph" id="ph"><div><div style="font-size:3rem">📷</div><p>Tap <b>Start Camera</b> to begin</p></div></div>
     <div class="frame ${cam.frame}" id="frame"></div><div class="cap" id="cap" hidden></div>
   </div>
-  <div class="row selbar" id="selbar"></div>
-  <div class="row" style="margin:12px 0;justify-content:center">
-    <button class="btn" id="start">Start Camera</button>
-    <button class="btn ghost" id="flip">🔄 Flip</button>
-    <label class="btn ghost">🖼️ Use a photo<input type="file" accept="image/*" id="pick" hidden></label>
+  <div id="livebar">
+    <div class="row" style="margin:12px 0;justify-content:center">
+      <button class="btn" id="start">Start Camera</button>
+      <button class="btn ghost" id="flip">🔄 Flip</button>
+      <label class="btn ghost">🖼️ Use a photo<input type="file" accept="image/*" id="pick" hidden></label>
+    </div>
+    <button class="shutter" id="snap" aria-label="Take photo"></button>
+    <p class="muted" style="text-align:center">Take the photo first, then add your props!</p>
   </div>
-  <button class="shutter" id="snap" aria-label="Take photo"></button>
+  <div id="editbar" hidden>
+    <p style="text-align:center;margin:10px 0 0"><b>Now add props!</b> <span class="muted">Tap to add, drag to move.</span></p>
+    <div class="row selbar" id="selbar"></div>
+    <div class="row" style="margin:10px 0;justify-content:center"><button class="btn" id="save">💾 Save photo</button><button class="btn ghost" id="retake">↩ Retake</button></div>
+    <div class="chips" id="sets">${W.propSets.map((p, i) => `<button class="chip ${i === cam.set ? "on" : ""}" data-set="${i}">${esc(p.name)}</button>`).join("")}</div>
+    <div class="shelf" id="props"></div><div class="shelf txt" id="banners"></div><div class="shelf txt" id="bubbles" hidden></div>
+  </div>
   <div class="chips" id="frames"></div>
-  <b>Props</b> <span class="muted">— tap to add, drag to move</span>
-  <div class="chips" id="sets">${W.propSets.map((p, i) => `<button class="chip ${i === cam.set ? "on" : ""}" data-set="${i}">${esc(p.name)}</button>`).join("")}</div>
-  <div class="shelf" id="props"></div><div class="shelf txt" id="banners"></div><div class="shelf txt" id="bubbles" hidden></div>
   <h3 style="margin-top:20px">My Photos</h3><div class="gal" id="gal"></div>`;
   renderFrames(); renderStickers(); renderGallery();
   $("#start").onclick = startCam; $("#flip").onclick = () => { cam.facing = cam.facing === "user" ? "environment" : "user"; startCam(); };
-  $("#snap").onclick = snap;
-  $("#pick").onchange = e => { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.onload = () => { cam.file = img; $("#ph").hidden = true; $("#vid").hidden = true; drawFileBg(); }; img.src = URL.createObjectURL(f); };
+  $("#snap").onclick = capture; $("#save").onclick = snap; $("#retake").onclick = retake;
+  $("#pick").onchange = e => { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.onload = () => { cam.file = img; cam.fromCam = false; camOff(); $("#ph").hidden = true; $("#vid").hidden = true; drawFileBg(); setMode(); }; img.src = URL.createObjectURL(f); };
   const shelves = () => { const ps = W.propSets[cam.set];
     $("#props").innerHTML = (ps.art || []).map(a => `<button data-art="${a}"><img src="${artUrl(a)}" alt="${a}"></button>`).join("") + ps.props.map(s => `<button data-s="${s}">${s}</button>`).join("");
     $("#banners").innerHTML = ps.banners.map(s => `<button data-b="${esc(s)}">${esc(s)}</button>`).join("");
@@ -422,8 +428,22 @@ function booth() {
   $("#props").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.art) addSticker({ art: b.dataset.art, size: b.dataset.art === "spatula" || b.dataset.art === "pineapple" ? 0.22 : 0.3 }); else addSticker({ t: b.dataset.s, size: 0.16 }); };
   $("#bubbles").onclick = e => { const b = e.target.closest("button"); if (b) { const q = W.propSets[cam.set].bubbles[+b.dataset.qi]; addSticker({ t: q.t || q, size: q.size || 0.05, bubble: true, think: !!q.think, fill: q.fill }); } };
   $("#banners").onclick = e => { const b = e.target.closest("button"); if (b) addSticker({ t: b.dataset.b, size: Math.min(0.07, 1.5 / b.dataset.b.length), banner: true }); };
-  setupDrag();
-  if (cam.stream) startCam();
+  setupDrag(); setMode();
+  if (cam.file) { $("#ph").hidden = true; $("#vid").hidden = true; drawFileBg(); } else if (cam.stream) startCam();
+}
+// Two steps: 1) take (or pick) the photo, 2) add props, then save.
+function setMode() { const edit = !!cam.file; $("#livebar").hidden = edit; $("#editbar").hidden = !edit; }
+function capture() {
+  const v = $("#vid"); if (!(cam.stream && v.videoWidth)) return toast("Start the camera first!");
+  const W_ = 1080, H_ = 1440, c = document.createElement("canvas"); c.width = W_; c.height = H_; const x = c.getContext("2d"), sw = v.videoWidth, sh = v.videoHeight;
+  const sa = sw / sh, ta = W_ / H_; let cx = 0, cy = 0, cw = sw, ch = sh; if (sa > ta) { cw = sh * ta; cx = (sw - cw) / 2; } else { ch = sw / ta; cy = (sh - ch) / 2; }
+  x.save(); if (cam.facing === "user") { x.translate(W_, 0); x.scale(-1, 1); } x.drawImage(v, cx, cy, cw, ch, 0, 0, W_, H_); x.restore();
+  const fl = document.createElement("div"); fl.className = "flash go"; document.body.appendChild(fl); setTimeout(() => fl.remove(), 400);
+  const img = new Image(); img.onload = () => { cam.file = img; cam.fromCam = true; camOff(); $("#vid").hidden = true; $("#ph").hidden = true; $("#start").textContent = "Start Camera"; drawFileBg(); setMode(); renderStickers(); }; img.src = c.toDataURL("image/jpeg", 0.95);
+}
+function retake() {
+  cam.stickers = []; cam.sel = -1; const back = cam.fromCam; cam.file = false; const fb = $("#filebg"); if (fb) fb.remove(); renderStickers(); setMode();
+  $("#vid").hidden = false; $("#ph").hidden = false; if (back) startCam();
 }
 function drawFileBg() { // show picked photo as background in stage
   let bg = $("#filebg"); if (!bg) { bg = document.createElement("img"); bg.id = "filebg"; bg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover"; $("#stage").prepend(bg); }
@@ -484,10 +504,8 @@ function setupDrag() {
   st.onpointerup = st.onpointercancel = () => { drag = null; };
 }
 async function snap() {
-  const v = $("#vid"); let src, sw, sh;
-  if (cam.file) { src = cam.file; sw = src.naturalWidth; sh = src.naturalHeight; }
-  else if (cam.stream && v.videoWidth) { src = v; sw = v.videoWidth; sh = v.videoHeight; }
-  else return toast("Start the camera first!");
+  let src, sw, sh;
+  if (cam.file) { src = cam.file; sw = src.naturalWidth; sh = src.naturalHeight; } else return toast("Take a photo first!");
   const W_ = 1080, H_ = 1440, c = document.createElement("canvas"); c.width = W_; c.height = H_; const x = c.getContext("2d");
   x.fillStyle = "#000"; x.fillRect(0, 0, W_, H_);
   // cover-crop to 3:4
@@ -519,7 +537,7 @@ async function snap() {
     x.restore();
   }
   const fl = document.createElement("div"); fl.className = "flash go"; document.body.appendChild(fl); setTimeout(() => fl.remove(), 400);
-  c.toBlob(async blob => { await addPhoto(blob, "booth"); renderGallery(); showPhoto(blob); }, "image/jpeg", 0.92);
+  c.toBlob(async blob => { await addPhoto(blob, "booth"); renderGallery(); showPhoto(blob); retake(); }, "image/jpeg", 0.92);
 }
 function showPhoto(blob) {
   const m = document.createElement("div"); m.className = "modal"; const u = URL.createObjectURL(blob);
@@ -552,19 +570,24 @@ function quizList() {
   app.querySelectorAll("[data-q]").forEach(b => b.onclick = () => runQuiz(W.quizzes.find(q => q.id === b.dataset.q)));
 }
 function runQuiz(q) {
-  let i = 0; const right = []; const before = quizPts(q);
+  let i = 0; const n = q.questions.length; let right = 0; const before = quizPts(q);
+  const pill = () => `<div class="qtop"><span>${esc(q.title)} · ${i + 1}/${n}</span><span class="qpts">🏆 ${partyPts()} Party Points</span></div><div class="bar"><i style="width:${i / n * 100}%"></i></div>`;
   const step = () => {
-    if (i >= q.questions.length) {
-      const old = quizGot(q), all = [...new Set([...old, ...right])].sort((x, y) => x - y); S.quiz[q.id] = { score: all.length, got: all }; save();
+    if (i >= n) {
       const gained = quizPts(q) - before;
-      $("#pb").innerHTML = `<div class="card" style="text-align:center"><div style="font-size:3rem">${right.length === q.questions.length ? "🎉" : "👏"}</div><h2>${right.length} / ${q.questions.length}</h2>
-      <p>${gained > 0 ? `+${gained} Party Points!` : "No new points this time. Each question only scores once."}${quizPerfect(q) && q.bonus && gained >= q.bonus ? " (perfect-score bonus included)" : ""}</p><button class="btn block" id="bk">Back</button></div>`; $("#bk").onclick = play; return; }
+      $("#pb").innerHTML = `<div class="card" style="text-align:center"><div style="font-size:3rem">${right === n ? "🎉" : "👏"}</div><h2>${right} / ${n}</h2>
+      <p>${gained > 0 ? `+${gained} Party Points this round!` : "No new points this time. Each question only scores once."}</p><button class="btn block" id="bk">Back</button></div>`; $("#bk").onclick = play; return; }
     const it = q.questions[i];
-    $("#pb").innerHTML = `<div class="muted">${esc(q.title)} · ${i + 1}/${q.questions.length}</div><div class="bar"><i style="width:${i / q.questions.length * 100}%"></i></div>
-      <h3 style="margin-bottom:10px">${esc(it.q)}</h3>` + it.options.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join("");
+    $("#pb").innerHTML = pill() + `<h3 style="margin:10px 0">${esc(it.q)}</h3>` + it.options.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join("") + `<div id="fb"></div>`;
     app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
-      const k = +b.dataset.k; app.querySelectorAll(".opt").forEach(o => { o.disabled = true; if (+o.dataset.k === it.a) o.classList.add("ok"); });
-      if (k === it.a) right.push(i); else b.classList.add("bad"); i++; setTimeout(step, 900); });
+      const k = +b.dataset.k, ok = k === it.a; app.querySelectorAll(".opt").forEach(o => { o.disabled = true; if (+o.dataset.k === it.a) o.classList.add("ok"); });
+      let msg;
+      if (ok) { right++; const got = quizGot(q), p0 = quizPts(q);
+        if (!got.includes(i)) { S.quiz[q.id] = { score: got.length + 1, got: [...got, i] }; save(); const d = quizPts(q) - p0; msg = `<div class="fb good">✅ Correct! +${d} Party Points${d > q.points ? " (perfect-score bonus included! 🎉)" : ""}</div>`; }
+        else msg = `<div class="fb good">✅ Correct! (You already got this one, so no new points.)</div>`; }
+      else { b.classList.add("bad"); msg = `<div class="fb badm">❌ Not quite. The answer is <b>${esc(it.options[it.a])}</b>.</div>`; }
+      $(".qpts").textContent = `🏆 ${partyPts()} Party Points`; const sb = app.querySelector(".score b"); if (sb) sb.textContent = partyPts();
+      $("#fb").innerHTML = msg + `<button class="btn block" id="nx" style="margin-top:10px">${i + 1 >= n ? "See results" : "Next question ➜"}</button>`; $("#nx").onclick = () => { i++; step(); }; });
   };
   step();
 }
@@ -606,6 +629,25 @@ function thumb(blob, max, q) { // -> {url (JPEG data URL), w, h}
     im.onerror = rej; im.src = u; });
 }
 const toBlob = (c, q) => new Promise(r => c.toBlob(r, "image/jpeg", q));
+
+/* ---------- SAVE / RESTORE (backup file) ---------- */
+async function saveBackup() {
+  const data = { app: "keywell-wedding", v: 1, saved: new Date().toISOString(), name: S.name || "", state: S };
+  const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }), nm = `keywell-wedding-${(S.name || "guest").replace(/\W+/g, "-")}-backup.json`;
+  const f = new File([blob], nm, { type: "application/json" });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: "My Keywell Wedding backup" }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  download(blob, nm); toast("Backup saved — keep it somewhere safe");
+}
+async function restoreBackup(file) {
+  if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (d.app !== "keywell-wedding" || !d.state || typeof d.state !== "object") return toast("That isn't a Keywell Wedding backup");
+    if (!confirm(`Replace the progress on this phone with the backup from ${fmt(d.saved, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} (${d.name || "guest"})?`)) return;
+    Object.keys(S).forEach(k => delete S[k]); // replace, never add, so points can't be counted twice
+    Object.assign(S, { name: "", quiz: {}, chal: {}, hunt: {} }, d.state); save(); toast("Progress restored ✅"); home();
+  } catch (e) { toast("Couldn't read that file"); }
+}
 
 /* ---------- PDF SCORE REPORT ---------- */
 async function sendReport() {
@@ -666,7 +708,7 @@ function hunt() {
     <p class="muted" style="margin:4px 0">Edits stay open for judge corrections after 10:00 PM.</p><button class="btn sm ghost" id="jx">Exit judge mode</button></div>` : ""}
   <div class="score" style="background:linear-gradient(90deg,var(--coral),#e0407f)"><div><small>HUNT SCORE · ${S.huntVerified ? "VERIFIED ✅" : "PROVISIONAL"}</small><br><b>${huntPts()}</b> pts
     <div class="muted" style="color:#fff9">${S.team ? "Team " + esc(S.team) + " · " : ""}${done} of ${items.length} done</div></div><div style="font-size:2rem">🧭</div></div>
-  ${S.team ? "" : `<p class="muted">Add your team name on the Home screen so it shows on your score report.</p>`}
+  <div class="card"><b>👥 Your team</b><div class="row" style="flex-wrap:nowrap;margin-top:8px"><input type="text" id="team" placeholder="Team name" value="${esc(S.team || "")}" style="flex:1;min-width:0"><button class="btn sm ghost" id="teamb">Save</button></div></div>
   <a class="btn block ghost" style="margin-bottom:10px;text-align:center;text-decoration:none" href="https://maps.apple.com/?q=${encodeURIComponent(W.finishLine.name + " " + W.finishLine.address)}" target="_blank" rel="noopener">🍪 Finish line: ${esc(W.finishLine.name)} · 10:00 PM · Open in Maps</a>
   <details class="cat"><summary><span>📜 Hunt rules</span></summary><ul class="muted" style="margin:6px 0 10px 18px;padding:0">${H.rules.map(r => `<li>${esc(r)}</li>`).join("")}</ul></details>
   <div class="seg fseg">${seg("all", "All")}${seg("todo", "To do")}${seg("done", "Done")}</div>` +
@@ -697,6 +739,7 @@ function hunt() {
     hItem = null; save(); toast("Nice! 🎉"); hunt(); });
   app.querySelectorAll("[data-h]").forEach(d => d.onclick = () => { if (huntClosed()) return toast("Scoring closed at 10:00 PM"); const id = d.dataset.h, c = items.find(x => x.id === id); if (!c || c.auto) return;
     if (huntDone(id)) { delete S.hunt[id]; save(); toast("Unchecked"); hunt(); } else { hItem = hItem === id ? null : id; hunt(); } });
+  $("#teamb").onclick = () => { S.team = $("#team").value.trim(); save(); toast(S.team ? "Team saved" : "Team cleared"); hunt(); };
   const pq = $("#payqr"); if (pq) pq.onclick = () => showTip(0);
   $("#cadd").onclick = () => { if (huntClosed()) return toast("Scoring is closed"); const n = $("#cn").value.trim(), y = Math.max(0, parseInt($("#cy").value) || 0), m = Math.min(11, Math.max(0, parseInt($("#cm").value) || 0)); if (!n || (!y && !m)) return toast("Add a name and years/months"); (S.couples = S.couples || []).push({ name: n, y, m }); save(); hunt(); };
   app.querySelectorAll("[data-cdel]").forEach(b => b.onclick = () => { S.couples.splice(+b.dataset.cdel, 1); save(); hunt(); });
@@ -712,6 +755,7 @@ function hunt() {
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 refreshBooth();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 go("home");
 setTimeout(() => showTour(), 400);
 if (!HUNT) loadHunt().then(ok => ok && current === "home" && home());
