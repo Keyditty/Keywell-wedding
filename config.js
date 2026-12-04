@@ -44,8 +44,8 @@ window.WEDDING = {
     { icon: "🎯", title: "Quizzes, challenges & badges", text: "Over 100 challenges, 6 trivia quizzes and 50+ badges. Earn Party Points all weekend and level up from New Conch in Town to Key West Legend!", go: "play", goLabel: "Start playing" },
     { icon: "🧭", title: "The scavenger hunt", text: "It stays hidden until Saturday, Dec 12 at 6:00 PM. No peeking! You'll play with a team, and it's scored separately from Party Points." },
     { icon: "🍹", title: "Buy us a drink?", text: "Tap the 🍹 button on Home to show a Venmo or Cash App QR code. Show it to a stranger and see what happens!" },
-    { icon: "💾", title: "Save your progress", text: "Your points live on your phone. Tap Save backup on the Home screen now and then, just in case." },
-    { icon: "📲", title: "Add it to your Home Screen", text: "On iPhone, tap the Share button ⬆️ in Safari, then Add to Home Screen. It'll open like a real app, even with spotty island signal." }
+    { icon: "📲", title: "Safari or Home Screen app? Pick one!", text: "You can use this app in Safari, or install it on your Home Screen (Share ⬆️, then Add to Home Screen). Those are two separate places that don't share your points, so pick one and stick with it. The Home Screen app is best: it opens like a real app and works with weak signal." },
+    { icon: "💾", title: "Saving your progress", text: "Your points live on your phone. In the 💾 Save tab, tap Save backup to make a small file (or copy a code) you can keep. Saturday night and Sunday morning are good times. Switched between Safari and the Home Screen app, or got a new phone? Open the Save tab there and tap Restore. It adds your backup to whatever is there, so nothing is counted twice." }
   ],
 
   // ---------- LEVELS (based on Total Weekend Points = Party Points + Hunt Score) ----------

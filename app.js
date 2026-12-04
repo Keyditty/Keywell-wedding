@@ -162,7 +162,7 @@ const stopCam = () => { if (mapObj) { mapObj.remove(); mapObj = null; } camOff()
 const camOff = () => { if (cam.stream) { cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; } };
 
 /* ---------- router ---------- */
-const views = { home, events, map, music, booth: () => (boothOpen() ? booth() : boothLocked()), play, hunt: () => (huntOpen() ? hunt() : huntLocked()) };
+const views = { saver, home, events, map, music, booth: () => (boothOpen() ? booth() : boothLocked()), play, hunt: () => (huntOpen() ? hunt() : huntLocked()) };
 let current = "home";
 function go(v) {
   stopCam(); current = v;
@@ -227,8 +227,6 @@ function home() {
       <div class="lvname">Level ${L.n} · ${esc(L.title)}</div><div class="bar"><i style="width:${pct}%"></i></div>
       <small>${nx ? `${nx.min - t} points to ${nx.icon} ${esc(nx.title)}` : "Highest level reached! 👑"}</small></div></div>
       <div class="muted" style="text-align:center;margin:-4px 0 12px">🏅 ${earnedBadges().length} of ${BADGES.length} badges earned</div>`; })()}
-  <div class="card"><b>💾 Save my progress</b><p class="muted" style="margin:4px 0 8px">Your points and badges live on this phone. Save a backup file now and then, just in case.</p>
-    <div class="row"><button class="btn" id="bak">💾 Save backup</button><label class="btn ghost">♻️ Restore<input type="file" accept=".json,application/json" id="rest" hidden></label><button class="btn ghost" id="rep">📄 Scores PDF</button></div></div>
   <button class="btn block sun" id="drink" style="margin-bottom:12px">🍹 Buy the couple a drink! (show a stranger)</button>
   <div class="grid">
     <button class="tile" data-go="events"><span class="e">📅</span><b>Schedule</b><small>Events, maps &amp; your plans</small></button>
@@ -238,18 +236,11 @@ function home() {
     <button class="tile" data-go="music"><span class="e">🎵</span><b>Playlist</b><small>Our wedding songs</small></button>
     <button class="tile" data-go="hunt"><span class="e">🧭</span><b>Scavenger Hunt</b><small>${huntOpen() ? "Explore the island" : "Revealed Sat 6 PM 🙈"}</small></button>
   </div>
-  <p class="muted" style="text-align:center;margin-top:22px">${esc(W.hashtag)}</p>
-  <p class="muted" style="text-align:center"><button class="linkbtn" id="tour">▶ Replay the app tour</button> · <button class="linkbtn" id="fx">🎊 Celebrations: ${S.noFx ? "Off" : "On"}</button></p>
-  <p class="muted" style="text-align:center">Tip: tap Share ⬆️ → <b>Add to Home Screen</b> to install this app.</p>`;
+  <p class="muted" style="text-align:center;margin-top:22px">${esc(W.hashtag)}</p>`;
   if ($("#hp")) { const img = new Image(); img.onload = () => { $("#hp").innerHTML = ""; $("#hp").appendChild(img); }; img.src = W.couplePhoto; }
   app.querySelectorAll("[data-go]").forEach(t => t.onclick = () => go(t.dataset.go));
   const nb = $("#nmb"); if (nb) { const sv = () => { const v = $("#nm").value.trim(); if (v) { S.name = v; S.editName = false; save(); home(); } }; nb.onclick = sv; $("#nm").onkeydown = e => e.key === "Enter" && sv(); }
-  const bk = $("#bak"); if (bk) bk.onclick = saveBackup;
-  const rs = $("#rest"); if (rs) rs.onchange = e => restoreBackup(e.target.files[0]);
-  const fx = $("#fx"); if (fx) fx.onclick = () => { S.noFx = !S.noFx; save(); home(); };
-  const tr = $("#tour"); if (tr) tr.onclick = () => showTour(true);
   const dk = $("#drink"); if (dk) dk.onclick = () => showTip(0);
-  const rp = $("#rep"); if (rp) rp.onclick = sendReport;
   const ch = $("#chg"); if (ch) ch.onclick = () => { S.editName = true; home(); };
   clearInterval(timer);
   const tick = () => { const c = $("#count"); if (!c) return clearInterval(timer);
@@ -631,22 +622,53 @@ function thumb(blob, max, q) { // -> {url (JPEG data URL), w, h}
 const toBlob = (c, q) => new Promise(r => c.toBlob(r, "image/jpeg", q));
 
 /* ---------- SAVE / RESTORE (backup file) ---------- */
+const backupData = () => ({ app: "keywell-wedding", v: 1, saved: new Date().toISOString(), name: S.name || "", state: S });
 async function saveBackup() {
-  const data = { app: "keywell-wedding", v: 1, saved: new Date().toISOString(), name: S.name || "", state: S };
-  const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }), nm = `keywell-wedding-${(S.name || "guest").replace(/\W+/g, "-")}-backup.json`;
+  const blob = new Blob([JSON.stringify(backupData(), null, 1)], { type: "application/json" }), nm = `keywell-wedding-${(S.name || "guest").replace(/\W+/g, "-")}-backup.json`;
   const f = new File([blob], nm, { type: "application/json" });
   if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: "My Keywell Wedding backup" }); return; } catch (e) { if (e.name === "AbortError") return; } }
   download(blob, nm); toast("Backup saved — keep it somewhere safe");
 }
-async function restoreBackup(file) {
-  if (!file) return;
-  try {
-    const d = JSON.parse(await file.text());
-    if (d.app !== "keywell-wedding" || !d.state || typeof d.state !== "object") return toast("That isn't a Keywell Wedding backup");
-    if (!confirm(`Replace the progress on this phone with the backup from ${fmt(d.saved, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} (${d.name || "guest"})?`)) return;
-    Object.keys(S).forEach(k => delete S[k]); // replace, never add, so points can't be counted twice
-    Object.assign(S, { name: "", quiz: {}, chal: {}, hunt: {} }, d.state); save(); toast("Progress restored ✅"); home();
-  } catch (e) { toast("Couldn't read that file"); }
+const makeCode = () => "KWW1:" + btoa(unescape(encodeURIComponent(JSON.stringify(backupData()))));
+async function copyCode() {
+  const code = makeCode();
+  try { await navigator.clipboard.writeText(code); toast("Code copied! Paste it somewhere safe or into the other copy of the app"); }
+  catch (e) { const ta = $("#codebox"); if (ta) { ta.value = code; ta.hidden = false; ta.select(); } toast("Select the code and copy it"); }
+}
+// Merging is a union of what each side has done, so nothing can be counted twice, even if you restore the same backup again.
+function mergeState(inc) {
+  const obj = x => (x && typeof x === "object" ? x : {});
+  S.name = S.name || inc.name || ""; S.team = S.team || inc.team || "";
+  Object.keys(obj(inc.chal)).forEach(k => { if (inc.chal[k]) S.chal[k] = true; });
+  Object.keys(obj(inc.hunt)).forEach(k => { if (inc.hunt[k] && !S.hunt[k]) S.hunt[k] = inc.hunt[k]; });
+  Object.keys(obj(inc.quiz)).forEach(id => { const r = inc.quiz[id], g = r.got || Array.from({ length: r.score || 0 }, (_, k) => k), mine = (S.quiz[id] && (S.quiz[id].got || Array.from({ length: S.quiz[id].score || 0 }, (_, k) => k))) || [], all = [...new Set([...mine, ...g])].sort((x, y) => x - y); S.quiz[id] = { score: all.length, got: all }; });
+  S.couples = S.couples || []; (inc.couples || []).forEach(c => { if (!S.couples.some(x => x.name === c.name && x.y === c.y && x.m === c.m)) S.couples.push(c); });
+  S.contrib = S.contrib || []; (inc.contrib || []).forEach(n => { if (!S.contrib.some(x => x.toLowerCase() === String(n).toLowerCase())) S.contrib.push(n); });
+  S.bonus = S.bonus || {}; Object.keys(obj(inc.bonus)).forEach(k => { if (inc.bonus[k] && !S.bonus[k]) S.bonus[k] = inc.bonus[k]; });
+  S.huntVerified = S.huntVerified || inc.huntVerified; S.lvl = Math.max(S.lvl || 1, inc.lvl || 1); S.tourSeen = S.tourSeen || inc.tourSeen;
+}
+function applyBackup(d) {
+  if (!d || d.app !== "keywell-wedding" || !d.state || typeof d.state !== "object") return toast("That isn't a Keywell Wedding backup");
+  const when = fmt(d.saved, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  if (!confirm(`Add the progress from the backup saved ${when} (${d.name || "guest"}) to this phone? Nothing will be counted twice.`)) return;
+  mergeState(d.state); save(); toast("Progress restored ✅"); saver();
+}
+async function restoreFile(file) { if (!file) return; try { applyBackup(JSON.parse(await file.text())); } catch (e) { toast("Couldn't read that file"); } }
+function restoreCode(t) { try { const m = String(t).trim().match(/KWW1:([A-Za-z0-9+/=]+)/); if (!m) return toast("That doesn't look like a progress code"); applyBackup(JSON.parse(decodeURIComponent(escape(atob(m[1]))))); } catch (e) { toast("Couldn't read that code"); } }
+function saver() {
+  app.innerHTML = `<h2>Save 💾</h2>
+  <div class="card" style="background:#fff4c8"><b>📲 Safari or Home Screen app: pick one!</b><p class="muted" style="margin:6px 0 0">Using this in Safari and using it from an icon on your Home Screen are two separate places. They don't share your points. Pick one and stick with it. The Home Screen app is best: it opens like a real app and works with weak signal.</p></div>
+  <div class="card"><b>💾 Save a backup</b><p class="muted" style="margin:6px 0 10px">Your points live on this phone. Save a backup now and then (Saturday night and Sunday morning are good times) in case anything gets cleared.</p>
+    <div class="row"><button class="btn" id="bak">💾 Save backup file</button><button class="btn ghost" id="cpc">📋 Copy code</button></div><textarea id="codebox" hidden rows="3" style="width:100%;margin-top:8px" readonly></textarea></div>
+  <div class="card"><b>♻️ Restore</b><p class="muted" style="margin:6px 0 10px">Switching between Safari and the Home Screen app, or got a new phone? Save a backup in the old one, then open the new one and restore it here. It's added to whatever is already here, so nothing is counted twice.</p>
+    <div class="row"><label class="btn ghost">📁 From a backup file<input type="file" accept=".json,application/json" id="rest" hidden></label><button class="btn ghost" id="pcode">📋 Paste a code</button></div>
+    <div id="pastebox" hidden><textarea id="pastein" rows="3" placeholder="Paste your code here" style="width:100%;margin-top:8px"></textarea><button class="btn sm" id="pgo" style="margin-top:6px">Restore from code</button></div></div>
+  <div class="card"><b>📄 Scores report</b><p class="muted" style="margin:6px 0 10px">A PDF of your scores and badges to text to the couple.</p><button class="btn coral" id="rep">📄 Make my scores PDF</button></div>
+  <div class="card"><b>⚙️ Extras</b><div class="row" style="margin-top:8px"><button class="btn sm ghost" id="tour">▶ Replay the app tour</button><button class="btn sm ghost" id="fx">🎊 Celebrations: ${S.noFx ? "Off" : "On"}</button></div>
+    <p class="muted" style="margin:10px 0 0">To install on iPhone: tap Share ⬆️ in Safari, then <b>Add to Home Screen</b>.</p></div>`;
+  $("#bak").onclick = saveBackup; $("#cpc").onclick = copyCode; $("#rest").onchange = e => restoreFile(e.target.files[0]);
+  $("#pcode").onclick = () => { $("#pastebox").hidden = !$("#pastebox").hidden; }; $("#pgo").onclick = () => restoreCode($("#pastein").value);
+  $("#rep").onclick = sendReport; $("#tour").onclick = () => showTour(true); $("#fx").onclick = () => { S.noFx = !S.noFx; save(); saver(); };
 }
 
 /* ---------- PDF SCORE REPORT ---------- */
