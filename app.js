@@ -104,6 +104,24 @@ $("#tabs").addEventListener("click", e => { const b = e.target.closest("button")
 let timer;
 // Collage tile layout: [left %, top px, width %, height px, rotation deg, z-index]
 const COLLAGE = [[3, 14, 40, 218, -5, 2], [40, 0, 29, 120, 4, 3], [50, 66, 48, 104, -3, 4], [32, 152, 27, 124, 5, 5], [64, 194, 31, 96, -4, 6]];
+// First-run walkthrough. Edit the steps in W.tour (config.js) to change what it says.
+function showTour(force) {
+  const T = W.tour || []; if (!T.length || (S.tourSeen && !force)) return;
+  let i = 0;
+  const o = document.createElement("div"); o.className = "tipov tour"; document.body.appendChild(o);
+  const done = () => { S.tourSeen = true; save(); o.remove(); };
+  const draw = () => { const s = T[i], last = i === T.length - 1;
+    o.innerHTML = `<button class="tipx" aria-label="Skip">✕</button>
+      <div class="tourbody"><div class="tourico">${s.icon}</div><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p>${s.go ? `<button class="btn ghost sm" id="tgo">${esc(s.goLabel || "Take me there")}</button>` : ""}</div>
+      <div class="dots">${T.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div>
+      <div class="row" style="width:min(88vw,430px);flex-wrap:nowrap">${i ? `<button class="btn ghost" id="tb" style="flex:1">Back</button>` : ""}<button class="btn" id="tn" style="flex:2">${last ? "Let's go! 🎉" : "Next"}</button></div>
+      <button class="skip" id="ts">${last ? "" : "Skip tour"}</button>`;
+    o.querySelector(".tipx").onclick = o.querySelector("#ts").onclick = done;
+    o.querySelector("#tn").onclick = () => { if (last) done(); else { i++; draw(); } };
+    const b = o.querySelector("#tb"); if (b) b.onclick = () => { i--; draw(); };
+    const g = o.querySelector("#tgo"); if (g) g.onclick = () => { done(); go(T[i].go); }; };
+  draw();
+}
 // Full-screen "buy us a drink" QR codes, easy to hold up to a stranger's phone camera.
 function showTip(i = 0) {
   const T = W.tips || []; if (!T.length) return;
@@ -144,10 +162,12 @@ function home() {
     <button class="tile" data-go="hunt"><span class="e">🧭</span><b>Scavenger Hunt</b><small>${huntOpen() ? "Explore the island" : "Revealed Sat 6 PM 🙈"}</small></button>
   </div>
   <p class="muted" style="text-align:center;margin-top:22px">${esc(W.hashtag)}</p>
+  <p class="muted" style="text-align:center"><button class="linkbtn" id="tour">▶ Replay the app tour</button></p>
   <p class="muted" style="text-align:center">Tip: tap Share ⬆️ → <b>Add to Home Screen</b> to install this app.</p>`;
   if ($("#hp")) { const img = new Image(); img.onload = () => { $("#hp").innerHTML = ""; $("#hp").appendChild(img); }; img.src = W.couplePhoto; }
   app.querySelectorAll("[data-go]").forEach(t => t.onclick = () => go(t.dataset.go));
   const nb = $("#nmb"); if (nb) { const sv = () => { const v = $("#nm").value.trim(); if (v) { S.name = v; S.editName = false; save(); home(); } }; nb.onclick = sv; $("#nm").onkeydown = e => e.key === "Enter" && sv(); }
+  const tr = $("#tour"); if (tr) tr.onclick = () => showTour(true);
   const dk = $("#drink"); if (dk) dk.onclick = () => showTip(0);
   const rp = $("#rep"); if (rp) rp.onclick = sendReport;
   const ch = $("#chg"); if (ch) ch.onclick = () => { S.editName = true; home(); };
@@ -552,5 +572,6 @@ function hunt() {
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 go("home");
+setTimeout(() => showTour(), 400);
 if (!HUNT) loadHunt().then(ok => ok && current === "home" && home());
 })();

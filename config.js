@@ -35,6 +35,18 @@ window.WEDDING = {
       apple: "https://music.apple.com/us/album/islands-in-the-stream/282883573?i=282883594", spotify: "", youtube: "", file: "" }
   ],
 
+  // ---------- APP TOUR (shown the first time someone opens the app; add/remove steps freely) ----------
+  tour: [
+    { icon: "💍", title: "Welcome to Keywell Wedding!", text: "Your guide to Toni & Matthew's Key West wedding weekend, Dec 10–13. Here's a quick look around." },
+    { icon: "👋", title: "Add your name", text: "On the Home screen, type your name so we can keep your score and your photos. You can change it any time." },
+    { icon: "📅", title: "Schedule & Map", text: "See every event with Apple Maps and Google Maps buttons. Add your own plans too. The Map shows the ceremony, dinners and where everyone is staying.", go: "events", goLabel: "See the schedule" },
+    { icon: "📸", title: "Photo Booth", text: "Open all weekend! Take a photo with wedding, Step Brothers, Key West and SpongeBob props and quote bubbles, then save it right to your phone. Tap a prop to resize or remove it.", go: "booth", goLabel: "Try the booth" },
+    { icon: "🎯", title: "Quizzes & challenges", text: "Earn party points and badges for quizzes and fun challenges all weekend.", go: "play", goLabel: "Start playing" },
+    { icon: "🧭", title: "The scavenger hunt", text: "It stays hidden until Saturday, Dec 12 at 6:00 PM. No peeking! Every clue needs a photo as proof, and it's scored separately from party points." },
+    { icon: "🍹", title: "Buy us a drink?", text: "Tap the 🍹 button on Home to show a Venmo or Cash App QR code. Show it to a stranger and see what happens!" },
+    { icon: "📲", title: "Add it to your Home Screen", text: "On iPhone, tap the Share button ⬆️ in Safari, then Add to Home Screen. It'll open like a real app, even with spotty island signal." }
+  ],
+
   // ---------- BUY US A DRINK ----------
   // Guests show these QR codes to strangers (part of the fun!). Tapping a button opens the payment app.
   tips: [
