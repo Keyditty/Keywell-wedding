@@ -104,6 +104,21 @@ $("#tabs").addEventListener("click", e => { const b = e.target.closest("button")
 let timer;
 // Collage tile layout: [left %, top px, width %, height px, rotation deg, z-index]
 const COLLAGE = [[3, 14, 40, 218, -5, 2], [40, 0, 29, 120, 4, 3], [50, 66, 48, 104, -3, 4], [32, 152, 27, 124, 5, 5], [64, 194, 31, 96, -4, 6]];
+// Full-screen "buy us a drink" QR codes, easy to hold up to a stranger's phone camera.
+function showTip(i = 0) {
+  const T = W.tips || []; if (!T.length) return;
+  let o = $("#tipov"); if (!o) { o = document.createElement("div"); o.id = "tipov"; o.className = "tipov"; document.body.appendChild(o); }
+  const t = T[i];
+  o.innerHTML = `<button class="tipx" aria-label="Close">✕</button>
+    <h2>🍹 Buy ${esc(W.names.join(" & "))} a drink!</h2>
+    <div class="tabsm">${T.map((x, k) => `<button class="${k === i ? "on" : ""}" data-k="${k}">${esc(x.name)}</button>`).join("")}</div>
+    <img src="${esc(t.qr)}" alt="${esc(t.name)} QR code">
+    <b>${esc(t.handle)}</b>
+    <p class="muted">Scan with your phone camera, or</p>
+    <a class="btn block" style="background:${esc(t.color || "var(--teal)")}" href="${esc(t.url)}" target="_blank" rel="noopener">Open ${esc(t.name)}</a>`;
+  o.querySelector(".tipx").onclick = () => o.remove();
+  o.querySelector(".tabsm").onclick = e => { const b = e.target.closest("button"); if (b) showTip(+b.dataset.k); };
+}
 function home() {
   const [a, b] = W.names;
   app.innerHTML = `
@@ -119,6 +134,7 @@ function home() {
   <div class="grid" style="margin-bottom:12px"><div class="score" style="margin:0"><div><small>PARTY POINTS</small><br><b>${partyPts()}</b></div><div style="font-size:1.8rem">🏆</div></div>
   <div class="score" style="margin:0;background:linear-gradient(90deg,var(--coral),#e0407f)"><div><small>HUNT SCORE</small><br><b>${huntPts()}</b></div><div style="font-size:1.8rem">🧭</div></div></div>
   <button class="btn block coral" id="rep">📄 Send my scores (PDF)</button>
+  <button class="btn block sun" id="drink" style="margin-bottom:12px">🍹 Buy the couple a drink! (show a stranger)</button>
   <div class="grid">
     <button class="tile" data-go="events"><span class="e">📅</span><b>Schedule</b><small>Events, maps &amp; your plans</small></button>
     <button class="tile" data-go="map"><span class="e">🗺️</span><b>Map</b><small>Ceremony, dinner &amp; stays</small></button>
@@ -132,6 +148,7 @@ function home() {
   if ($("#hp")) { const img = new Image(); img.onload = () => { $("#hp").innerHTML = ""; $("#hp").appendChild(img); }; img.src = W.couplePhoto; }
   app.querySelectorAll("[data-go]").forEach(t => t.onclick = () => go(t.dataset.go));
   const nb = $("#nmb"); if (nb) { const sv = () => { const v = $("#nm").value.trim(); if (v) { S.name = v; S.editName = false; save(); home(); } }; nb.onclick = sv; $("#nm").onkeydown = e => e.key === "Enter" && sv(); }
+  const dk = $("#drink"); if (dk) dk.onclick = () => showTip(0);
   const rp = $("#rep"); if (rp) rp.onclick = sendReport;
   const ch = $("#chg"); if (ch) ch.onclick = () => { S.editName = true; home(); };
   clearInterval(timer);
