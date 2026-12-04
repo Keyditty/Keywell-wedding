@@ -104,7 +104,11 @@ window.WEDDING = {
     { name: "Wedding", props: ["👰","🤵","💍","💐","🥂","🍾","🎂","💒","🕊️","👑","🎩","🎀","💃","🕺","❤️","🤍"],
       banners: ["Just Married!", "Toni + Matthew", "Team Toni", "Team Matthew", "Cheers!", "Here Comes the Bride"] },
     { name: "Step Brothers", props: ["🛏️","🥁","🚁","🍷","🕶️","🎤","🎸","🥋","🏀","🧑‍🎤"],
-      banners: ["Prestige Worldwide", "Catalina Wine Mixer", "Did we just become best friends?", "Step Brothers"] },
+      banners: ["Prestige Worldwide", "Catalina Wine Mixer", "Step Brothers"],
+      // Speech bubbles (💬 talking) and thought bubbles (think: true 💭). Swap in your favorite quotes!
+      bubbles: [
+        "Did we just become best friends?", "Holy shnikes!", "Prestige Worldwide!", "Catalina Wine Mixer!", "Step Brothers!",
+        { t: "Wait... we're getting married?", think: true }, { t: "Is this the Catalina Wine Mixer?", think: true }] },
     { name: "Key West", props: ["🐓","🐈","🍋","🌅","🏝️","⚓","🐚","🦀","🐠","🌊","🛥️","🎺"],
       banners: ["Conch Republic", "90 Miles to Cuba", "Mile Marker 0", "Southernmost Wedding", "Sunset Squad"] },
     { name: "SpongeBob", props: [], art: ["sponge","star","pineapple","burger","jelly","crab","spatula","flower","hat","bubbles"],
@@ -116,7 +120,7 @@ window.WEDDING = {
         "This is the Krusty Krab? No, this is Patrick!",
         "The Hash-Slinging Slasher!",
         "I'm ready!", "Is mayonnaise an instrument?", "Barnacles!", "Oh, tartar sauce!",
-        "F is for friends who do stuff together", "I'm a Goofy Goober!", "Tentacles!", "Imagination!", "I'm ready... to say I do!"] },
+        "F is for friends who do stuff together", "I'm a Goofy Goober!", "Tentacles!", "Imagination!", { t: "I'm ready... to say I do!", think: true }] },
     { name: "Silly", props: ["🥸","🤪","😎","🦄","🍕","🎭","🤡","🦩","🥥","🍹","🌴","🐚"],
       banners: ["Island Time", "No Shoes No Problem", "Cheers!"] }
   ],

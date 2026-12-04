@@ -279,6 +279,7 @@ function booth() {
     <div class="ph" id="ph"><div><div style="font-size:3rem">📷</div><p>Tap <b>Start Camera</b> to begin</p></div></div>
     <div class="frame ${cam.frame}" id="frame"></div><div class="cap" id="cap" hidden></div>
   </div>
+  <div class="row selbar" id="selbar"></div>
   <div class="row" style="margin:12px 0;justify-content:center">
     <button class="btn" id="start">Start Camera</button>
     <button class="btn ghost" id="flip">🔄 Flip</button>
@@ -289,7 +290,6 @@ function booth() {
   <b>Props</b> <span class="muted">— tap to add, drag to move</span>
   <div class="chips" id="sets">${W.propSets.map((p, i) => `<button class="chip ${i === cam.set ? "on" : ""}" data-set="${i}">${esc(p.name)}</button>`).join("")}</div>
   <div class="shelf" id="props"></div><div class="shelf txt" id="banners"></div><div class="shelf txt" id="bubbles" hidden></div>
-  <div class="row" id="selbar"></div>
   <h3 style="margin-top:20px">My Photos</h3><div class="gal" id="gal"></div>`;
   renderFrames(); renderStickers(); renderGallery();
   $("#start").onclick = startCam; $("#flip").onclick = () => { cam.facing = cam.facing === "user" ? "environment" : "user"; startCam(); };
@@ -298,12 +298,12 @@ function booth() {
   const shelves = () => { const ps = W.propSets[cam.set];
     $("#props").innerHTML = (ps.art || []).map(a => `<button data-art="${a}"><img src="${artUrl(a)}" alt="${a}"></button>`).join("") + ps.props.map(s => `<button data-s="${s}">${s}</button>`).join("");
     $("#banners").innerHTML = ps.banners.map(s => `<button data-b="${esc(s)}">${esc(s)}</button>`).join("");
-    const bb = $("#bubbles"); bb.hidden = !ps.bubbles; bb.innerHTML = (ps.bubbles || []).map((q, i) => `<button data-qi="${i}">💬 ${esc(q.t || q)}</button>`).join("");
+    const bb = $("#bubbles"); bb.hidden = !ps.bubbles; bb.innerHTML = (ps.bubbles || []).map((q, i) => `<button data-qi="${i}">${q.think ? "💭" : "💬"} ${esc(q.t || q)}</button>`).join("");
     $("#sets").querySelectorAll(".chip").forEach((c, i) => c.classList.toggle("on", i === cam.set)); };
   shelves();
   $("#sets").onclick = e => { const b = e.target.closest("button"); if (b) { cam.set = +b.dataset.set; shelves(); } };
   $("#props").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.art) addSticker({ art: b.dataset.art, size: b.dataset.art === "spatula" || b.dataset.art === "pineapple" ? 0.22 : 0.3 }); else addSticker({ t: b.dataset.s, size: 0.16 }); };
-  $("#bubbles").onclick = e => { const b = e.target.closest("button"); if (b) { const q = W.propSets[cam.set].bubbles[+b.dataset.qi]; addSticker({ t: q.t || q, size: q.size || 0.05, bubble: true, fill: q.fill }); } };
+  $("#bubbles").onclick = e => { const b = e.target.closest("button"); if (b) { const q = W.propSets[cam.set].bubbles[+b.dataset.qi]; addSticker({ t: q.t || q, size: q.size || 0.05, bubble: true, think: !!q.think, fill: q.fill }); } };
   $("#banners").onclick = e => { const b = e.target.closest("button"); if (b) addSticker({ t: b.dataset.b, size: Math.min(0.07, 1.5 / b.dataset.b.length), banner: true }); };
   setupDrag();
   if (cam.stream) startCam();
@@ -340,19 +340,26 @@ function renderStickers() {
   const st = $("#stage"); st.querySelectorAll(".stk").forEach(n => n.remove());
   const w = st.clientWidth || 300;
   cam.stickers.forEach((s, i) => {
-    const n = document.createElement("div"); n.className = "stk" + (s.bubble ? " bubble" : "") + (i === cam.sel ? " sel" : ""); n.dataset.i = i; if (s.art) n.innerHTML = `<img src="${artUrl(s.art)}" style="width:${s.size * w}px;display:block;pointer-events:none" draggable="false">`; else n.textContent = s.bubble ? wrap(s.t).join("\n") : s.t;
+    const n = document.createElement("div"); n.className = "stk" + (s.bubble ? " bubble" : "") + (s.think ? " think" : "") + (i === cam.sel ? " sel" : ""); n.dataset.i = i; if (s.art) n.innerHTML = `<img src="${artUrl(s.art)}" style="width:${s.size * w}px;display:block;pointer-events:none" draggable="false">`; else n.textContent = s.bubble ? wrap(s.t).join("\n") : s.t;
     n.style.cssText = `left:${s.x * 100}%;top:${s.y * 100}%;font-size:${s.size * w}px;transform:translate(-50%,-50%) rotate(${s.rot}deg)` + (s.bubble && s.fill ? ";background:" + s.fill : "") + (s.banner ? ";background:#ff5fa2;color:#fff;padding:.25em .7em;border-radius:.4em;font-family:'Snell Roundhand','Brush Script MT',cursive" : "");
+    if (i === cam.sel) { const xb = document.createElement("span"); xb.className = "x"; xb.textContent = "✕"; xb.setAttribute("aria-label", "Remove"); n.appendChild(xb); }
     st.appendChild(n);
   });
   const bar = $("#selbar");
-  bar.innerHTML = cam.sel >= 0 ? `<span class="muted">Selected:</span><button class="btn sm ghost" data-a="big">＋ Bigger</button><button class="btn sm ghost" data-a="small">－ Smaller</button><button class="btn sm ghost" data-a="rot">⟳ Rotate</button><button class="btn sm coral" data-a="del">🗑 Remove</button>` : "";
-  bar.onclick = e => { const a = e.target.closest("button")?.dataset.a; const s = cam.stickers[cam.sel]; if (!a || !s) return;
-    if (a === "big") s.size *= 1.15; if (a === "small") s.size /= 1.15; if (a === "rot") s.rot += 15;
-    if (a === "del") { cam.stickers.splice(cam.sel, 1); cam.sel = -1; } renderStickers(); };
+  const sel = cam.stickers[cam.sel], n = cam.stickers.length;
+  bar.innerHTML = (sel ? `<button class="btn sm ghost" data-a="big">＋ Bigger</button><button class="btn sm ghost" data-a="small">－ Smaller</button><button class="btn sm ghost" data-a="rot">⟳ Rotate</button>${sel.bubble ? `<button class="btn sm ghost" data-a="think">${sel.think ? "💬 Say it" : "💭 Think it"}</button>` : ""}<button class="btn sm coral" data-a="del">🗑 Remove</button>` : n ? `<span class="muted">Tap a prop to resize or remove it</span>` : "")
+    + (n ? `<button class="btn sm ghost" data-a="undo">↩ Undo</button><button class="btn sm ghost" data-a="clear">Clear all</button>` : "");
+  bar.onclick = e => { const a = e.target.closest("button")?.dataset.a; const s = cam.stickers[cam.sel]; if (!a) return;
+    if (a === "undo") { cam.stickers.pop(); cam.sel = -1; }
+    else if (a === "clear") { cam.stickers = []; cam.sel = -1; }
+    else if (!s) return;
+    else { if (a === "big") s.size *= 1.15; if (a === "small") s.size /= 1.15; if (a === "rot") s.rot += 15; if (a === "think") s.think = !s.think;
+      if (a === "del") { cam.stickers.splice(cam.sel, 1); cam.sel = -1; } }
+    renderStickers(); };
 }
 function setupDrag() {
   const st = $("#stage"); let drag = null;
-  st.onpointerdown = e => { const n = e.target.closest(".stk"); if (!n) { cam.sel = -1; renderStickers(); return; }
+  st.onpointerdown = e => { if (e.target.closest(".x")) { cam.stickers.splice(cam.sel, 1); cam.sel = -1; renderStickers(); return; } const n = e.target.closest(".stk"); if (!n) { cam.sel = -1; renderStickers(); return; }
     cam.sel = +n.dataset.i; drag = { i: cam.sel }; st.setPointerCapture(e.pointerId); renderStickers(); };
   st.onpointermove = e => { if (!drag) return; const r = st.getBoundingClientRect(); const s = cam.stickers[drag.i];
     s.x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); s.y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
@@ -384,9 +391,10 @@ async function snap() {
     else if (s.bubble) { const ls = wrap(s.t), lh = px * 1.15; x.font = `800 ${px}px -apple-system,"Helvetica Neue",Arial,sans-serif`;
       const tw = Math.max(...ls.map(l => x.measureText(l).width)), pw = px * .7, ph = px * .5, bw = tw + pw * 2, bh = ls.length * lh + ph * 2;
       x.fillStyle = s.fill || "#fff"; x.strokeStyle = "#14313a"; x.lineWidth = px * .1; x.lineJoin = "round";
-      x.beginPath(); x.roundRect(-bw / 2, -bh / 2, bw, bh, px * .8); x.fill(); x.stroke();
-      const tx = -bw / 2 + bw * .22; x.beginPath(); x.moveTo(tx, bh / 2 - 1); x.lineTo(tx + px * .4, bh / 2 - 1); x.lineTo(tx + px * .1, bh / 2 + px * .5); x.closePath(); x.fill();
-      x.beginPath(); x.moveTo(tx, bh / 2); x.lineTo(tx + px * .1, bh / 2 + px * .5); x.lineTo(tx + px * .4, bh / 2); x.stroke();
+      x.beginPath(); x.roundRect(-bw / 2, -bh / 2, bw, bh, s.think ? px * 1.1 : px * .8); x.fill(); x.stroke();
+      if (s.think) { const cx = -bw / 2 + bw * .24; [[bh / 2 + px * .3, px * .22], [bh / 2 + px * .72, px * .13]].forEach(([cy, r]) => { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.stroke(); }); }
+      else { const tx = -bw / 2 + bw * .22; x.beginPath(); x.moveTo(tx, bh / 2 - 1); x.lineTo(tx + px * .4, bh / 2 - 1); x.lineTo(tx + px * .1, bh / 2 + px * .5); x.closePath(); x.fill();
+      x.beginPath(); x.moveTo(tx, bh / 2); x.lineTo(tx + px * .1, bh / 2 + px * .5); x.lineTo(tx + px * .4, bh / 2); x.stroke(); }
       x.fillStyle = "#14313a"; ls.forEach((l, k) => x.fillText(l, 0, -bh / 2 + ph + lh * (k + .5))); }
     else if (s.banner) { x.font = `800 ${px}px "Snell Roundhand","Brush Script MT",cursive`; const tw = x.measureText(s.t).width, pw = px * .7, ph = px * .5;
       x.fillStyle = "#ff5fa2"; x.beginPath(); x.roundRect(-tw / 2 - pw, -px / 2 - ph / 2, tw + pw * 2, px + ph, px * .3); x.fill(); x.fillStyle = "#fff"; x.fillText(s.t, 0, 0); }
