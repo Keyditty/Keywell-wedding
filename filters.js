@@ -100,6 +100,32 @@
       ${T(540, 1185, 70, names(W).toUpperCase(), { fill: "#fff", ls: 4 })}${T(540, 1245, 38, "KEY WEST · DECEMBER 11, 2026", { fill: "#d4af37", ls: 3 })}${T(540, 1310, 34, "Boats, wine, and a wedding.", { fill: "#fff", w: 600 })}
       ${emo(120, 400, 110, "🍷", -10)}${emo(960, 400, 110, "🥂", 10)}${emo(120, 1000, 100, "🚤", -6)}${emo(960, 1000, 100, "🎶", 8)}`) },
 
+    { id: "portrait", name: "Step Brothers Portrait", icon: "👔", hint: "Line up your two faces in the ovals!", svg: W => { const r = rng(21); let hair1 = "", hair2 = "";
+      const curls = (cx, cy, rx, ry, col, n) => { let o = ""; for (let i = 0; i < n; i++) { const a = Math.PI * (1.05 + .9 * i / (n - 1)), x = cx + Math.cos(a) * (rx + 10 + r() * 20), y = cy + Math.sin(a) * (ry + 6 + r() * 18); o += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(34 + r() * 20).toFixed(0)}" fill="${col}"/>`; } return o + `<ellipse cx="${cx}" cy="${cy - ry + 18}" rx="${rx + 20}" ry="60" fill="${col}"/>`; };
+      hair1 = curls(390, 360, 135, 170, "#7a4a22", 11); hair2 = curls(640, 850, 150, 185, "#2a1a12", 12);
+      const dim = "#14316b";
+      return svg(`<defs>
+        <radialGradient id="bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#4b7bc4"/><stop offset="1" stop-color="#173a7a"/></radialGradient>
+        <pattern id="arg1" width="100" height="130" patternUnits="userSpaceOnUse"><rect width="100" height="130" fill="#4a4d3e"/><polygon points="50,0 100,65 50,130 0,65" fill="#8a8a74" opacity=".55"/><polygon points="50,25 78,65 50,105 22,65" fill="#6b3f35"/><path d="M0 0 L100 130 M100 0 L0 130" stroke="#d9d3b8" stroke-width="3" opacity=".6"/></pattern>
+        <pattern id="arg2" width="110" height="140" patternUnits="userSpaceOnUse"><rect width="110" height="140" fill="#5d1f3d"/><polygon points="55,0 110,70 55,140 0,70" fill="#9b8f86" opacity=".6"/><polygon points="55,28 86,70 55,112 24,70" fill="#6f7a5c"/><path d="M0 0 L110 140 M110 0 L0 140" stroke="#e5d9c9" stroke-width="3" opacity=".6"/></pattern>
+        <mask id="m"><rect width="1080" height="1440" fill="#fff"/><ellipse cx="390" cy="360" rx="128" ry="165" fill="#000"/><ellipse cx="640" cy="850" rx="142" ry="178" fill="#000"/></mask></defs>
+      <g mask="url(#m)">
+        <rect width="1080" height="1440" fill="url(#bg)"/>${Array.from({ length: 14 }, () => `<circle cx="${(r() * 1080).toFixed(0)}" cy="${(r() * 1440).toFixed(0)}" r="${(90 + r() * 160).toFixed(0)}" fill="#fff" opacity=".05"/>`).join("")}
+        ${hair1}
+        <rect x="335" y="500" width="110" height="130" fill="#e3b08a"/>
+        <path d="M30 1100 Q60 640 390 610 Q720 640 760 1100 L760 1440 H30Z" fill="#aab9e6" stroke="#14316b" stroke-width="5"/>
+        <path d="M120 1440 Q110 860 390 700 Q670 860 690 1440Z" fill="url(#arg1)" stroke="#2c2e24" stroke-width="5"/>
+        <path d="M330 620 L390 760 L450 620 L420 604 L390 640 L360 604Z" fill="#d6defa" stroke="#14316b" stroke-width="4"/>
+        ${hair2}
+        <rect x="585" y="1010" width="110" height="120" fill="#e3b08a"/>
+        <path d="M250 1440 Q250 1130 640 1080 Q1030 1130 1060 1440Z" fill="#b7c4ee" stroke="#14316b" stroke-width="5"/>
+        <path d="M330 1440 Q380 1170 640 1140 Q900 1170 990 1440Z" fill="url(#arg2)" stroke="#2f0f20" stroke-width="5"/>
+        <path d="M560 1070 L640 1200 L720 1070 L690 1050 L640 1100 L590 1050Z" fill="#dbe3fb" stroke="#14316b" stroke-width="4"/>
+        <path d="M190 1010 Q300 1040 450 1060 L470 1110 Q330 1110 160 1070Z" fill="#aab9e6" stroke="#14316b" stroke-width="5"/>
+        <g stroke="#14316b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M430 1052 Q470 1020 520 1056 L508 1112 Q470 1124 424 1106Z" fill="#e3b08a"/><path d="M450 1058 L440 1096 M474 1054 L468 1100 M498 1062 L492 1104" fill="none" stroke-width="3.5"/></g>
+      </g>
+      <ellipse cx="390" cy="360" rx="128" ry="165" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-dasharray="14 10"/><ellipse cx="640" cy="850" rx="142" ry="178" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-dasharray="14 10"/>`); } },
+
     { id: "married", name: "Just Married", icon: "🎉", svg: W => { const r = rng(3), cols = ["#ff5fa2", "#22b573", "#ffd23f", "#4aa3df", "#fff", "#ffc2d9"]; let c = "";
       for (let i = 0; i < 120; i++) { const x = r() * 1080, y = r() < .5 ? r() * 360 : 1080 + r() * 360, w = 12 + r() * 22; c += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${(w * .5).toFixed(0)}" rx="3" fill="${cols[i % 6]}" transform="rotate(${(r() * 360).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`; }
       let p = ""; for (let i = 0; i < 9; i++) { const x = i * 135, sag = 40 + Math.sin(i / 8 * Math.PI) * 50; p += `<path d="M${x} 40 Q${x + 67} ${40 + sag * .9} ${x + 135} 40" fill="none" stroke="#fff" stroke-width="4"/>`; for (let k = 0; k < 4; k++) { const t = (k + .6) / 4.2, px = x + 135 * t, py = 40 + 2 * t * (1 - t) * sag * .9 * 1.0 * 1.1; p += `<polygon points="${(px - 26).toFixed(0)},${py.toFixed(0)} ${(px + 26).toFixed(0)},${py.toFixed(0)} ${px.toFixed(0)},${(py + 62).toFixed(0)}" fill="${cols[(i * 4 + k) % 4]}"/>`; } }
