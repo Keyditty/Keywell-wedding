@@ -213,7 +213,7 @@ details.cat>summary::-webkit-details-marker{display:none}details.cat[open]>summa
 #tabs[data-n="5"] button{font-size:.7rem}
 .pgal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}.pgal button{border:0;padding:0;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px #0003;background:#fff;aspect-ratio:4/3}.pgal img{width:100%;height:100%;object-fit:cover;display:block}
 
-#mbtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;z-index:30;width:42px;height:42px;border-radius:50%;border:0;background:#fffe;box-shadow:0 2px 8px #0003;font-size:1.3rem;line-height:1}
+#mbtn{position:fixed;bottom:calc(72px + env(safe-area-inset-bottom,0px));right:8px;z-index:30;width:34px;height:34px;border-radius:50%;border:0;background:#fffd;box-shadow:0 1px 5px #0003;font-size:1rem;line-height:1;padding:0}
 #mbtn.off{opacity:.8}
 .lvlist{display:flex;flex-direction:column;gap:8px;margin:12px 0}
 .lvrow{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 4px #0002}
