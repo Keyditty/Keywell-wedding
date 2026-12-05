@@ -205,8 +205,9 @@ function showTip(i = 0) {
     <img src="${esc(t.qr)}" alt="${esc(t.name)} QR code">
     <b>${esc(t.handle)}</b>
     <p class="muted">${isRemote() ? "Tap the button to open it on this phone:" : "Scan with your phone camera, or"}</p>
-    <a class="btn block" style="background:${esc(t.color || "var(--teal)")}" href="${esc(t.url)}" target="_blank" rel="noopener">Open ${esc(t.name)}</a>`;
-  o.querySelector(".tipx").onclick = () => o.remove();
+    <a class="btn block" style="background:${esc(t.color || "var(--teal)")}" href="${esc(t.url)}" target="_blank" rel="noopener">Open ${esc(t.name)}</a>
+    <button class="closebtn" id="tipclose">✕ Close</button>`;
+  o.querySelector(".tipx").onclick = o.querySelector("#tipclose").onclick = () => o.remove();
   o.querySelector(".tabsm").onclick = e => { const b = e.target.closest("button"); if (b) showTip(+b.dataset.k); };
 }
 function home() {
@@ -238,6 +239,7 @@ function home() {
     <button class="tile" data-go="music"><span class="e">🎵</span><b>Playlist</b><small>Our wedding songs</small></button>
     <button class="tile" data-go="hunt"><span class="e">🧭</span><b>Scavenger Hunt</b><small>${huntOpen() ? "Explore the island" : "Revealed Sat 6 PM 🙈"}</small></button>
     ${W.albumUrl ? `<a class="tile" href="${esc(W.albumUrl)}" target="_blank" rel="noopener"><span class="e">📷</span><b>Wedding Album</b><small>Share your photos</small></a>` : `<div class="tile soon"><span class="e">📷</span><b>Wedding Album</b><small>Coming soon</small></div>`}
+    <button class="tile" data-go="story"><span class="e">💗</span><b>Our Story</b><small>Photos &amp; how we got here</small></button>
   </div>
   <p class="muted" style="text-align:center;margin-top:22px">${esc(W.hashtag)}</p>
   <p style="text-align:center"><button class="linkbtn" id="swm">Not in Key West? Switch to Celebrating From Afar</button></p>`;
