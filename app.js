@@ -162,13 +162,14 @@ const stopCam = () => { if (mapObj) { mapObj.remove(); mapObj = null; } camOff()
 const camOff = () => { if (cam.stream) { cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; } };
 
 /* ---------- router ---------- */
-const views = { saver, home, events, map, music, booth: () => (boothOpen() ? booth() : boothLocked()), play, hunt: () => (huntOpen() ? hunt() : huntLocked()) };
+const views = { saver, home, events, map, music, love, story, booth: () => (boothOpen() ? booth() : boothLocked()), play, hunt: () => (huntOpen() ? hunt() : huntLocked()) };
 let current = "home";
 function go(v) {
   stopCam(); current = v;
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === v));
   app.scrollTop = 0; views[v]();
 }
+buildNav();
 $("#tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(b.dataset.view); });
 
 /* ---------- HOME ---------- */
@@ -199,16 +200,17 @@ function showTip(i = 0) {
   let o = $("#tipov"); if (!o) { o = document.createElement("div"); o.id = "tipov"; o.className = "tipov"; document.body.appendChild(o); }
   const t = T[i];
   o.innerHTML = `<button class="tipx" aria-label="Close">✕</button>
-    <h2>🍹 Buy ${esc(W.names.join(" & "))} a drink!</h2>
+    <h2>${isRemote() ? "🥂 Raise a virtual toast!" : `🍹 Buy ${esc(W.names.join(" &amp; "))} a drink!`}</h2>${isRemote() ? `<p class="muted" style="margin:0 0 8px;text-align:center">Can't celebrate with us in person? You can still raise a virtual toast! Totally optional.</p>` : ""}
     <div class="tabsm">${T.map((x, k) => `<button class="${k === i ? "on" : ""}" data-k="${k}">${esc(x.name)}</button>`).join("")}</div>
     <img src="${esc(t.qr)}" alt="${esc(t.name)} QR code">
     <b>${esc(t.handle)}</b>
-    <p class="muted">Scan with your phone camera, or</p>
+    <p class="muted">${isRemote() ? "Tap the button to open it on this phone:" : "Scan with your phone camera, or"}</p>
     <a class="btn block" style="background:${esc(t.color || "var(--teal)")}" href="${esc(t.url)}" target="_blank" rel="noopener">Open ${esc(t.name)}</a>`;
   o.querySelector(".tipx").onclick = () => o.remove();
   o.querySelector(".tabsm").onclick = e => { const b = e.target.closest("button"); if (b) showTip(+b.dataset.k); };
 }
 function home() {
+  if (isRemote()) return rhome();
   const [a, b] = W.names;
   app.innerHTML = `
   <section class="hero">
@@ -235,8 +237,11 @@ function home() {
     <button class="tile" data-go="play"><span class="e">🎯</span><b>Quizzes</b><small>&amp; challenges</small></button>
     <button class="tile" data-go="music"><span class="e">🎵</span><b>Playlist</b><small>Our wedding songs</small></button>
     <button class="tile" data-go="hunt"><span class="e">🧭</span><b>Scavenger Hunt</b><small>${huntOpen() ? "Explore the island" : "Revealed Sat 6 PM 🙈"}</small></button>
+    ${W.albumUrl ? `<a class="tile" href="${esc(W.albumUrl)}" target="_blank" rel="noopener"><span class="e">📷</span><b>Wedding Album</b><small>Share your photos</small></a>` : `<div class="tile soon"><span class="e">📷</span><b>Wedding Album</b><small>Coming soon</small></div>`}
   </div>
-  <p class="muted" style="text-align:center;margin-top:22px">${esc(W.hashtag)}</p>`;
+  <p class="muted" style="text-align:center;margin-top:22px">${esc(W.hashtag)}</p>
+  <p style="text-align:center"><button class="linkbtn" id="swm">Not in Key West? Switch to Celebrating From Afar</button></p>`;
+  $("#swm").onclick = () => setMode("remote");
   if ($("#hp")) { const img = new Image(); img.onload = () => { $("#hp").innerHTML = ""; $("#hp").appendChild(img); }; img.src = W.couplePhoto; }
   app.querySelectorAll("[data-go]").forEach(t => t.onclick = () => go(t.dataset.go));
   const nb = $("#nmb"); if (nb) { const sv = () => { const v = $("#nm").value.trim(); if (v) { S.name = v; S.editName = false; save(); home(); } }; nb.onclick = sv; $("#nm").onkeydown = e => e.key === "Enter" && sv(); }
@@ -566,6 +571,7 @@ function showPhotoWithDelete(p) {
 /* ---------- PLAY: quizzes + challenges ---------- */
 let playTab = "quiz";
 function play() {
+  if (isRemote()) return fun();
   app.innerHTML = `<h2>Play 🎯</h2>
   <div class="score"><div><small>PARTY POINTS</small><br><b>${partyPts()}</b> pts</div><div style="font-size:2rem">🏆</div></div>
   <div class="seg"><button data-t="quiz" class="${playTab === "quiz" ? "on" : ""}">Quizzes</button><button data-t="chal" class="${playTab === "chal" ? "on" : ""}">Challenges</button><button data-t="badge" class="${playTab === "badge" ? "on" : ""}">Badges</button></div><div id="pb"></div>`;
@@ -575,27 +581,27 @@ function play() {
 function quizList() {
   $("#pb").innerHTML = W.quizzes.filter(q => q.questions.length).map(q => { const g = quizGot(q).length, n = q.questions.length;
     return `<button class="tile" style="margin-bottom:12px" data-q="${q.id}"><span class="e">${q.icon}</span><b>${esc(q.title)}</b>
-    <small>${g ? `${g}/${n} right so far${quizPerfect(q) ? " · perfect! 🎉" : " · tap to keep going"}` : `${n} questions · ${q.points} pts each${q.bonus ? ` · +${q.bonus} for a perfect score` : ""}`}</small></button>`; }).join("");
+    <small>${g ? `${g}/${n} right so far${quizPerfect(q) ? " · perfect! 🎉" : " · tap to keep going"}` : isRemote() ? `${n} questions` : `${n} questions · ${q.points} pts each${q.bonus ? ` · +${q.bonus} for a perfect score` : ""}`}</small></button>`; }).join("");
   app.querySelectorAll("[data-q]").forEach(b => b.onclick = () => runQuiz(W.quizzes.find(q => q.id === b.dataset.q)));
 }
 function runQuiz(q) {
   let i = 0; const n = q.questions.length; let right = 0; const before = quizPts(q);
-  const pill = () => `<div class="qtop"><span>${esc(q.title)} · ${i + 1}/${n}</span><span class="qpts">🏆 ${partyPts()} Party Points</span></div><div class="bar"><i style="width:${i / n * 100}%"></i></div>`;
+  const pill = () => `<div class="qtop"><span>${esc(q.title)} · ${i + 1}/${n}</span>${isRemote() ? "" : `<span class="qpts">🏆 ${partyPts()} Party Points</span>`}</div><div class="bar"><i style="width:${i / n * 100}%"></i></div>`;
   const step = () => {
     if (i >= n) {
       const gained = quizPts(q) - before;
       $("#pb").innerHTML = `<div class="card" style="text-align:center"><div style="font-size:3rem">${right === n ? "🎉" : "👏"}</div><h2>${right} / ${n}</h2>
-      <p>${gained > 0 ? `+${gained} Party Points this round!` : "No new points this time. Each question only scores once."}</p><button class="btn block" id="bk">Back</button></div>`; $("#bk").onclick = play; return; }
+      <p>${isRemote() ? "Thanks for playing!" : gained > 0 ? `+${gained} Party Points this round!` : "No new points this time. Each question only scores once."}</p><button class="btn block" id="bk">Back</button></div>`; $("#bk").onclick = () => go("play"); return; }
     const it = q.questions[i];
     $("#pb").innerHTML = pill() + `<h3 style="margin:10px 0">${esc(it.q)}</h3>` + it.options.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join("") + `<div id="fb"></div>`;
     app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
       const k = +b.dataset.k, ok = k === it.a; app.querySelectorAll(".opt").forEach(o => { o.disabled = true; if (+o.dataset.k === it.a) o.classList.add("ok"); });
       let msg;
       if (ok) { right++; const got = quizGot(q), p0 = quizPts(q);
-        if (!got.includes(i)) { S.quiz[q.id] = { score: got.length + 1, got: [...got, i] }; save(); const d = quizPts(q) - p0; msg = `<div class="fb good">✅ Correct! +${d} Party Points${d > q.points ? " (perfect-score bonus included! 🎉)" : ""}</div>`; }
-        else msg = `<div class="fb good">✅ Correct! (You already got this one, so no new points.)</div>`; }
+        if (!got.includes(i)) { S.quiz[q.id] = { score: got.length + 1, got: [...got, i] }; save(); const d = quizPts(q) - p0; msg = isRemote() ? `<div class="fb good">✅ Correct!</div>` : `<div class="fb good">✅ Correct! +${d} Party Points${d > q.points ? " (perfect-score bonus included! 🎉)" : ""}</div>`; }
+        else msg = `<div class="fb good">✅ Correct!${isRemote() ? "" : " (You already got this one, so no new points.)"}</div>`; }
       else { b.classList.add("bad"); msg = `<div class="fb badm">❌ Not quite. The answer is <b>${esc(it.options[it.a])}</b>.</div>`; }
-      $(".qpts").textContent = `🏆 ${partyPts()} Party Points`; const sb = app.querySelector(".score b"); if (sb) sb.textContent = partyPts();
+      { const qp = $(".qpts"); if (qp) qp.textContent = `🏆 ${partyPts()} Party Points`; } const sb = app.querySelector(".score b"); if (sb) sb.textContent = partyPts();
       $("#fb").innerHTML = msg + `<button class="btn block" id="nx" style="margin-top:10px">${i + 1 >= n ? "See results" : "Next question ➜"}</button>`; $("#nx").onclick = () => { i++; step(); }; });
   };
   step();
@@ -806,9 +812,103 @@ if ("serviceWorker" in navigator) {
     if (!hadController || document.getElementById("upd")) return;
     const u = document.createElement("div"); u.id = "upd"; u.innerHTML = `✨ A new version is ready <button>Refresh</button>`; u.querySelector("button").onclick = () => location.reload(); document.body.appendChild(u); });
 }
+
+/* ---------- GUEST EXPERIENCE (in Key West / from afar) ---------- */
+function isRemote() { return S.mode === "remote"; }
+function buildNav() {
+  const T = isRemote() ? [["home", "🏠", "Home"], ["events", "📅", "Schedule"], ["music", "🎵", "Music"], ["booth", "📸", "Booth"], ["play", "🎉", "Fun"]]
+    : [["home", "🏠", "Home"], ["events", "📅", "Schedule"], ["map", "🗺️", "Map"], ["booth", "📸", "Booth"], ["play", "🎯", "Play"], ["hunt", "🧭", "Hunt"], ["saver", "💾", "Save"]];
+  $("#tabs").innerHTML = T.map(([v, i, l]) => `<button data-view="${v}"><span>${i}</span>${l}</button>`).join("");
+  $("#tabs").dataset.n = T.length;
+}
+function setMode(m) { S.mode = m; if (m === "remote") S.tourSeen = true; save(); buildNav(); go("home"); window.scrollTo(0, 0); if (m === "inperson") showTour(); }
+function pickMode() {
+  const o = document.createElement("div"); o.className = "tipov tour modepick"; document.body.appendChild(o);
+  o.innerHTML = `<div class="tourbody"><div class="tourico">💍</div><h2>Welcome to ${esc(W.names[0])} &amp; ${esc(W.names[1])}'s wedding!</h2><p>How are you celebrating?</p></div>
+    <button class="bigbtn" id="m1"><span class="bi">🌴</span><span><b>Celebrating in Key West</b><small>The full wedding weekend app</small></span></button>
+    <button class="bigbtn" id="m2"><span class="bi">💗</span><span><b>Celebrating From Afar</b><small>Watch the wedding, send love, join the fun</small></span></button>
+    <p class="muted" style="color:#fff;margin:0">You can change this any time.</p>`;
+  $("#m1", o).onclick = () => { o.remove(); setMode("inperson"); }; $("#m2", o).onclick = () => { o.remove(); setMode("remote"); };
+}
+function startup() {
+  if (!S.mode) { if (S.tourSeen || S.name) { S.mode = "inperson"; save(); } else return pickMode(); }
+  if (!isRemote()) showTour();
+}
+const linkOrSoon = (url, cls, icon, title, desc, soon) => url
+  ? `<a class="bigbtn ${cls}" href="${esc(url)}" target="_blank" rel="noopener"><span class="bi">${icon}</span><span><b>${title}</b><small>${desc}</small></span></a>`
+  : `<div class="bigbtn soon ${cls}"><span class="bi">${icon}</span><span><b>${title}</b><small>${soon}</small></span></div>`;
+function startCount() {
+  clearInterval(timer);
+  const tick = () => { const c = $("#count"); if (!c) return clearInterval(timer);
+    let d = Math.max(0, new Date(W.date) - Date.now()) / 1000;
+    c.innerHTML = [["Days", d / 86400], ["Hours", d % 86400 / 3600], ["Min", d % 3600 / 60], ["Sec", d % 60]].map(([l, v]) => `<div><b>${Math.floor(v)}</b><small>${l}</small></div>`).join(""); };
+  tick(); timer = setInterval(tick, 1000);
+}
+function rhome() {
+  const [a, b] = W.names, ls = W.livestream || {}, t0 = new Date(W.date).getTime(), now = Date.now();
+  const phase = now < t0 ? "before" : now < t0 + 2 * 3600e3 ? "live" : "after";
+  const watch = phase === "after"
+    ? linkOrSoon(ls.replayUrl, "watch", "▶️", "Watch the Replay", "Watch the ceremony any time.", "The replay will be posted here if one is available.")
+    : linkOrSoon(ls.url, "watch", "▶️", phase === "live" ? "🔴 Watch Live Now" : "Watch Our Wedding", "Tap here when it's time. It opens in your browser.", "Coming soon! The link will appear here before the ceremony.");
+  app.innerHTML = `
+  <section class="hero">
+    ${W.collage && W.collage.length ? `<div class="collage">${COLLAGE.map((p, i) => `<div class="ct" style="left:${p[0]}%;top:${p[1]}px;width:${p[2]}%;height:${p[3]}px;transform:rotate(${p[4]}deg);z-index:${p[5]}"><img src="${esc(W.collage[i % W.collage.length])}" alt=""></div>`).join("")}</div>` : ""}
+    <h1>${esc(a)} &amp; ${esc(b)}</h1>
+    <div class="where">${esc(W.location)} · ${fmt(W.date, { month: "long", day: "numeric", year: "numeric" })}</div>
+    ${phase === "before" ? `<div class="count" id="count"></div>` : ""}
+  </section>
+  <h2 style="text-align:center;margin:6px 0 4px">Celebrating Together, Wherever We Are</h2>
+  <p class="muted" style="text-align:center;margin:0 0 14px">The ceremony is ${fmt(W.date, { weekday: "long", month: "long", day: "numeric" })} at ${fmt(W.date, { hour: "numeric", minute: "2-digit" })} Eastern (Key West time).</p>
+  <div class="bigs">
+    ${watch}${ls.note && phase !== "after" ? `<p class="muted" style="margin:-4px 4px 4px;text-align:center">${esc(ls.note)}</p>` : ""}
+    ${linkOrSoon(W.albumUrl, "", "📷", "Wedding Album", "See what we've been up to in Key West and share your own wedding celebration photographs with us.", "Coming soon! A shared photo album for everyone.")}
+    <button class="bigbtn" data-go="love"><span class="bi">💌</span><span><b>Send Us Love</b><small>Write us a note by email. It's ready for you to edit.</small></span></button>
+    <button class="bigbtn" data-go="booth"><span class="bi">📸</span><span><b>Virtual Photo Booth</b><small>Dress up in fun filters and props, then save your photo.</small></span></button>
+    <button class="bigbtn" data-go="music"><span class="bi">🎵</span><span><b>Our Playlist</b><small>Listen to the songs from our wedding.</small></span></button>
+    <button class="bigbtn" data-go="story"><span class="bi">💗</span><span><b>Our Story</b><small>How we got here.</small></span></button>
+    <button class="bigbtn" data-go="play"><span class="bi">🎉</span><span><b>Just for Fun</b><small>Trivia about us, SpongeBob, Step Brothers and Key West.</small></span></button>
+    <button class="bigbtn" data-go="events"><span class="bi">📅</span><span><b>Weekend Schedule</b><small>Follow along with what we're up to.</small></span></button>
+    ${(W.tips || []).length ? `<button class="bigbtn sun" id="toast"><span class="bi">🥂</span><span><b>Raise a Virtual Toast</b><small>Can't celebrate with us in person? You can still raise a virtual toast!</small></span></button>` : ""}
+  </div>
+  <p class="muted" style="text-align:center;margin:22px 0 4px;font-size:1rem"><b>Miles apart, together at heart.</b></p>
+  <p class="muted" style="text-align:center;margin:0">${esc(W.hashtag)}</p>
+  <p style="text-align:center"><button class="linkbtn" id="swm">I'm actually in Key West! Switch to the full weekend app</button></p>`;
+  app.querySelectorAll("[data-go]").forEach(t => t.onclick = () => go(t.dataset.go));
+  const tb = $("#toast"); if (tb) tb.onclick = () => showTip(0);
+  $("#swm").onclick = () => setMode("inperson");
+  if ($("#count")) startCount(); else clearInterval(timer);
+}
+function fun() {
+  app.innerHTML = `<h2>Just for Fun 🎉</h2><p class="muted">Trivia for fun. No scores, no pressure!</p><div id="pb"></div>`; quizList();
+}
+function story() {
+  const st = W.story || {};
+  app.innerHTML = `<h2>${esc(st.title || "Our Story")} 💗</h2>
+  <div class="storyph"><img src="${esc(W.couplePhoto)}" alt="" onerror="this.parentNode.remove()"></div>
+  ${(st.paras || []).map(p => `<p class="storyp">${esc(p)}</p>`).join("")}
+  ${st.closing ? `<p class="storyp" style="text-align:center;color:var(--coral);font-weight:800">${esc(st.closing)}</p>` : ""}
+  <p class="muted" style="text-align:center">${esc(W.hashtag)}</p>`;
+}
+function love() {
+  const L = W.love || {}, to = (L.emails || []).join(",");
+  const body = t => t.body + (S.name ? `\n\n— ${S.name}` : "");
+  app.innerHTML = `<h2>Send Us Love 💌</h2>
+  <p class="muted">Pick a note. It opens your email app with the words ready to go. Change anything you like, then press send. This app doesn't send or save anything.</p>
+  <div class="card"><b>Your name (optional)</b><input type="text" id="lname" placeholder="So we know who it's from" value="${esc(S.name || "")}" style="width:100%;margin-top:6px"></div>
+  ${(L.templates || []).map((t, i) => `<div class="card lovecard"><div class="lt"><span class="bi">${t.icon}</span><b>${esc(t.title)}</b></div>
+    <p class="muted" style="white-space:pre-line;margin:6px 0 10px">${esc(t.body.trim())}</p>
+    <div class="row"><button class="btn" data-w="${i}">✉️ Write this email</button><button class="btn ghost" data-c="${i}">📋 Copy message</button></div></div>`).join("")}
+  <p class="muted" style="text-align:center">Emails go to ${esc((L.emails || []).join(" and "))}.<br>If the button doesn't open your email, use Copy message and paste it into any app.</p>`;
+  $("#lname").onchange = e => { S.name = e.target.value.trim(); save(); };
+  app.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { S.name = $("#lname").value.trim() || S.name; save(); const t = L.templates[+b.dataset.w];
+    location.href = `mailto:${to}?subject=${encodeURIComponent((L.subject || "Love for the newlyweds") + " – " + t.title)}&body=${encodeURIComponent(body(t))}`; });
+  app.querySelectorAll("[data-c]").forEach(b => b.onclick = async () => { const t = L.templates[+b.dataset.c], txt = body(t);
+    try { await navigator.clipboard.writeText(txt); toast("Copied! Paste it into any app."); }
+    catch (e) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("Copied! Paste it into any app."); } catch (e2) { toast("Press and hold to copy"); } ta.remove(); } });
+}
 refreshBooth();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 go("home");
-setTimeout(() => showTour(), 400);
+setTimeout(startup, 400);
 if (!HUNT) loadHunt().then(ok => ok && current === "home" && home());
 })();
