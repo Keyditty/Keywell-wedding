@@ -42,7 +42,7 @@
       ${T(540, 1282, 40, "Key West, Florida", { fill: "#555", w: 600 })}
       ${T(540, 1340, 38, W.hashtag, { fill: "#128a55", w: 700, ls: 2 })}`); } },
 
-    { id: "keywest", name: "Key West", icon: "🐚", svg: W => svg(
+    { id: "keywest", name: "Key West Keywells", icon: "🐚", svg: W => svg(
       `<defs><linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7eb6" stop-opacity=".85"/><stop offset=".6" stop-color="#ffb347" stop-opacity=".35"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></linearGradient>
       <linearGradient id="sea" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0fa3b1" stop-opacity=".85"/><stop offset="1" stop-color="#0fa3b1" stop-opacity="0"/></linearGradient></defs>
       <rect width="1080" height="330" fill="url(#sun)"/><rect y="1100" width="1080" height="340" fill="url(#sea)"/>
@@ -55,27 +55,50 @@
       ${T(115, 38, 24, "SOUTHERNMOST", { fill: "#fff", w: 800 })}${T(115, 54, 15, "CONTINENTAL U.S.A.", { fill: "#fff", w: 600 })}${T(115, 96, 26, "★ ★ ★", { fill: "#14313a" })}
       ${T(115, 148, 34, "90 MILES", { fill: "#fff" })}${T(115, 180, 30, "TO CUBA", { fill: "#fff" })}</g>
       <g transform="translate(900 640)"><circle r="62" fill="#9be15d" stroke="#fff" stroke-width="8"/><circle r="46" fill="#d6f5a3"/>${[0, 45, 90, 135].map(a => `<line x1="-46" y1="0" x2="46" y2="0" stroke="#9be15d" stroke-width="5" transform="rotate(${a})"/>`).join("")}</g>
-      ${T(540, 1330, 60, `${names(W)}'s Wedding`, { font: SCRIPT, fill: "#fff", stroke: "#0b6e78", sw: 10, w: 700 })}
+      ${T(540, 1330, 76, "Key West Keywells", { font: SCRIPT, fill: "#fff", stroke: "#0b6e78", sw: 10, w: 700 })}
       ${T(540, 1390, 38, `Dec 11, 2026 · ${W.hashtag}`, { fill: "#fff", stroke: "#0b6e78", sw: 8, w: 700 })}`) },
 
-    { id: "bikini", name: "Bikini Bottom", icon: "🧽", svg: W => { const r = rng(11); let b = "";
+    { id: "bikini", name: "Bikini Bottom Wedding Guest", icon: "🧽", svg: W => { const r = rng(11); let b = "";
       for (let i = 0; i < 26; i++) { const left = i % 2, x = left ? 30 + r() * 150 : 900 + r() * 150, y = 200 + r() * 1000, rr = 14 + r() * 38; b += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rr.toFixed(0)}" fill="#bdf0ff" fill-opacity=".25" stroke="#fff" stroke-width="4"/><circle cx="${(x - rr * .35).toFixed(0)}" cy="${(y - rr * .35).toFixed(0)}" r="${(rr * .2).toFixed(0)}" fill="#fff" opacity=".9"/>`; }
       const im = (id, x, y, w, rot = 0) => `<image href="${artUrl(id)}" x="${x}" y="${y}" width="${w}" height="${(w * artAspect(id)).toFixed(0)}" transform="rotate(${rot} ${x + w / 2} ${y + w * artAspect(id) / 2})"/>`;
       const weed = [60, 150, 240, 840, 930, 1010].map((x, i) => `<path d="M${x} 1440 C${x - 40} 1340 ${x + 40} 1290 ${x} 1200 C${x - 30} 1150 ${x + 30} 1130 ${x} 1080" fill="none" stroke="${i % 2 ? "#2fa66a" : "#1f8f58"}" stroke-width="22" stroke-linecap="round"/>`).join("");
       return svg(`<rect y="1160" width="1080" height="280" fill="#f2d49b" opacity=".9"/><path d="M0 1160 Q135 1120 270 1160 T540 1160 T810 1160 T1080 1160 V1190 H0Z" fill="#f2d49b" opacity=".9"/>${weed}${b}
       <rect x="130" y="60" width="820" height="200" rx="44" fill="#ffe14d" stroke="#14313a" stroke-width="10"/>
-      ${T(540, 150, 92, "Bikini Bottom", { font: SCRIPT, fill: "#e63946", w: 700 })}${T(540, 222, 46, `${names(W)}'s Wedding`, { fill: "#14313a" })}
+      ${T(540, 150, 92, "Bikini Bottom", { font: SCRIPT, fill: "#e63946", w: 700 })}${T(540, 222, 46, "Wedding Guest", { fill: "#14313a" })}
       ${im("jelly", 20, 300, 190, -10)}${im("star", 850, 290, 190, 12)}${im("pineapple", 20, 960, 170, -6)}${im("sponge", 860, 940, 190, 6)}
       ${T(540, 1330, 52, "Key West · December 11, 2026", { fill: "#14313a", stroke: "#fff", sw: 10 })}${T(540, 1394, 42, W.hashtag, { fill: "#14313a", stroke: "#fff", sw: 8, ls: 2 })}`); } },
 
-    { id: "prestige", name: "Prestige Worldwide", icon: "🥁", svg: W => svg(
+    { id: "prestige", name: "Prestige Worldwide Wedding Division", icon: "🥁", svg: W => svg(
       `${frameRect(26, 26, "#14131a")}<rect x="26" y="26" width="1028" height="1388" fill="none" stroke="#d4af37" stroke-width="8"/><rect x="40" y="40" width="1000" height="1360" fill="none" stroke="#d4af37" stroke-width="2"/>
       <rect x="0" y="80" width="1080" height="190" fill="#14131a" opacity=".92"/><rect x="0" y="80" width="1080" height="8" fill="#d4af37"/><rect x="0" y="262" width="1080" height="8" fill="#d4af37"/>
-      ${T(540, 190, 84, "PRESTIGE WORLDWIDE", { fill: "#d4af37", ls: 2 })}${T(540, 244, 34, "THE WEDDING EDITION", { fill: "#fff", ls: 8, w: 700 })}
+      ${T(540, 190, 84, "PRESTIGE WORLDWIDE", { fill: "#d4af37", ls: 2 })}${T(540, 244, 34, "WEDDING DIVISION", { fill: "#fff", ls: 8, w: 700 })}
       <rect x="0" y="1090" width="1080" height="290" fill="#14131a" opacity=".92"/><rect x="0" y="1090" width="1080" height="8" fill="#d4af37"/><rect x="0" y="1372" width="1080" height="8" fill="#d4af37"/>
       ${T(540, 1170, 78, names(W).toUpperCase(), { fill: "#fff", ls: 4 })}${T(540, 1230, 40, "KEY WEST · DECEMBER 11, 2026", { fill: "#d4af37", ls: 3 })}
       ${T(540, 1296, 36, "“Did we just become best friends?” — “Yep!”", { fill: "#fff", w: 600 })}${T(540, 1346, 32, W.hashtag, { fill: "#d4af37", w: 700, ls: 2 })}
       ${emo(110, 380, 110, "🥁", -10)}${emo(970, 380, 110, "🍷", 10)}${emo(110, 1020, 100, "🚤", -8)}${emo(970, 1020, 100, "🎤", 8)}`) },
+
+    { id: "afar", name: "Celebrating From Afar", icon: "💗", svg: W => svg(
+      `<defs><filter id="sh"><feDropShadow dx="0" dy="0" stdDeviation="8" flood-opacity=".25"/></filter></defs>
+      <g filter="url(#sh)">${frameRect(48, 330, "#fffdf9")}</g><rect x="48" y="48" width="984" height="1062" fill="none" stroke="#ffc2d9" stroke-width="4"/>
+      ${T(540, 1205, 70, "Celebrating From Afar", { font: SCRIPT, fill: "#128a55", w: 700 })}
+      ${T(540, 1270, 42, `${names(W)}'s Wedding · Dec 11, 2026`, { fill: "#ff5fa2", w: 700 })}
+      ${T(540, 1325, 38, "Miles apart, together at heart", { fill: "#777", w: 600 })}${T(540, 1380, 36, W.hashtag, { fill: "#128a55", w: 700, ls: 2 })}
+      ${emo(130, 1380, 56, "✈️")}${emo(950, 1380, 56, "💗")}`) },
+
+    { id: "spirit", name: "I Was There in Spirit", icon: "✨", svg: W => { const r = rng(5); let sp = ""; for (let i = 0; i < 40; i++) sp += emo(Math.round(r() * 1000 + 40), Math.round(r() < .5 ? r() * 360 + 100 : r() * 300 + 1000), 34 + r() * 40, "✨");
+      return svg(`<defs><radialGradient id="gl" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".85"/></radialGradient></defs>
+      <rect width="1080" height="1440" fill="url(#gl)"/>${sp}
+      <ellipse cx="540" cy="300" rx="190" ry="42" fill="none" stroke="#ffd23f" stroke-width="22"/><ellipse cx="540" cy="300" rx="190" ry="42" fill="none" stroke="#fff3a8" stroke-width="8"/>
+      ${T(540, 150, 108, "I Was There", { font: SCRIPT, fill: "#fff", stroke: "#ff5fa2", sw: 20, w: 700 })}${T(540, 232, 68, "in Spirit", { font: SCRIPT, fill: "#fff", stroke: "#ff5fa2", sw: 16, w: 700 })}
+      ${T(540, 1290, 54, `${names(W)}'s Wedding`, { fill: "#fff", stroke: "#128a55", sw: 12 })}${T(540, 1352, 40, `Key West · Dec 11, 2026 · ${W.hashtag}`, { fill: "#fff", stroke: "#128a55", sw: 10, w: 700 })}`); } },
+
+    { id: "catalina", name: "Catalina Wedding Mixer Guest", icon: "🍷", svg: W => svg(
+      `${frameRect(26, 26, "#1b1f4b")}<rect x="26" y="26" width="1028" height="1388" fill="none" stroke="#d4af37" stroke-width="8"/>
+      <rect x="0" y="90" width="1080" height="200" fill="#1b1f4b" opacity=".94"/><rect x="0" y="90" width="1080" height="7" fill="#d4af37"/><rect x="0" y="283" width="1080" height="7" fill="#d4af37"/>
+      ${T(540, 185, 76, "CATALINA WEDDING MIXER", { fill: "#d4af37", ls: 2 })}${T(540, 245, 40, "OFFICIAL GUEST", { fill: "#fff", ls: 10, w: 700 })}
+      <rect x="0" y="1100" width="1080" height="270" fill="#1b1f4b" opacity=".94"/><rect x="0" y="1100" width="1080" height="7" fill="#d4af37"/><rect x="0" y="1363" width="1080" height="7" fill="#d4af37"/>
+      ${T(540, 1185, 70, names(W).toUpperCase(), { fill: "#fff", ls: 4 })}${T(540, 1245, 38, "KEY WEST · DECEMBER 11, 2026", { fill: "#d4af37", ls: 3 })}${T(540, 1310, 34, "Boats, wine, and a wedding.", { fill: "#fff", w: 600 })}
+      ${emo(120, 400, 110, "🍷", -10)}${emo(960, 400, 110, "🥂", 10)}${emo(120, 1000, 100, "🚤", -6)}${emo(960, 1000, 100, "🎶", 8)}`) },
 
     { id: "married", name: "Just Married", icon: "🎉", svg: W => { const r = rng(3), cols = ["#ff5fa2", "#22b573", "#ffd23f", "#4aa3df", "#fff", "#ffc2d9"]; let c = "";
       for (let i = 0; i < 120; i++) { const x = r() * 1080, y = r() < .5 ? r() * 360 : 1080 + r() * 360, w = 12 + r() * 22; c += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${(w * .5).toFixed(0)}" rx="3" fill="${cols[i % 6]}" transform="rotate(${(r() * 360).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`; }

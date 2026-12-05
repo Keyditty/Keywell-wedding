@@ -183,6 +183,33 @@ window.WEDDING = {
         "F is for friends who do stuff together", "I'm a Goofy Goober!", "Tentacles!", "Imagination!", { t: "I'm ready... to say I do!", think: true }] }
   ],
 
+  // ---------- CELEBRATING FROM AFAR ----------
+  // Paste the links here when you have them. Empty = the button says "Coming soon".
+  livestream: { url: "", replayUrl: "", note: "" },      // note: optional, e.g. a password to show under the button
+  albumUrl: "",                                          // shared Google Photos album link
+  love: {
+    emails: ["Mkeywell@yahoo.com", "Tonikeywell@yahoo.com"],   // "Send Us Love" emails go to both
+    subject: "Love for Toni & Matthew",
+    templates: [
+      { icon: "🎉", title: "Congratulations", body: "Congratulations, Toni and Matthew! I'm celebrating with you from afar and wanted to send you both my love." },
+      { icon: "💡", title: "Marriage Advice", body: "Toni and Matthew, here's my advice for a happy marriage:\n\n" },
+      { icon: "📸", title: "Favorite Memory", body: "One of my favorite memories with you is:\n\n" },
+      { icon: "🥂", title: "First Anniversary Message", body: "Here's a message for you both to read on your first wedding anniversary:\n\n" },
+      { icon: "🎶", title: "Song Dedication", body: "I'd like to dedicate this song to Toni and Matthew:\n\nSong:\nArtist:\nWhy I chose it:\n" },
+      { icon: "🌎", title: "Celebrating From Afar", body: "I'm celebrating the Key West Keywells wedding from:\n\n" }
+    ]
+  },
+  story: {
+    title: "Our Story",
+    paras: [
+      "Toni and Matthew have been together since December 2012. That's 14 years, 15 Christmases, and counting.",
+      "Each of them brought children into the relationship, and somewhere along the way their families became one big, wonderfully tangled family. Their kids don't think of themselves as anything less than true siblings.",
+      "After 14 wonderful years together, they finally decided to get the government involved.",
+      "On Friday, December 11, 2026, in Key West, they're making it official. They wish every one of you could be there. Since you can't, here's the next best thing: a little corner of the internet so you can celebrate with us from wherever you are."
+    ],
+    closing: "Miles apart, together at heart."
+  },
+
   // ---------- QUIZZES ----------
   quizzes: [
     // Quizzes with no questions are hidden. Fill in the two below with your own facts (don't guess!) and they appear.
