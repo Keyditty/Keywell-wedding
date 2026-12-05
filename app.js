@@ -225,9 +225,9 @@ function home() {
   <div class="grid" style="margin-bottom:12px"><div class="score" style="margin:0"><div><small>PARTY POINTS</small><br><b>${partyPts()}</b></div><div style="font-size:1.8rem">🏆</div></div>
   <div class="score" style="margin:0;background:linear-gradient(90deg,var(--coral),#e0407f)"><div><small>HUNT SCORE</small><br><b>${huntPts()}</b></div><div style="font-size:1.8rem">🧭</div></div></div>
   ${(() => { const t = totalPts(), L = levelOf(t), nx = nextLevel(L), pct = nx ? Math.round((t - L.min) / (nx.min - L.min) * 100) : 100;
-    return `<div class="lvlcard"><div class="lvico">${L.icon}</div><div style="flex:1;min-width:0"><small>TOTAL WEEKEND POINTS</small><div class="tot">${t}</div>
+    return `<div class="lvlcard" id="lvlgo" style="cursor:pointer"><div class="lvico">${L.icon}</div><div style="flex:1;min-width:0"><small>TOTAL WEEKEND POINTS</small><div class="tot">${t}</div>
       <div class="lvname">Level ${L.n} · ${esc(L.title)}</div><div class="bar"><i style="width:${pct}%"></i></div>
-      <small>${nx ? `${nx.min - t} points to ${nx.icon} ${esc(nx.title)}` : "Highest level reached! 👑"}</small></div></div>
+      <small>${nx ? `${nx.min - t} points to ${nx.icon} ${esc(nx.title)}` : "Highest level reached! 👑"}</small><div class="muted" style="margin-top:4px;font-size:.75rem">Tap to see all levels ›</div></div></div>
       <div class="muted" style="text-align:center;margin:-4px 0 12px">🏅 ${earnedBadges().length} of ${BADGES.length} badges earned</div>`; })()}
   <button class="btn block sun" id="drink" style="margin-bottom:12px">🍹 Buy the couple a drink! (show a stranger)</button>
   <div class="grid">
@@ -245,6 +245,7 @@ function home() {
   if ($("#hp")) { const img = new Image(); img.onload = () => { $("#hp").innerHTML = ""; $("#hp").appendChild(img); }; img.src = W.couplePhoto; }
   app.querySelectorAll("[data-go]").forEach(t => t.onclick = () => go(t.dataset.go));
   const nb = $("#nmb"); if (nb) { const sv = () => { const v = $("#nm").value.trim(); if (v) { S.name = v; S.editName = false; save(); home(); } }; nb.onclick = sv; $("#nm").onkeydown = e => e.key === "Enter" && sv(); }
+  const lg = $("#lvlgo"); if (lg) lg.onclick = () => { playTab = "lvl"; go("play"); };
   const dk = $("#drink"); if (dk) dk.onclick = () => showTip(0);
   const ch = $("#chg"); if (ch) ch.onclick = () => { S.editName = true; home(); };
   clearInterval(timer);
@@ -574,9 +575,9 @@ function play() {
   if (isRemote()) return fun();
   app.innerHTML = `<h2>Play 🎯</h2>
   <div class="score"><div><small>PARTY POINTS</small><br><b>${partyPts()}</b> pts</div><div style="font-size:2rem">🏆</div></div>
-  <div class="seg"><button data-t="quiz" class="${playTab === "quiz" ? "on" : ""}">Quizzes</button><button data-t="chal" class="${playTab === "chal" ? "on" : ""}">Challenges</button><button data-t="badge" class="${playTab === "badge" ? "on" : ""}">Badges</button></div><div id="pb"></div>`;
+  <div class="seg"><button data-t="quiz" class="${playTab === "quiz" ? "on" : ""}">Quizzes</button><button data-t="chal" class="${playTab === "chal" ? "on" : ""}">Challenges</button><button data-t="badge" class="${playTab === "badge" ? "on" : ""}">Badges</button><button data-t="lvl" class="${playTab === "lvl" ? "on" : ""}">Levels</button></div><div id="pb"></div>`;
   app.querySelectorAll(".seg button").forEach(b => b.onclick = () => { playTab = b.dataset.t; play(); });
-  playTab === "quiz" ? quizList() : playTab === "chal" ? challenges() : badges();
+  playTab === "quiz" ? quizList() : playTab === "chal" ? challenges() : playTab === "lvl" ? levelsView() : badges();
 }
 function quizList() {
   $("#pb").innerHTML = W.quizzes.filter(q => q.questions.length).map(q => { const g = quizGot(q).length, n = q.questions.length;
@@ -908,6 +909,32 @@ function love() {
     try { await navigator.clipboard.writeText(txt); toast("Copied! Paste it into any app."); }
     catch (e) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("Copied! Paste it into any app."); } catch (e2) { toast("Press and hold to copy"); } ta.remove(); } });
 }
+
+function levelsView() {
+  const t = totalPts(), cur = levelOf(t), L = W.levels;
+  $("#pb").innerHTML = `<div class="card" style="background:#fff4c8"><b>How levels work</b><p class="muted" style="margin:6px 0 0">Your <b>Total Weekend Points</b> are your Party Points (quizzes and party challenges) plus your Hunt Score. The more you play, the higher your level goes. You have <b>${t}</b> points right now.</p></div>
+  <div class="lvlist">${L.map(l => { const state = l.n < cur.n ? "done" : l.n === cur.n ? "now" : "next", nx = L[l.n];
+    return `<div class="lvrow ${state}"><div class="lvico">${l.icon}</div><div style="flex:1;min-width:0"><b>Level ${l.n} · ${esc(l.title)}</b><div class="muted" style="font-size:.82rem">${l.min === 0 ? "Everyone starts here" : `${l.min} points`}${state === "now" && nx ? ` · ${nx.min - t} more to ${nx.icon} Level ${nx.n}` : ""}</div>
+      ${state === "now" && nx ? `<div class="bar2"><i style="width:${Math.round((t - l.min) / (nx.min - l.min) * 100)}%"></i></div>` : ""}</div><div class="lvst">${state === "done" ? "✅" : state === "now" ? "📍" : "🔒"}</div></div>`; }).join("")}</div>
+  <div class="card"><b>Ways to earn points</b><ul class="muted" style="margin:6px 0 0 18px;padding:0"><li>Answer quiz questions right (instant points, plus a bonus for a perfect score)</li><li>Complete party challenges, then tap to confirm</li><li>Join the Saturday night scavenger hunt</li><li>Earn badges for milestones</li></ul></div>`;
+}
+
+/* ---------- BACKGROUND MUSIC ---------- */
+let bgm, bgmI = 0, bgmOn = false;
+function initMusic() {
+  const M = W.bgMusic; if (!M || !(M.tracks || []).length) return;
+  const btn = document.createElement("button"); btn.id = "mbtn"; document.body.appendChild(btn);
+  bgm = new Audio(); bgm.preload = "none"; bgm.volume = M.volume || 0.4; bgm.playsInline = true;
+  const draw = () => { btn.textContent = bgmOn ? "🔊" : "🔇"; btn.setAttribute("aria-label", bgmOn ? "Mute music" : "Play music"); btn.classList.toggle("off", !bgmOn); };
+  const play = () => { bgm.src = M.tracks[bgmI % M.tracks.length]; return bgm.play().then(() => { bgmOn = true; draw(); }).catch(() => { bgmOn = false; draw(); }); };
+  bgm.addEventListener("ended", () => { bgmI++; play(); });
+  btn.onclick = e => { e.stopPropagation(); if (bgmOn) { bgm.pause(); bgmOn = false; S.musicOff = true; draw(); } else { S.musicOff = false; if (bgm.src) bgm.play().then(() => { bgmOn = true; draw(); }).catch(() => play()); else play(); } save(); };
+  draw();
+  // browsers only allow sound after a tap, so start on the first tap anywhere (unless it was muted before)
+  if (!S.musicOff) { const first = () => { document.removeEventListener("pointerdown", first, true); if (!S.musicOff && !bgmOn && !bgm.src) play(); }; document.addEventListener("pointerdown", first, true); }
+  let was = false; document.addEventListener("visibilitychange", () => { if (document.hidden) { was = bgmOn; } else if (was && !S.musicOff) bgm.play().then(() => { bgmOn = true; draw(); }).catch(() => { bgmOn = false; draw(); }); });
+}
+initMusic();
 refreshBooth();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 go("home");

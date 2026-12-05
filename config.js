@@ -184,6 +184,9 @@ window.WEDDING = {
         "F is for friends who do stuff together", "I'm a Goofy Goober!", "Tentacles!", "Imagination!", { t: "I'm ready... to say I do!", think: true }] }
   ],
 
+  // Background music: plays after a guest's first tap, with a 🔊/🔇 button. Songs play in order and repeat.
+  bgMusic: { tracks: ["assets/audio/best-day-ever.mp3", "assets/audio/fun.mp3"], volume: 0.4 },
+
   // ---------- CELEBRATING FROM AFAR ----------
   // Paste the links here when you have them. Empty = the button says "Coming soon".
   livestream: { url: "", replayUrl: "", note: "" },      // note: optional, e.g. a password to show under the button
