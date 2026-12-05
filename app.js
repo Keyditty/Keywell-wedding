@@ -487,7 +487,7 @@ async function startCam() {
 }
 function renderFrames() {
   $("#frames").innerHTML = FILTERS.map(f => `<button class="chip ${cam.filter === f.id ? "on" : ""}" data-f="${f.id}">${f.icon} ${f.name}</button>`).join("");
-  $("#frames").onclick = e => { const b = e.target.closest("button"); if (!b) return; cam.filter = b.dataset.f; renderFrames(); };
+  $("#frames").onclick = e => { const b = e.target.closest("button"); if (!b) return; cam.filter = b.dataset.f; renderFrames(); const hf = FILTERS.find(f => f.id === cam.filter); if (hf && hf.hint) toast(hf.hint); };
   const fl = $("#fil"); fl.hidden = cam.filter === "none"; if (cam.filter !== "none") fl.src = filterUrl(cam.filter);
 }
 const wrap = t => { const out = []; let line = ""; t.split(" ").forEach(w => { if (line && (line + " " + w).length > 17) { out.push(line); line = w; } else line = line ? line + " " + w : w; }); out.push(line); return out; };
