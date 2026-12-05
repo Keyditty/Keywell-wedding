@@ -175,7 +175,7 @@ $("#tabs").addEventListener("click", e => { const b = e.target.closest("button")
 /* ---------- HOME ---------- */
 let timer;
 // Collage tile layout: [left %, top px, width %, height px, rotation deg, z-index]
-const COLLAGE = [[3, 14, 40, 218, -5, 2], [40, 0, 29, 120, 4, 3], [50, 66, 48, 104, -3, 4], [32, 152, 27, 124, 5, 5], [64, 194, 31, 96, -4, 6]];
+const COLLAGE = [[2, 12, 40, 218, -4, 2], [45, 0, 53, 100, 3, 3], [45, 106, 26, 112, -3, 4], [73, 110, 25, 104, 4, 5], [38, 220, 42, 78, -2, 6]];
 // First-run walkthrough. Edit the steps in W.tour (config.js) to change what it says.
 function showTour(force) {
   const T = W.tour || []; if (!T.length || (S.tourSeen && !force)) return;

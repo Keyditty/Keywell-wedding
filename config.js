@@ -13,8 +13,8 @@ window.WEDDING = {
   // (If a file is missing the app shows a tropical placeholder.)
   couplePhoto: "assets/couple.jpg",
   // Cover collage (5 photos, in this order: big portrait, top, wide, square, small). Add/replace files in /assets.
-  collage: ["assets/photos/hogs.jpg", "assets/photos/cruise.jpg", "assets/photos/pier.jpg", "assets/photos/tux.jpg", "assets/photos/balcony.jpg"],
-  collagePos: ["50% 40%", "50% 55%", "72% 50%", "22% 50%", "68% 45%"],   // where each home-screen photo is centered when cropped
+  collage: ["assets/photos/hogs.jpg", "assets/photos/pier.jpg", "assets/photos/cruise.jpg", "assets/photos/balcony.jpg", "assets/photos/tux.jpg"],
+  collagePos: ["50% 40%", "72% 50%", "50% 50%", "40% 45%", "22% 45%"],   // where each home-screen photo is centered when cropped   // where each home-screen photo is centered when cropped
 
   // Our songs. Paste each song's direct share link (Share > Copy Link in the music app) into apple / spotify / youtube.
   // Any link left blank falls back to a search for the song. Audio isn't bundled (copyrighted); to play a file you
