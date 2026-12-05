@@ -166,7 +166,7 @@ const views = { saver, home, events, map, music, love, story, booth: () => (boot
 let current = "home";
 function go(v) {
   stopCam(); current = v;
-  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === v));
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === (v === "map" ? "events" : v)));
   app.scrollTop = 0; views[v]();
 }
 buildNav();
@@ -223,10 +223,11 @@ function home() {
   ${S.name && !S.editName ? `<h2>Hi ${esc(S.name)}! 👋 <button class="btn sm ghost" id="chg">Change name</button></h2>` : `<div class="card"><b>What's your name?</b><p class="muted">So we can keep your score and photos.</p>
     <div class="row" style="flex-wrap:nowrap"><input type="text" id="nm" placeholder="Your name" value="${esc(S.name || "")}" autocomplete="given-name" style="flex:1"><button class="btn" id="nmb">Save</button></div></div>`}
   <p>${esc(W.welcome)}</p>
-  <div class="grid" style="margin-bottom:12px"><div class="score" style="margin:0"><div><small>PARTY POINTS</small><br><b>${partyPts()}</b></div><div style="font-size:1.8rem">🏆</div></div>
-  <div class="score" style="margin:0;background:linear-gradient(90deg,var(--coral),#e0407f)"><div><small>HUNT SCORE</small><br><b>${huntPts()}</b></div><div style="font-size:1.8rem">🧭</div></div></div>
+  ${totalPts() === 0 && !S.startDone ? `<div class="card starthere"><b>👋 Start here</b>
+    <ol>${S.name ? "" : "<li>Type your name above.</li>"}<li>Try the <b>Photo Booth</b>, <b>Quizzes</b> and <b>Challenges</b> to earn points and level up.</li><li>The <b>Scavenger Hunt</b> unlocks Saturday at 6 PM.</li><li>Want the wedding music? Tap the 🔇 button at the bottom right.</li></ol>
+    <button class="btn sm" id="shdone">Got it</button></div>` : ""}
   ${(() => { const t = totalPts(), L = levelOf(t), nx = nextLevel(L), pct = nx ? Math.round((t - L.min) / (nx.min - L.min) * 100) : 100;
-    return `<div class="lvlcard" id="lvlgo" style="cursor:pointer"><div class="lvico">${L.icon}</div><div style="flex:1;min-width:0"><small>TOTAL WEEKEND POINTS</small><div class="tot">${t}</div>
+    return `<div class="lvlcard" id="lvlgo" style="cursor:pointer"><div class="lvico">${L.icon}</div><div style="flex:1;min-width:0"><small>YOUR WEEKEND POINTS</small><div class="tot">${t}</div>
       <div class="lvname">Level ${L.n} · ${esc(L.title)}</div><div class="bar"><i style="width:${pct}%"></i></div>
       <small>${nx ? `${nx.min - t} points to ${nx.icon} ${esc(nx.title)}` : "Highest level reached! 👑"}</small><div class="muted" style="margin-top:4px;font-size:.75rem">Tap to see all levels ›</div></div></div>
       <div class="muted" style="text-align:center;margin:-4px 0 12px">🏅 ${earnedBadges().length} of ${BADGES.length} badges earned</div>`; })()}
@@ -247,6 +248,7 @@ function home() {
   if ($("#hp")) { const img = new Image(); img.onload = () => { $("#hp").innerHTML = ""; $("#hp").appendChild(img); }; img.src = W.couplePhoto; }
   app.querySelectorAll("[data-go]").forEach(t => t.onclick = () => go(t.dataset.go));
   const nb = $("#nmb"); if (nb) { const sv = () => { const v = $("#nm").value.trim(); if (v) { S.name = v; S.editName = false; save(); home(); } }; nb.onclick = sv; $("#nm").onkeydown = e => e.key === "Enter" && sv(); }
+  const sd = $("#shdone"); if (sd) sd.onclick = () => { S.startDone = true; save(); home(); };
   const lg = $("#lvlgo"); if (lg) lg.onclick = () => { playTab = "lvl"; go("play"); };
   const dk = $("#drink"); if (dk) dk.onclick = () => showTip(0);
   const ch = $("#chg"); if (ch) ch.onclick = () => { S.editName = true; home(); };
@@ -282,6 +284,7 @@ const mapLinks = e => { const q = encodeURIComponent(e.mapQuery || (e.place + " 
 const dayKey = iso => fmt(iso, { year: "numeric", month: "2-digit", day: "2-digit" });
 const toIso = (d, t) => new Date(d + "T" + (t || "09:00") + ":00-05:00").toISOString(); // entered as Key West time (EST in December)
 function events() {
+  setTimeout(() => { const tm = $("#tomap"); if (tm) tm.onclick = () => go("map"); }, 0);
   S.plans = S.plans || [];
   const items = [
     ...W.events.map((e, i) => ({ ...e, official: true, i })),
@@ -290,6 +293,7 @@ function events() {
   const firstDay = new Date(W.events[0].start).toLocaleDateString("en-CA", { timeZone: TZ });
   let lastDay = "";
   app.innerHTML = `<h2>Schedule 📅</h2>
+  <button class="btn ghost block" id="tomap" style="margin-bottom:10px">🗺️ Open the map: ceremony, dinners &amp; where everyone is staying</button>
   <p class="muted">The wedding weekend is pinned here. Add your own plans — dinners, boat trips, whatever — and they'll show up in order.</p>` +
   items.map(e => {
     const day = fmt(e.start, { weekday: "long", month: "long", day: "numeric" });
@@ -683,7 +687,7 @@ function applyBackup(d) {
 async function restoreFile(file) { if (!file) return; try { applyBackup(JSON.parse(await file.text())); } catch (e) { toast("Couldn't read that file"); } }
 function restoreCode(t) { try { const m = String(t).trim().match(/KWW1:([A-Za-z0-9+/=]+)/); if (!m) return toast("That doesn\'t look like copied progress"); applyBackup(JSON.parse(decodeURIComponent(escape(atob(m[1]))))); } catch (e) { toast("Couldn't read that code"); } }
 function saver() {
-  app.innerHTML = `<h2>Save 💾</h2>
+  app.innerHTML = `<h2>Backup 💾</h2>
   <div class="card" style="background:#fff4c8"><b>📲 Safari or Home Screen app: pick one!</b><p class="muted" style="margin:6px 0 0">Using this in Safari and using it from an icon on your Home Screen are two separate places. They don't share your points. Pick one and stick with it. The Home Screen app is best: it opens like a real app and works with weak signal.</p></div>
   <div class="card"><b>💾 Save a backup</b><p class="muted" style="margin:6px 0 10px">Your points live on this phone. Save a backup now and then (Saturday night and Sunday morning are good times) in case anything gets cleared.</p>
     <div class="row"><button class="btn" id="bak">💾 Save backup file</button></div>
@@ -820,9 +824,9 @@ if ("serviceWorker" in navigator) {
 function isRemote() { return S.mode === "remote"; }
 function buildNav() {
   const T = isRemote() ? [["home", "🏠", "Home"], ["events", "📅", "Schedule"], ["music", "🎵", "Music"], ["booth", "📸", "Booth"], ["play", "🎉", "Fun"]]
-    : [["home", "🏠", "Home"], ["events", "📅", "Schedule"], ["map", "🗺️", "Map"], ["booth", "📸", "Booth"], ["play", "🎯", "Play"], ["hunt", "🧭", "Hunt"], ["saver", "💾", "Save"]];
+    : [["home", "🏠", "Home"], ["events", "📅", "Schedule"], ["booth", "📸", "Booth"], ["play", "🎯", "Play"], ["hunt", "🧭", "Hunt"], ["saver", "💾", "Backup"]];
   $("#tabs").innerHTML = T.map(([v, i, l]) => `<button data-view="${v}"><span>${i}</span>${l}</button>`).join("");
-  $("#tabs").dataset.n = T.length;
+  $("#tabs").dataset.n = T.length; document.body.classList.toggle("remote", isRemote());
 }
 function setGuestMode(m) { S.mode = m; if (m === "remote") S.tourSeen = true; save(); buildNav(); go("home"); window.scrollTo(0, 0); if (m === "inperson") showTour(); }
 function pickMode() {
@@ -914,7 +918,7 @@ function love() {
 
 function levelsView() {
   const t = totalPts(), cur = levelOf(t), L = W.levels;
-  $("#pb").innerHTML = `<div class="card" style="background:#fff4c8"><b>How levels work</b><p class="muted" style="margin:6px 0 0">Your <b>Total Weekend Points</b> are your Party Points (quizzes and party challenges) plus your Hunt Score. The more you play, the higher your level goes. You have <b>${t}</b> points right now.</p></div>
+  $("#pb").innerHTML = `<div class="card" style="background:#fff4c8"><b>How levels work</b><p class="muted" style="margin:6px 0 0">Your <b>Total Weekend Points</b> are your Party Points (quizzes and party challenges) plus your Hunt Score. The more you play, the higher your level goes. You have <b>${t}</b> points right now: <b>${partyPts()}</b> Party Points + <b>${huntPts()}</b> Hunt Score.</p></div>
   <div class="lvlist">${L.map(l => { const state = l.n < cur.n ? "done" : l.n === cur.n ? "now" : "next", nx = L[l.n];
     return `<div class="lvrow ${state}"><div class="lvico">${l.icon}</div><div style="flex:1;min-width:0"><b>Level ${l.n} · ${esc(l.title)}</b><div class="muted" style="font-size:.82rem">${l.min === 0 ? "Everyone starts here" : `${l.min} points`}${state === "now" && nx ? ` · ${nx.min - t} more to ${nx.icon} Level ${nx.n}` : ""}</div>
       ${state === "now" && nx ? `<div class="bar2"><i style="width:${Math.round((t - l.min) / (nx.min - l.min) * 100)}%"></i></div>` : ""}</div><div class="lvst">${state === "done" ? "✅" : state === "now" ? "📍" : "🔒"}</div></div>`; }).join("")}</div>
@@ -932,8 +936,6 @@ function initMusic() {
   bgm.addEventListener("ended", () => { bgmI++; play(); });
   btn.onclick = e => { e.stopPropagation(); if (bgmOn) { bgm.pause(); bgmOn = false; S.musicOff = true; draw(); } else { S.musicOff = false; if (bgm.src) bgm.play().then(() => { bgmOn = true; draw(); }).catch(() => play()); else play(); } save(); };
   draw();
-  // browsers only allow sound after a tap, so start on the first tap anywhere (unless it was muted before)
-  if (!S.musicOff) { const first = () => { document.removeEventListener("pointerdown", first, true); if (!S.musicOff && !bgmOn && !bgm.src) play(); }; document.addEventListener("pointerdown", first, true); }
   let was = false; document.addEventListener("visibilitychange", () => { if (document.hidden) { was = bgmOn; } else if (was && !S.musicOff) bgm.play().then(() => { bgmOn = true; draw(); }).catch(() => { bgmOn = false; draw(); }); });
 }
 initMusic();
