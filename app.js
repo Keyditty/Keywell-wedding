@@ -241,7 +241,7 @@ function home() {
   </div>
   <p class="muted" style="text-align:center;margin-top:22px">${esc(W.hashtag)}</p>
   <p style="text-align:center"><button class="linkbtn" id="swm">Not in Key West? Switch to Celebrating From Afar</button></p>`;
-  $("#swm").onclick = () => setMode("remote");
+  $("#swm").onclick = () => setGuestMode("remote");
   if ($("#hp")) { const img = new Image(); img.onload = () => { $("#hp").innerHTML = ""; $("#hp").appendChild(img); }; img.src = W.couplePhoto; }
   app.querySelectorAll("[data-go]").forEach(t => t.onclick = () => go(t.dataset.go));
   const nb = $("#nmb"); if (nb) { const sv = () => { const v = $("#nm").value.trim(); if (v) { S.name = v; S.editName = false; save(); home(); } }; nb.onclick = sv; $("#nm").onkeydown = e => e.key === "Enter" && sv(); }
@@ -821,14 +821,14 @@ function buildNav() {
   $("#tabs").innerHTML = T.map(([v, i, l]) => `<button data-view="${v}"><span>${i}</span>${l}</button>`).join("");
   $("#tabs").dataset.n = T.length;
 }
-function setMode(m) { S.mode = m; if (m === "remote") S.tourSeen = true; save(); buildNav(); go("home"); window.scrollTo(0, 0); if (m === "inperson") showTour(); }
+function setGuestMode(m) { S.mode = m; if (m === "remote") S.tourSeen = true; save(); buildNav(); go("home"); window.scrollTo(0, 0); if (m === "inperson") showTour(); }
 function pickMode() {
   const o = document.createElement("div"); o.className = "tipov tour modepick"; document.body.appendChild(o);
   o.innerHTML = `<div class="tourbody"><div class="tourico">💍</div><h2>Welcome to ${esc(W.names[0])} &amp; ${esc(W.names[1])}'s wedding!</h2><p>How are you celebrating?</p></div>
     <button class="bigbtn" id="m1"><span class="bi">🌴</span><span><b>Celebrating in Key West</b><small>The full wedding weekend app</small></span></button>
     <button class="bigbtn" id="m2"><span class="bi">💗</span><span><b>Celebrating From Afar</b><small>Watch the wedding, send love, join the fun</small></span></button>
     <p class="muted" style="color:#fff;margin:0">You can change this any time.</p>`;
-  $("#m1", o).onclick = () => { o.remove(); setMode("inperson"); }; $("#m2", o).onclick = () => { o.remove(); setMode("remote"); };
+  $("#m1", o).onclick = () => { o.remove(); setGuestMode("inperson"); }; $("#m2", o).onclick = () => { o.remove(); setGuestMode("remote"); };
 }
 function startup() {
   if (!S.mode) { if (S.tourSeen || S.name) { S.mode = "inperson"; save(); } else return pickMode(); }
@@ -868,14 +868,14 @@ function rhome() {
     <button class="bigbtn" data-go="story"><span class="bi">💗</span><span><b>Our Story</b><small>How we got here.</small></span></button>
     <button class="bigbtn" data-go="play"><span class="bi">🎉</span><span><b>Just for Fun</b><small>Trivia about us, SpongeBob, Step Brothers and Key West.</small></span></button>
     <button class="bigbtn" data-go="events"><span class="bi">📅</span><span><b>Weekend Schedule</b><small>Follow along with what we're up to.</small></span></button>
-    ${(W.tips || []).length ? `<button class="bigbtn sun" id="toast"><span class="bi">🥂</span><span><b>Raise a Virtual Toast</b><small>Can't celebrate with us in person? You can still raise a virtual toast!</small></span></button>` : ""}
+    ${(W.tips || []).length ? `<button class="bigbtn sun" id="vtoast"><span class="bi">🥂</span><span><b>Raise a Virtual Toast</b><small>Can't celebrate with us in person? You can still raise a virtual toast!</small></span></button>` : ""}
   </div>
   <p class="muted" style="text-align:center;margin:22px 0 4px;font-size:1rem"><b>Miles apart, together at heart.</b></p>
   <p class="muted" style="text-align:center;margin:0">${esc(W.hashtag)}</p>
   <p style="text-align:center"><button class="linkbtn" id="swm">I'm actually in Key West! Switch to the full weekend app</button></p>`;
   app.querySelectorAll("[data-go]").forEach(t => t.onclick = () => go(t.dataset.go));
-  const tb = $("#toast"); if (tb) tb.onclick = () => showTip(0);
-  $("#swm").onclick = () => setMode("inperson");
+  const tb = $("#vtoast"); if (tb) tb.onclick = () => showTip(0);
+  $("#swm").onclick = () => setGuestMode("inperson");
   if ($("#count")) startCount(); else clearInterval(timer);
 }
 function fun() {
