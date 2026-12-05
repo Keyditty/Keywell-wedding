@@ -168,7 +168,7 @@ window.WEDDING = {
       bubbles: ["I do!", "She said yes!", "He said yes!", "Open bar? Yes please!", "Cheers!", "Best. Day. Ever.", "Kiss! Kiss! Kiss!", "Who's ready to party?", { t: "Is it cake time yet?", think: true }] },
     { name: "Step Brothers", banners: ["Prestige Worldwide", "Catalina Wine Mixer", "Step Brothers"],
       bubbles: [
-        "I didn't want salmon. I said it 4 times.", "This wedding's horseshit.", "I just put my nutsack on your drum set.", "I'm not going to call him Dad, even if there's a fire.",
+        "I didn't want salmon. I said it 4 times.", "This wedding's horseshit.", "I just put my nutsack on your drum set.", "I'm not going to call him Dad, even if there's a fire.", "We're here to fuck shit up.",
         "Did we just become best friends?", "Holy shnikes!", "Prestige Worldwide!", "Catalina Wine Mixer!", "Step Brothers!",
         { t: "Wait... we're getting married?", think: true }, { t: "Is this the Catalina Wine Mixer?", think: true }] },
     { name: "Key West", banners: ["Conch Republic", "90 Miles to Cuba", "Mile Marker 0", "Southernmost Wedding", "Sunset Squad", "Island Time", "No Shoes No Problem"],
