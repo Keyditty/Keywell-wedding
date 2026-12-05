@@ -1,6 +1,6 @@
 // Simple offline cache so the app works with spotty island reception.
-const CACHE = "kw-wedding-v50";
-const FILES = ["./", "index.html", "styles.css", "app.js", "config.js", "props.js", "props2.js", "filters.js", "manifest.webmanifest", "vendor/leaflet/leaflet.js", "vendor/jspdf/jspdf.umd.min.js", "hunt.enc.json", "vendor/leaflet/leaflet.css", "assets/qr-venmo.jpg", "assets/qr-cashapp.jpg", "assets/couple.jpg", "assets/collage-1.jpg", "assets/collage-2.jpg", "assets/collage-3.jpg", "assets/collage-4.jpg", "assets/collage-5.jpg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-180.png"];
+const CACHE = "kw-wedding-v51";
+const FILES = ["./", "index.html", "styles.css", "app.js", "config.js", "props.js", "props2.js", "filters.js", "manifest.webmanifest", "vendor/leaflet/leaflet.js", "vendor/jspdf/jspdf.umd.min.js", "hunt.enc.json", "vendor/leaflet/leaflet.css", "assets/qr-venmo.jpg", "assets/qr-cashapp.jpg", "assets/couple.jpg", "assets/photos/hogs.jpg", "assets/photos/cruise.jpg", "assets/photos/pier.jpg", "assets/photos/tux.jpg", "assets/photos/balcony.jpg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-180.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

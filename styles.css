@@ -211,3 +211,4 @@ details.cat>summary::-webkit-details-marker{display:none}details.cat[open]>summa
 .storyp{font-size:1.05rem;line-height:1.55;margin:0 2px 14px}
 .lovecard .lt{display:flex;align-items:center;gap:10px;font-size:1.1rem}.lovecard .bi{font-size:1.6rem}
 #tabs[data-n="5"] button{font-size:.7rem}
+.pgal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}.pgal button{border:0;padding:0;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px #0003;background:#fff;aspect-ratio:4/3}.pgal img{width:100%;height:100%;object-fit:cover;display:block}

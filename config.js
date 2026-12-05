@@ -13,7 +13,8 @@ window.WEDDING = {
   // (If a file is missing the app shows a tropical placeholder.)
   couplePhoto: "assets/couple.jpg",
   // Cover collage (5 photos, in this order: big portrait, top, wide, square, small). Add/replace files in /assets.
-  collage: ["assets/collage-1.jpg", "assets/collage-2.jpg", "assets/collage-3.jpg", "assets/collage-4.jpg", "assets/collage-5.jpg"],
+  collage: ["assets/photos/hogs.jpg", "assets/photos/cruise.jpg", "assets/photos/pier.jpg", "assets/photos/tux.jpg", "assets/photos/balcony.jpg"],
+  collagePos: ["50% 40%", "50% 55%", "72% 50%", "22% 50%", "68% 45%"],   // where each home-screen photo is centered when cropped
 
   // Our songs. Paste each song's direct share link (Share > Copy Link in the music app) into apple / spotify / youtube.
   // Any link left blank falls back to a search for the song. Audio isn't bundled (copyrighted); to play a file you
@@ -207,6 +208,7 @@ window.WEDDING = {
       "After 14 wonderful years together, they finally decided to get the government involved.",
       "On Friday, December 11, 2026, in Key West, they're making it official. They wish every one of you could be there. Since you can't, here's the next best thing: a little corner of the internet so you can celebrate with us from wherever you are."
     ],
+    photos: ["bw", "kiss", "dinner", "vegas-sign", "vegas-night", "submarine", "rocking-chair", "oktoberfest", "kayak", "coaster"].map(n => "assets/photos/" + n + ".jpg"),
     closing: "Miles apart, together at heart."
   },
 

@@ -852,7 +852,7 @@ function rhome() {
     : linkOrSoon(ls.url, "watch", "▶️", phase === "live" ? "🔴 Watch Live Now" : "Watch Our Wedding", "Tap here when it's time. It opens in your browser.", "Coming soon! The link will appear here before the ceremony.");
   app.innerHTML = `
   <section class="hero">
-    ${W.collage && W.collage.length ? `<div class="collage">${COLLAGE.map((p, i) => `<div class="ct" style="left:${p[0]}%;top:${p[1]}px;width:${p[2]}%;height:${p[3]}px;transform:rotate(${p[4]}deg);z-index:${p[5]}"><img src="${esc(W.collage[i % W.collage.length])}" alt=""></div>`).join("")}</div>` : ""}
+    ${W.collage && W.collage.length ? `<div class="collage">${COLLAGE.map((p, i) => `<div class="ct" style="left:${p[0]}%;top:${p[1]}px;width:${p[2]}%;height:${p[3]}px;transform:rotate(${p[4]}deg);z-index:${p[5]}"><img src="${esc(W.collage[i % W.collage.length])}" alt="" style="object-position:${esc((W.collagePos || [])[i] || "50% 40%")}"></div>`).join("")}</div>` : ""}
     <h1>${esc(a)} &amp; ${esc(b)}</h1>
     <div class="where">${esc(W.location)} · ${fmt(W.date, { month: "long", day: "numeric", year: "numeric" })}</div>
     ${phase === "before" ? `<div class="count" id="count"></div>` : ""}
@@ -886,8 +886,10 @@ function story() {
   app.innerHTML = `<h2>${esc(st.title || "Our Story")} 💗</h2>
   <div class="storyph"><img src="${esc(W.couplePhoto)}" alt="" onerror="this.parentNode.remove()"></div>
   ${(st.paras || []).map(p => `<p class="storyp">${esc(p)}</p>`).join("")}
+  ${(st.photos || []).length ? `<h3 style="margin:18px 2px 8px;color:var(--teal-d)">Some of our favorite moments</h3><div class="pgal">${st.photos.map((u, i) => `<button data-p="${i}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
   ${st.closing ? `<p class="storyp" style="text-align:center;color:var(--coral);font-weight:800">${esc(st.closing)}</p>` : ""}
   <p class="muted" style="text-align:center">${esc(W.hashtag)}</p>`;
+  app.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<img src="${esc(st.photos[+b.dataset.p])}" alt=""><div class="row"><button class="btn ghost" style="background:#fff">Close</button></div>`; m.onclick = () => m.remove(); document.body.appendChild(m); });
 }
 function love() {
   const L = W.love || {}, to = (L.emails || []).join(",");
