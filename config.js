@@ -208,7 +208,7 @@ window.WEDDING = {
       "After 14 wonderful years together, they finally decided to get the government involved.",
       "On Friday, December 11, 2026, in Key West, they're making it official. They wish every one of you could be there. Since you can't, here's the next best thing: a little corner of the internet so you can celebrate with us from wherever you are."
     ],
-    photos: ["bw", "kiss", "dinner", "vegas-sign", "vegas-night", "submarine", "rocking-chair", "oktoberfest", "kayak", "coaster"].map(n => "assets/photos/" + n + ".jpg"),
+    photos: ["spongebob", "bw", "kiss", "dinner", "vegas-sign", "vegas-night", "submarine", "rocking-chair", "oktoberfest", "kayak", "coaster"].map(n => "assets/photos/" + n + ".jpg"),
     closing: "Miles apart, together at heart."
   },
 
