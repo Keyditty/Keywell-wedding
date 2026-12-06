@@ -196,7 +196,7 @@ window.WEDDING = {
   // ---------- CELEBRATING FROM AFAR ----------
   // Paste the links here when you have them. Empty = the button says "Coming soon".
   livestream: { url: "", replayUrl: "", note: "" },      // note: optional, e.g. a password to show under the button
-  albumUrl: "",                                          // shared Google Photos album link
+  albumUrl: "https://photos.app.goo.gl/QiCK2ywZdKqRkydZ7",                                          // shared Google Photos album link
   love: {
     emails: ["Mkeywell@yahoo.com", "Tonikeywell@yahoo.com"],   // "Send Us Love" emails go to both
     subject: "Love for Toni & Matthew",
