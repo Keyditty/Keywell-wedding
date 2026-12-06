@@ -38,16 +38,22 @@ window.WEDDING = {
 
   // ---------- APP TOUR (shown the first time someone opens the app; add/remove steps freely) ----------
   tour: [
-    { icon: "💍", title: "Welcome to Keywell Wedding!", text: "Your guide to Toni & Matthew's Key West wedding weekend, Dec 10–13. Here's a quick look around." },
-    { icon: "👋", title: "Add your name", text: "On the Home screen, type your name so we can keep your score and your photos. You can change it any time." },
-    { icon: "📅", title: "Schedule & Map", text: "See every event with Apple Maps and Google Maps buttons. Add your own plans too. The Map shows the ceremony, dinners and where everyone is staying.", go: "events", goLabel: "See the schedule" },
-    { icon: "📸", title: "Photo Booth", text: "Open all weekend! Pick a filter, take a photo, then add hats, glasses, Key West, SpongeBob and Step Brothers props, speech and thought bubbles, and banners on top. Save it right to your phone. Tap a prop to resize or remove it.", go: "booth", goLabel: "Try the booth" },
-    { icon: "🎯", title: "Quizzes, challenges & badges", text: "Over 100 challenges, 6 trivia quizzes and 50+ badges. Earn Party Points all weekend and level up from New Conch in Town to Key West Legend!", go: "play", goLabel: "Start playing" },
-    { icon: "🧭", title: "The scavenger hunt", text: "It stays hidden until Saturday, Dec 12 at 6:00 PM. No peeking! You'll play with a team, and it's scored separately from Party Points." },
-    { icon: "🍹", title: "Buy us a drink?", text: "Tap the 🍹 button on Home to show a Venmo or Cash App QR code. Show it to a stranger and see what happens!" },
-    { icon: "📲", title: "Safari or Home Screen app? Pick one!", text: "You can use this app in Safari, or install it on your Home Screen (Share ⬆️, then Add to Home Screen). Those are two separate places that don't share your points, so pick one and stick with it. The Home Screen app is best: it opens like a real app and works with weak signal." },
-    { icon: "💾", title: "Saving your progress", text: "Your points live on your phone. In the 💾 Backup tab, tap Save backup to make a small file you can keep, or copy your progress as text and paste it into a Note. Saturday night and Sunday morning are good times. Switched between Safari and the Home Screen app, or got a new phone? Open the Save tab there and tap Restore. It adds your backup to whatever is there, so nothing is counted twice." }
+    // view = the screen to open, target = the thing to point at (a CSS selector)
+    { icon: "💍", title: "Welcome to Keywell Wedding!", text: "Your guide to Toni & Matthew's Key West wedding weekend, Dec 10–13. Let's take a quick tour of the real screens.", view: "home", target: ".hero" },
+    { icon: "👋", title: "Add your name", text: "Type your name here on Home so we can keep your score and photos. You can change it any time.", view: "home", target: "#nm, #chg" },
+    { icon: "⭐", title: "Your points & level", text: "Everything you do earns points and moves you up from New Conch in Town to Key West Legend. Tap this card any time to see all the levels.", view: "home", target: "#lvlgo" },
+    { icon: "📅", title: "Schedule", text: "Every event, with Apple Maps and Google Maps buttons. You can add your own plans too.", view: "events", target: ".ev" },
+    { icon: "🗺️", title: "Map", text: "The ceremony, dinners and where everyone is staying. Tap a pin for details.", view: "map", target: ".leaflet-container, #map" },
+    { icon: "📸", title: "Photo Booth: filters", text: "Tap Start Camera, then swipe through the filters: Our Wedding, Smathers Beach, Key West, Bikini Bottom, Prestige Worldwide and more.", view: "booth", target: "#frames" },
+    { icon: "🎩", title: "Photo Booth: props", text: "Take your photo first. Then you'll see hats, glasses, Key West, SpongeBob and Step Brothers props, speech bubbles and banners to add. Drag to move, tap to resize or remove, then save it to your phone.", view: "booth", target: "#start" },
+    { icon: "🎯", title: "Quizzes, challenges & badges", text: "Over 100 challenges, 6 trivia quizzes and 50+ badges. The Levels button shows how to level up.", view: "play", target: ".seg" },
+    { icon: "🧭", title: "The scavenger hunt", text: "It stays hidden until Saturday, Dec 12 at 6:00 PM. No peeking! You'll play with a team, and it's scored separately from Party Points.", view: "hunt", target: "#app h2" },
+    { icon: "🍹", title: "Buy us a drink?", text: "Tap this button on Home to show a Venmo or Cash App QR code. Show it to a stranger and see what happens!", view: "home", target: "#drink" },
+    { icon: "🎵", title: "Wedding music", text: "Tap the 🔇 button at the bottom right any time to turn the wedding music on or off.", view: "home", target: "#mbtn" },
+    { icon: "📲", title: "Safari or Home Screen app? Pick one!", text: "You can use this app in Safari, or install it on your Home Screen (Share ⬆️, then Add to Home Screen). Those are two separate places that don't share your points, so pick one and stick with it. The Home Screen app is best: it opens like a real app and works with weak signal.", view: "saver", target: ".card" },
+    { icon: "💾", title: "Backups", text: "Your points live on your phone. Tap Save backup here now and then (Saturday night and Sunday morning are good times), or copy your progress as text and paste it into a Note. If you switch between Safari and the Home Screen app or get a new phone, use Restore on the new one. Nothing is counted twice.", view: "saver", target: "#bak" }
   ],
+
 
   // ---------- LEVELS (based on Total Weekend Points = Party Points + Hunt Score) ----------
   levels: [
