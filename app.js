@@ -166,7 +166,7 @@ const views = { saver, home, events, map, music, love, story, booth: () => (boot
 let current = "home";
 function go(v) {
   stopCam(); current = v;
-  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === (v === "map" ? "events" : v)));
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === v));
   app.scrollTop = 0; views[v]();
 }
 buildNav();
@@ -180,18 +180,31 @@ const COLLAGE = [[2, 12, 40, 218, -4, 2], [45, 0, 53, 100, 3, 3], [45, 106, 26, 
 function showTour(force) {
   const T = W.tour || []; if (!T.length || (S.tourSeen && !force)) return;
   let i = 0;
-  const o = document.createElement("div"); o.className = "tipov tour"; document.body.appendChild(o);
-  const done = () => { S.tourSeen = true; save(); o.remove(); };
+  const o = document.createElement("div"); o.className = "tourov"; document.body.appendChild(o);
+  o.innerHTML = `<div class="tourblock"></div><div class="tourhl" hidden></div><div class="toursheet"></div>`;
+  const hl = o.querySelector(".tourhl"), sheet = o.querySelector(".toursheet"), block = o.querySelector(".tourblock");
+  const done = () => { S.tourSeen = true; save(); o.remove(); window.removeEventListener("resize", place); go("home"); window.scrollTo(0, 0); };
+  let target = null;
+  function place() {
+    if (!target || !document.body.contains(target)) { hl.hidden = true; block.classList.add("dim"); return; }
+    const r = target.getBoundingClientRect(); hl.hidden = false; block.classList.remove("dim");
+    hl.style.cssText = `left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px`;
+  }
+  window.addEventListener("resize", place);
   const draw = () => { const s = T[i], last = i === T.length - 1;
-    o.innerHTML = `<button class="tipx" aria-label="Skip">✕</button>
-      <div class="tourbody"><div class="tourico">${s.icon}</div><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p>${s.go ? `<button class="btn ghost sm" id="tgo">${esc(s.goLabel || "Take me there")}</button>` : ""}</div>
+    if (s.view) go(s.view);
+    sheet.innerHTML = `<div class="tsh"><span class="tsi">${s.icon}</span><b>${esc(s.title)}</b><button class="tipx2" aria-label="Skip tour">✕</button></div><p>${esc(s.text)}</p>
       <div class="dots">${T.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div>
-      <div class="row" style="width:min(88vw,430px);flex-wrap:nowrap">${i ? `<button class="btn ghost" id="tb" style="flex:1">Back</button>` : ""}<button class="btn" id="tn" style="flex:2">${last ? "Let's go! 🎉" : "Next"}</button></div>
-      <button class="skip" id="ts">${last ? "" : "Skip tour"}</button>`;
-    o.querySelector(".tipx").onclick = o.querySelector("#ts").onclick = done;
-    o.querySelector("#tn").onclick = () => { if (last) done(); else { i++; draw(); } };
-    const b = o.querySelector("#tb"); if (b) b.onclick = () => { i--; draw(); };
-    const g = o.querySelector("#tgo"); if (g) g.onclick = () => { done(); go(T[i].go); }; };
+      <div class="row" style="flex-wrap:nowrap;margin-top:10px">${i ? `<button class="btn ghost" id="tb" style="flex:1">Back</button>` : ""}<button class="btn" id="tn" style="flex:2">${last ? "Let's go! 🎉" : "Next"}</button></div>`;
+    sheet.querySelector(".tipx2").onclick = done;
+    sheet.querySelector("#tn").onclick = () => { if (last) done(); else { i++; draw(); } };
+    const bk = sheet.querySelector("#tb"); if (bk) bk.onclick = () => { i--; draw(); };
+    target = null; hl.hidden = true; block.classList.add("dim");
+    setTimeout(() => { // let the screen render, then point at the feature
+      if (!s.target) return; const el = document.querySelector(s.target); if (!el) return;
+      el.scrollIntoView({ block: "center", behavior: "instant" });
+      const r = el.getBoundingClientRect(), lim = innerHeight - sheet.offsetHeight - 80; if (r.bottom > lim) window.scrollBy(0, r.bottom - lim + 12);
+      target = el; place(); }, s.view ? 350 : 50); };
   draw();
 }
 // Full-screen "buy us a drink" QR codes, easy to hold up to a stranger's phone camera.
@@ -824,7 +837,7 @@ if ("serviceWorker" in navigator) {
 function isRemote() { return S.mode === "remote"; }
 function buildNav() {
   const T = isRemote() ? [["home", "🏠", "Home"], ["events", "📅", "Schedule"], ["music", "🎵", "Music"], ["booth", "📸", "Booth"], ["play", "🎉", "Fun"]]
-    : [["home", "🏠", "Home"], ["events", "📅", "Schedule"], ["booth", "📸", "Booth"], ["play", "🎯", "Play"], ["hunt", "🧭", "Hunt"], ["saver", "💾", "Backup"]];
+    : [["home", "🏠", "Home"], ["events", "📅", "Schedule"], ["map", "🗺️", "Map"], ["booth", "📸", "Booth"], ["play", "🎯", "Play"], ["hunt", "🧭", "Hunt"], ["saver", "💾", "Backup"]];
   $("#tabs").innerHTML = T.map(([v, i, l]) => `<button data-view="${v}"><span>${i}</span>${l}</button>`).join("");
   $("#tabs").dataset.n = T.length; document.body.classList.toggle("remote", isRemote());
 }
