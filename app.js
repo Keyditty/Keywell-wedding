@@ -247,7 +247,7 @@ function home() {
   $("#swm").onclick = () => setGuestMode("remote");
   if ($("#hp")) { const img = new Image(); img.onload = () => { $("#hp").innerHTML = ""; $("#hp").appendChild(img); }; img.src = W.couplePhoto; }
   app.querySelectorAll("[data-go]").forEach(t => t.onclick = () => go(t.dataset.go));
-  const nb = $("#nmb"); if (nb) { const sv = () => { const v = $("#nm").value.trim(); if (v) { S.name = v; S.editName = false; save(); home(); } }; nb.onclick = sv; $("#nm").onkeydown = e => e.key === "Enter" && sv(); }
+  const nb = $("#nmb"); if (nb) { const sv = () => { const v = $("#nm").value.trim(); if (v) { S.name = v; S.editName = false; save(); home(); } }; nb.onclick = sv; $("#nm").onkeydown = e => { if (e.key === "Enter") sv(); }; }
   const sd = $("#shdone"); if (sd) sd.onclick = () => { S.startDone = true; save(); home(); };
   const lg = $("#lvlgo"); if (lg) lg.onclick = () => { playTab = "lvl"; go("play"); };
   const dk = $("#drink"); if (dk) dk.onclick = () => showTip(0);
