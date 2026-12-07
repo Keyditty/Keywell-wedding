@@ -177,6 +177,8 @@ window.WEDDING = {
         "I didn't want salmon. I said it 4 times.", "This wedding's horseshit.", "I just put my nutsack on your drum set.", "I'm not going to call him Dad, even if there's a fire.", "We're here to fuck shit up.",
         "Did we just become best friends?", "Holy shnikes!", "Prestige Worldwide!", "Catalina Wine Mixer!", "Step Brothers!",
         { t: "Wait... we're getting married?", think: true }, "Your voice is a combination of Fergie & Jesus.", { t: "Is this the Catalina Wine Mixer?", think: true }] },
+    { name: "Pirate", banners: ["Ahoy Matey!", "X Marks the Spot", "Pirate Wedding", "Captain & First Mate"],
+      bubbles: ["Walk the plank!", "Arrr!", "Shiver me timbers!", "Where be the rum?", "Yo ho ho!", "Dead men tell no tales", { t: "Where did I bury the treasure?", think: true }] },
     { name: "Key West", banners: ["Conch Republic", "90 Miles to Cuba", "Mile Marker 0", "Southernmost Wedding", "Sunset Squad", "Island Time", "No Shoes No Problem"],
       bubbles: ["Ninety miles to Cuba!", "It's 5 o'clock somewhere!", "Bok bok!", "Rooster crossed the road for the wedding", "Conch Republic forever!", "Save a rooster, ride a bike", "Where's the key lime pie?", { t: "Is that rooster judging me?", think: true }] },
     { name: "SpongeBob",
