@@ -232,3 +232,7 @@ body.remote .muted{font-size:.98rem}
 .toursheet p{margin:8px 0;font-size:.98rem;line-height:1.45}
 .toursheet .dots{justify-content:center;margin-top:6px}
 .tipx2{border:0;background:#0001;width:32px;height:32px;border-radius:50%}
+
+.hwm{border:0;display:flex;gap:12px;align-items:center;text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer}
+.hwm img{width:44%;border-radius:12px;flex:none;max-height:170px;object-fit:cover}
+.hwm p{margin:4px 0;font-size:.9rem;line-height:1.35}.hwm small{color:var(--coral);font-weight:700}
