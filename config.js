@@ -198,6 +198,7 @@ window.WEDDING = {
   // ---------- CELEBRATING FROM AFAR ----------
   // Paste the links here when you have them. Empty = the button says "Coming soon".
   livestream: { url: "", replayUrl: "", note: "" },      // note: optional, e.g. a password to show under the button
+  howWeMet: { photo: "assets/photos/vegas-bacon.jpg", title: "How we met", text: "Las Vegas, ringing in 2013. Our first trip together, and the fortune cookie already knew: \"Stop searching forever. Happiness is just next to you.\"" },
   albumUrl: "https://photos.app.goo.gl/QiCK2ywZdKqRkydZ7",                                          // shared Google Photos album link
   love: {
     emails: ["Mkeywell@yahoo.com", "Tonikeywell@yahoo.com"],   // "Send Us Love" emails go to both
@@ -219,7 +220,7 @@ window.WEDDING = {
       "After 14 wonderful years together, they finally decided to get the government involved.",
       "On Friday, December 11, 2026, in Key West, they're making it official. They wish every one of you could be there. Since you can't, here's the next best thing: a little corner of the internet so you can celebrate with us from wherever you are."
     ],
-    photos: ["spongebob", "bw", "kiss", "dinner", "vegas-sign", "vegas-night", "submarine", "rocking-chair", "oktoberfest", "kayak", "coaster", "steakhouse", "chimneysweep", "detroit", "western", "newyears", "woods", "sanfran", "limo", "raptor", "tongues", "pool"].map(n => "assets/photos/" + n + ".jpg").concat([1, 2, 3, 4, 5].map(n => "assets/collage-" + n + ".jpg")),
+    photos: ["vegas-bacon", "spongebob", "bw", "kiss", "dinner", "vegas-sign", "vegas-night", "submarine", "rocking-chair", "oktoberfest", "kayak", "coaster", "steakhouse", "chimneysweep", "detroit", "western", "newyears", "woods", "sanfran", "limo", "raptor", "tongues", "pool"].map(n => "assets/photos/" + n + ".jpg").concat([1, 2, 3, 4, 5].map(n => "assets/collage-" + n + ".jpg")),
     closing: "Miles apart, together at heart."
   },
 

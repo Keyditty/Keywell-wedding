@@ -236,6 +236,7 @@ function home() {
   ${S.name && !S.editName ? `<h2>Hi ${esc(S.name)}! 👋 <button class="btn sm ghost" id="chg">Change name</button></h2>` : `<div class="card"><b>What's your name?</b><p class="muted">So we can keep your score and photos.</p>
     <div class="row" style="flex-wrap:nowrap"><input type="text" id="nm" placeholder="Your name" value="${esc(S.name || "")}" autocomplete="given-name" style="flex:1"><button class="btn" id="nmb">Save</button></div></div>`}
   <p>${esc(W.welcome)}</p>
+  ${W.howWeMet ? `<button class="card hwm" data-go="story"><img src="${esc(W.howWeMet.photo)}" alt="" loading="lazy"><div><b>${esc(W.howWeMet.title)} 🥓💗</b><p>${esc(W.howWeMet.text)}</p><small>Tap for our story</small></div></button>` : ""}
   ${totalPts() === 0 && !S.startDone ? `<div class="card starthere"><b>👋 Start here</b>
     <ol>${S.name ? "" : "<li>Type your name above.</li>"}<li>Try the <b>Photo Booth</b>, <b>Quizzes</b> and <b>Challenges</b> to earn points and level up.</li><li>The <b>Scavenger Hunt</b> unlocks Saturday at 6 PM.</li><li>Want the wedding music? Tap the 🔇 button at the bottom right.</li></ol>
     <button class="btn sm" id="shdone">Got it</button></div>` : ""}
