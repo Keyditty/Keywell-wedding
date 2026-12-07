@@ -1,5 +1,5 @@
 // Simple offline cache so the app works with spotty island reception.
-const CACHE = "kw-wedding-v65";
+const CACHE = "kw-wedding-v66";
 const FILES = ["./", "index.html", "styles.css", "app.js", "config.js", "props.js", "props2.js", "filters.js", "manifest.webmanifest", "vendor/leaflet/leaflet.js", "vendor/jspdf/jspdf.umd.min.js", "hunt.enc.json", "vendor/leaflet/leaflet.css", "assets/qr-venmo.jpg", "assets/qr-cashapp.jpg", "assets/couple.jpg", "assets/photos/hogs.jpg", "assets/photos/cruise.jpg", "assets/photos/pier.jpg", "assets/photos/tux.jpg", "assets/photos/balcony.jpg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-180.png"];
 
 self.addEventListener("install", e => {
