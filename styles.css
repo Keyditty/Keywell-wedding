@@ -239,3 +239,5 @@ body.remote .muted{font-size:.98rem}
 
 .pred .opt{margin-top:8px}.pred .opt.pick{border-color:var(--teal-d);background:#e3f7ee;font-weight:800}
 .pred .opt:disabled{opacity:1}
+
+.boothnote{background:#fff4c8;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:.88rem;line-height:1.35}

@@ -167,6 +167,14 @@ async function savePhoto(blob, name = "keywest-wedding.jpg") {
   }
   download(blob, name); toast("Saved to your downloads");
 }
+async function sendPhoto(blob) {
+  const L = (W.love || {}).emails || [], f = new File([blob], "keywest-wedding.jpg", { type: blob.type || "image/jpeg" });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    try { await navigator.share({ files: [f], title: "A photo for " + W.names.join(" & "), text: `A photo for ${W.names.join(" & ")}! ${W.hashtag}` }); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  location.href = `mailto:${L.join(",")}?subject=${encodeURIComponent("A photo for " + W.names.join(" & "))}&body=${encodeURIComponent("Add your saved photo here! " + W.hashtag)}`;
+  toast("Save the photo first, then attach it to the email.");
+}
 const stopCam = () => { if (mapObj) { mapObj.remove(); mapObj = null; } camOff(); };
 const camOff = () => { if (cam.stream) { cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; } };
 
@@ -421,6 +429,7 @@ const huntLocked = () => {
 const cam = { stream: null, facing: "user", stickers: [], sel: -1, filter: "wedding", tab: "props", grp: "hats", mode: "say", theme: 0, file: false, set: 0, fromCam: false };
 function booth() {
   app.innerHTML = `<h2>Photo Booth 📸</h2>
+  <p class="muted boothnote">📬 Your photos stay on your phone, so we can't see them. After you take one, tap <b>Send to Toni &amp; Matthew</b> to share your favorites with us.</p>
   <div class="stage" id="stage">
     <video id="vid" playsinline muted autoplay></video>
     <div class="ph" id="ph"><div><div style="font-size:3rem">📷</div><p>Tap <b>Start Camera</b> to begin</p></div></div>
@@ -589,8 +598,8 @@ async function snap() {
 }
 function showPhoto(blob) {
   const m = document.createElement("div"); m.className = "modal"; const u = URL.createObjectURL(blob);
-  m.innerHTML = `<img src="${u}"><div class="row"><button class="btn" id="sv">💾 Save to Phone</button><button class="btn ghost" id="cl" style="background:#fff">Close</button></div><p class="muted" style="color:#fff">Tap Save → “Save Image” to add to Photos</p>`;
-  document.body.appendChild(m); $("#sv", m).onclick = () => savePhoto(blob); $("#cl", m).onclick = () => { m.remove(); URL.revokeObjectURL(u); };
+  m.innerHTML = `<img src="${u}"><div class="row"><button class="btn" id="sv">💾 Save to Phone</button><button class="btn sun" id="snd">💌 Send to Toni &amp; Matthew</button><button class="btn ghost" id="cl" style="background:#fff">Close</button></div><p class="muted" style="color:#fff">Save: tap “Save Image” to add it to Photos. Send: pick Messages or Mail, then choose Toni or Matthew.</p>`;
+  document.body.appendChild(m); $("#sv", m).onclick = () => savePhoto(blob); $("#snd", m).onclick = () => sendPhoto(blob); $("#cl", m).onclick = () => { m.remove(); URL.revokeObjectURL(u); };
 }
 async function renderGallery() {
   const g = $("#gal"); if (!g) return; const ps = (await allPhotos()).filter(p => p.kind === "booth").reverse();
