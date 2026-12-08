@@ -174,6 +174,7 @@ const camOff = () => { if (cam.stream) { cam.stream.getTracks().forEach(t => t.s
 const views = { saver, home, events, map, music, love, story, booth: () => (boothOpen() ? booth() : boothLocked()), play, hunt: () => (huntOpen() ? hunt() : huntLocked()) };
 let current = "home";
 function go(v) {
+  if (isRemote() && ["events", "map", "hunt", "saver"].includes(v)) v = "home"; // guests celebrating from afar never see the in-person screens
   stopCam(); current = v;
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === v));
   app.scrollTop = 0; views[v]();
@@ -858,7 +859,7 @@ if ("serviceWorker" in navigator) {
 /* ---------- GUEST EXPERIENCE (in Key West / from afar) ---------- */
 function isRemote() { return S.mode === "remote"; }
 function buildNav() {
-  const T = isRemote() ? [["home", "🏠", "Home"], ["events", "📅", "Schedule"], ["music", "🎵", "Music"], ["booth", "📸", "Booth"], ["play", "🎯", "Play"]]
+  const T = isRemote() ? [["home", "🏠", "Home"], ["music", "🎵", "Music"], ["booth", "📸", "Booth"], ["play", "🎯", "Play"]]
     : [["home", "🏠", "Home"], ["events", "📅", "Schedule"], ["map", "🗺️", "Map"], ["booth", "📸", "Booth"], ["play", "🎯", "Play"], ["hunt", "🧭", "Hunt"], ["saver", "💾", "Backup"]];
   $("#tabs").innerHTML = T.map(([v, i, l]) => `<button data-view="${v}"><span>${i}</span>${l}</button>`).join("");
   $("#tabs").dataset.n = T.length; document.body.classList.toggle("remote", isRemote());
@@ -910,7 +911,6 @@ function rhome() {
     <button class="bigbtn" data-go="music"><span class="bi">🎵</span><span><b>Our Playlist</b><small>Listen to the songs from our wedding.</small></span></button>
     <button class="bigbtn" data-go="story"><span class="bi">💗</span><span><b>Our Story</b><small>How we got here.</small></span></button>
     <button class="bigbtn" data-go="play"><span class="bi">🎯</span><span><b>Play &amp; Earn Points</b><small>Trivia, photo missions and predictions. Level up from anywhere!</small></span></button>
-    <button class="bigbtn" data-go="events"><span class="bi">📅</span><span><b>Weekend Schedule</b><small>Follow along with what we're up to.</small></span></button>
     ${(W.tips || []).length ? `<button class="bigbtn sun" id="vtoast"><span class="bi">🥂</span><span><b>Raise a Virtual Toast</b><small>Can't celebrate with us in person? You can still raise a virtual toast!</small></span></button>` : ""}
   </div>
   <p class="muted" style="text-align:center;margin:22px 0 4px;font-size:1rem"><b>Miles apart, together at heart.</b></p>
