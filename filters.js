@@ -38,7 +38,7 @@
       ${T(540, 252, 40, "are getting married!", { fill: "#ff5fa2", w: 700 })}
       <rect x="110" y="1090" width="860" height="280" rx="40" fill="#fff" opacity=".88"/>
       ${T(540, 1160, 56, "Smathers Beach · Entrance 8", { fill: "#128a55" })}
-      ${T(540, 1224, 46, "Friday, December 11, 2026 · 5:00 PM", { fill: "#ff5fa2", w: 700 })}
+      ${T(540, 1224, 46, "Friday, December 11, 2026 · 4:30 PM", { fill: "#ff5fa2", w: 700 })}
       ${T(540, 1282, 40, "Key West, Florida", { fill: "#555", w: 600 })}
       ${T(540, 1340, 38, W.hashtag, { fill: "#128a55", w: 700, ls: 2 })}`); } },
 
