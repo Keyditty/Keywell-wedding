@@ -174,10 +174,7 @@ window.WEDDING = {
     { title: "Party on Duval Street", start: "2026-12-12T23:00:00-05:00", end: "2026-12-12T23:59:00-05:00",
       place: "Duval Street", address: "Duval St, Key West, FL 33040",
       mapQuery: "Duval Street, Key West, FL", icon: "🎉",
-      notes: "After dessert and the winners, let's party on Duval! (Time to be announced.)" },
-    { title: "Farewell Brunch", start: "2026-12-13T10:30:00-05:00", end: "2026-12-13T12:30:00-05:00",
-      place: "TBD", address: "Key West, FL", icon: "🥐", noMap: true,
-      notes: "Last hugs and mimosas. (Place to be announced.)" }
+      notes: "After dessert and the winners, let's party on Duval! (Time to be announced.)" }
   ],
 
   // ---------- MAP ----------
