@@ -245,7 +245,8 @@ window.WEDDING = {
   ],
 
   // Background music: starts muted; a guest taps the 🔇 button to turn it on. Songs play in order and repeat.
-  bgMusic: { tracks: ["assets/audio/best-day-ever.mp3", "assets/audio/fun.mp3"], volume: 0.4 },
+  bgMusic: { tracks: ["assets/audio/best-day-ever.mp3", "assets/audio/fun.mp3"], volume: 0.4,
+    intro: [["Toni's walk song", "Best Day Ever"], ["Matthew's walk song", "F.U.N. Song"]] },
 
   // ---------- CELEBRATING FROM AFAR ----------
   // Paste the links here when you have them. Empty = the button says "Coming soon".

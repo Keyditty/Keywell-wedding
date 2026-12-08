@@ -863,7 +863,7 @@ function buildNav() {
   $("#tabs").innerHTML = T.map(([v, i, l]) => `<button data-view="${v}"><span>${i}</span>${l}</button>`).join("");
   $("#tabs").dataset.n = T.length; document.body.classList.toggle("remote", isRemote());
 }
-function setGuestMode(m) { S.mode = m; if (m === "remote") S.tourSeen = true; save(); buildNav(); go("home"); window.scrollTo(0, 0); if (m === "inperson") showTour(); }
+function setGuestMode(m) { S.mode = m; if (m === "remote") S.tourSeen = true; save(); buildNav(); go("home"); window.scrollTo(0, 0); musicIntro(() => { if (m === "inperson") showTour(); }); }
 function pickMode() {
   const o = document.createElement("div"); o.className = "tipov tour modepick"; document.body.appendChild(o);
   o.innerHTML = `<div class="tourbody"><div class="tourico">💍</div><h2>Welcome to ${esc(W.names[0])} &amp; ${esc(W.names[1])}'s wedding!</h2><p>How are you celebrating?</p></div>
@@ -874,7 +874,7 @@ function pickMode() {
 }
 function startup() {
   if (!S.mode) { if (S.tourSeen || S.name) { S.mode = "inperson"; save(); } else return pickMode(); }
-  if (!isRemote()) showTour();
+  musicIntro(() => { if (!isRemote()) showTour(); });
 }
 const linkOrSoon = (url, cls, icon, title, desc, soon) => url
   ? `<a class="bigbtn ${cls}" href="${esc(url)}" target="_blank" rel="noopener"><span class="bi">${icon}</span><span><b>${title}</b><small>${desc}</small></span></a>`
@@ -961,6 +961,19 @@ function levelsView() {
 
 /* ---------- BACKGROUND MUSIC ---------- */
 let bgm, bgmI = 0, bgmOn = false;
+let musicStart = () => {};
+function musicIntro(then) {
+  const M = W.bgMusic; if (!M || !(M.tracks || []).length || S.musicAsked) return then();
+  const o = document.createElement("div"); o.className = "tipov tour modepick"; document.body.appendChild(o);
+  o.innerHTML = `<div class="tourbody"><div class="tourico">🎶</div><h2>Our wedding music</h2><p>Here's the music Toni and Matthew will be walking in to:</p>
+    <ol style="text-align:left;margin:4px auto;max-width:280px">${(M.intro || []).map((x, i) => `<li><b>${esc(x[0])}</b><br>${esc(x[1])}</li>`).join("")}</ol>
+    <p class="muted">You can mute it any time with the 🔊 button at the bottom right.</p></div>
+    <button class="bigbtn" id="mp"><span class="bi">▶️</span><span><b>Play the music</b><small>Starts now</small></span></button>
+    <button class="linkbtn" id="mn">Not now</button>`;
+  const end = off => { S.musicAsked = true; S.musicOff = off; save(); o.remove(); then(); };
+  $("#mp", o).onclick = () => { end(false); musicStart(); };
+  $("#mn", o).onclick = () => end(true);
+}
 function initMusic() {
   const M = W.bgMusic; if (!M || !(M.tracks || []).length) return;
   const btn = document.createElement("button"); btn.id = "mbtn"; document.body.appendChild(btn);
@@ -969,6 +982,10 @@ function initMusic() {
   const play = () => { bgm.src = M.tracks[bgmI % M.tracks.length]; return bgm.play().then(() => { bgmOn = true; draw(); }).catch(() => { bgmOn = false; draw(); }); };
   bgm.addEventListener("ended", () => { bgmI++; play(); });
   btn.onclick = e => { e.stopPropagation(); if (bgmOn) { bgm.pause(); bgmOn = false; S.musicOff = true; draw(); } else { S.musicOff = false; if (bgm.src) bgm.play().then(() => { bgmOn = true; draw(); }).catch(() => play()); else play(); } save(); };
+  musicStart = () => { if (bgmOn) return; if (bgm.src) bgm.play().then(() => { bgmOn = true; draw(); }).catch(() => play()); else play(); };
+  // Phones only allow sound after a touch, so for guests who already chose music, the first tap anywhere starts it.
+  const first = () => { document.removeEventListener("pointerdown", first, true); if (S.musicAsked && !S.musicOff && !bgmOn) musicStart(); };
+  document.addEventListener("pointerdown", first, true);
   draw();
   let was = false; document.addEventListener("visibilitychange", () => { if (document.hidden) { was = bgmOn; } else if (was && !S.musicOff) bgm.play().then(() => { bgmOn = true; draw(); }).catch(() => { bgmOn = false; draw(); }); });
 }
