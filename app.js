@@ -6,7 +6,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 
 /* ---------- state (localStorage) ---------- */
 const KEY = "kw-wedding-v1";
-const S = Object.assign({ name: "", quiz: {}, chal: {}, hunt: {} }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const S = Object.assign({ name: "", quiz: {}, chal: {}, hunt: {}, pred: {} }, JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => { localStorage.setItem(KEY, JSON.stringify(S)); setTimeout(checkLevel, 0); };
 const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); };
 
@@ -27,16 +27,25 @@ const getPhoto = id => dbOp("readonly", s => s.get(id));
 // Two separate scores: "party" points (quizzes + challenges) and the scavenger hunt score.
 let BOOTH_N = 0; // booth photos taken (used by the "use the photo booth five times" challenge and a badge)
 function refreshBooth() { photoCount().then(n => { BOOTH_N = n; checkLevel(); }); }
-const chDone = c => c.auto === "booth5" ? BOOTH_N >= 5 : !!S.chal[c.id];
+const autoDone = c => c.auto.startsWith("booth") ? BOOTH_N >= +c.auto.slice(5) : c.auto === "love" ? !!S.loveSent : c.auto === "toast" ? !!S.toasted : false;
+const chDone = c => c.auto ? autoDone(c) : !!S.chal[c.id];
+// Guests who can't come ("remote") play the same game with their own challenges and level thresholds.
+const CH = () => (isRemote() ? W.remote.challenges : W.challenges);
+const CHCATS = () => (isRemote() ? W.remote.challengeCats : W.challengeCats);
+const LV = () => (isRemote() ? W.remote.levels : W.levels);
+// Predictions: everyone guesses before the ceremony; you earn points once the answer is filled in (config.js).
+const PRED = () => W.predictions || [];
+const predLocked = () => Date.now() >= new Date(W.date).getTime();
+const predPts = () => PRED().reduce((p, x) => p + (x.answer != null && S.pred && S.pred[x.id] === x.answer ? x.points : 0), 0);
 // A quiz question only ever scores once, however many times the quiz is retaken. (r.got = indexes answered right.)
 const quizGot = q => { const r = S.quiz[q.id]; return r ? (r.got || Array.from({ length: r.score || 0 }, (_, k) => k)) : []; };
 const quizPerfect = q => q.questions.length > 0 && quizGot(q).length === q.questions.length;
 const quizPts = q => quizGot(q).length * q.points + (quizPerfect(q) ? (q.bonus || 0) : 0);
-const partyPts = () => W.quizzes.reduce((p, q) => p + quizPts(q), 0) + W.challenges.reduce((p, c) => p + (chDone(c) ? c.points : 0), 0);
-const totalPts = () => partyPts() + huntPts(); // Party Points + Hunt Score (two separate ledgers)
+const partyPts = () => W.quizzes.reduce((p, q) => p + quizPts(q), 0) + CH().reduce((p, c) => p + (chDone(c) ? c.points : 0), 0) + predPts();
+const totalPts = () => partyPts() + (isRemote() ? 0 : huntPts()); // Party Points + Hunt Score (two separate ledgers)
 // ----- levels -----
-const levelOf = t => W.levels.reduce((L, l) => (t >= l.min ? l : L), W.levels[0]);
-const nextLevel = L => W.levels.find(l => l.n === L.n + 1);
+const levelOf = t => LV().reduce((L, l) => (t >= l.min ? l : L), LV()[0]);
+const nextLevel = L => LV().find(l => l.n === L.n + 1);
 function checkLevel() {
   const L = levelOf(totalPts());
   if (S.lvl == null) { S.lvl = L.n; localStorage.setItem(KEY, JSON.stringify(S)); return; }
@@ -74,7 +83,7 @@ const huntPts = () => (HUNT ? huntItems().reduce((p, c) => p + itemPts(c), 0) + 
 const judgeOn = () => sessionStorage.getItem("kw-judge") === "1";
 const huntClosed = () => !!(HUNT && HUNT.closesAt && Date.now() >= new Date(HUNT.closesAt).getTime() && !judgeOn());
 const photoCount = async () => (await allPhotos()).filter(p => p.kind === "booth").length;
-const CHM = Object.fromEntries(W.challenges.map(c => [c.id, c]));
+const CHM = Object.fromEntries(W.challenges.concat((W.remote || {}).challenges || []).map(c => [c.id, c]));
 const dn = id => (id[0] === "L" || id[0] === "W") ? huntDone(id) : !!CHM[id] && chDone(CHM[id]);
 const cnt = ids => ids.filter(dn).length;
 const rng = (p, a, b) => Array.from({ length: b - a + 1 }, (_, k) => p + String(a + k).padStart(2, "0"));
@@ -211,6 +220,7 @@ function showTour(force) {
 function showTip(i = 0) {
   const T = W.tips || []; if (!T.length) return;
   let o = $("#tipov"); if (!o) { o = document.createElement("div"); o.id = "tipov"; o.className = "tipov"; document.body.appendChild(o); }
+  if (isRemote() && !S.toasted) { S.toasted = true; save(); }
   const t = T[i];
   o.innerHTML = `<button class="tipx" aria-label="Close">✕</button>
     <h2>${isRemote() ? "🥂 Raise a virtual toast!" : `🍹 Buy ${esc(W.names.join(" &amp; "))} a drink!`}</h2>${isRemote() ? `<p class="muted" style="margin:0 0 8px;text-align:center">Can't celebrate with us in person? You can still raise a virtual toast! Totally optional.</p>` : ""}
@@ -222,6 +232,13 @@ function showTip(i = 0) {
     <button class="closebtn" id="tipclose">✕ Close</button>`;
   o.querySelector(".tipx").onclick = o.querySelector("#tipclose").onclick = () => o.remove();
   o.querySelector(".tabsm").onclick = e => { const b = e.target.closest("button"); if (b) showTip(+b.dataset.k); };
+}
+function lvlCard(badges) {
+  const t = totalPts(), L = levelOf(t), nx = nextLevel(L), pct = nx ? Math.round((t - L.min) / (nx.min - L.min) * 100) : 100;
+  return `<div class="lvlcard" id="lvlgo" style="cursor:pointer"><div class="lvico">${L.icon}</div><div style="flex:1;min-width:0"><small>${isRemote() ? "YOUR POINTS" : "YOUR WEEKEND POINTS"}</small><div class="tot">${t}</div>
+      <div class="lvname">Level ${L.n} · ${esc(L.title)}</div><div class="bar"><i style="width:${pct}%"></i></div>
+      <small>${nx ? `${nx.min - t} points to ${nx.icon} ${esc(nx.title)}` : "Highest level reached! 👑"}</small><div class="muted" style="margin-top:4px;font-size:.75rem">Tap to see all levels ›</div></div></div>
+      ${badges ? `<div class="muted" style="text-align:center;margin:-4px 0 12px">🏅 ${earnedBadges().length} of ${BADGES.length} badges earned</div>` : ""}`;
 }
 function home() {
   if (isRemote()) return rhome();
@@ -240,12 +257,7 @@ function home() {
   ${totalPts() === 0 && !S.startDone ? `<div class="card starthere"><b>👋 Start here</b>
     <ol>${S.name ? "" : "<li>Type your name above.</li>"}<li>Try the <b>Photo Booth</b>, <b>Quizzes</b> and <b>Challenges</b> to earn points and level up.</li><li>The <b>Scavenger Hunt</b> unlocks Saturday at 6 PM.</li><li>Want the wedding music? Tap the 🔇 button at the bottom right.</li></ol>
     <button class="btn sm" id="shdone">Got it</button></div>` : ""}
-  ${(() => { const t = totalPts(), L = levelOf(t), nx = nextLevel(L), pct = nx ? Math.round((t - L.min) / (nx.min - L.min) * 100) : 100;
-    return `<div class="lvlcard" id="lvlgo" style="cursor:pointer"><div class="lvico">${L.icon}</div><div style="flex:1;min-width:0"><small>YOUR WEEKEND POINTS</small><div class="tot">${t}</div>
-      <div class="lvname">Level ${L.n} · ${esc(L.title)}</div><div class="bar"><i style="width:${pct}%"></i></div>
-      <small>${nx ? `${nx.min - t} points to ${nx.icon} ${esc(nx.title)}` : "Highest level reached! 👑"}</small><div class="muted" style="margin-top:4px;font-size:.75rem">Tap to see all levels ›</div></div></div>
-      <div class="muted" style="text-align:center;margin:-4px 0 12px">🏅 ${earnedBadges().length} of ${BADGES.length} badges earned</div>`; })()}
-  <button class="btn block sun" id="drink" style="margin-bottom:12px">🍹 Buy the couple a drink! (show a stranger)</button>
+  ${lvlCard(true)}  <button class="btn block sun" id="drink" style="margin-bottom:12px">🍹 Buy the couple a drink! (show a stranger)</button>
   <div class="grid">
     <button class="tile" data-go="events"><span class="e">📅</span><b>Schedule</b><small>Events, maps &amp; your plans</small></button>
     <button class="tile" data-go="map"><span class="e">🗺️</span><b>Map</b><small>Ceremony, dinner &amp; stays</small></button>
@@ -592,37 +604,46 @@ function showPhotoWithDelete(p) {
 /* ---------- PLAY: quizzes + challenges ---------- */
 let playTab = "quiz";
 function play() {
-  if (isRemote()) return fun();
+  const tabs = [["quiz", "Quizzes"], ["chal", "Challenges"], ["pred", "Predict"]].concat(isRemote() ? [] : [["badge", "Badges"]], [["lvl", "Levels"]]);
+  if (!tabs.some(t => t[0] === playTab)) playTab = "quiz";
   app.innerHTML = `<h2>Play 🎯</h2>
-  <div class="score"><div><small>PARTY POINTS</small><br><b>${partyPts()}</b> pts</div><div style="font-size:2rem">🏆</div></div>
-  <div class="seg"><button data-t="quiz" class="${playTab === "quiz" ? "on" : ""}">Quizzes</button><button data-t="chal" class="${playTab === "chal" ? "on" : ""}">Challenges</button><button data-t="badge" class="${playTab === "badge" ? "on" : ""}">Badges</button><button data-t="lvl" class="${playTab === "lvl" ? "on" : ""}">Levels</button></div><div id="pb"></div>`;
+  <div class="score"><div><small>${isRemote() ? "YOUR POINTS" : "PARTY POINTS"}</small><br><b>${partyPts()}</b> pts</div><div style="font-size:2rem">🏆</div></div>
+  <div class="seg">${tabs.map(t => `<button data-t="${t[0]}" class="${playTab === t[0] ? "on" : ""}">${t[1]}</button>`).join("")}</div><div id="pb"></div>`;
   app.querySelectorAll(".seg button").forEach(b => b.onclick = () => { playTab = b.dataset.t; play(); });
-  playTab === "quiz" ? quizList() : playTab === "chal" ? challenges() : playTab === "lvl" ? levelsView() : badges();
+  ({ quiz: quizList, chal: challenges, pred: predictions, lvl: levelsView, badge: badges })[playTab]();
+}
+function predictions() {
+  const lock = predLocked(), P = PRED(), got = predPts();
+  $("#pb").innerHTML = `<div class="card" style="background:#fff4c8"><b>Make your predictions 🔮</b><p class="muted" style="margin:6px 0 0">${lock ? "Predictions are locked in now that the ceremony has started. Points are added once the answers are known." : "Guess what will happen at the wedding. You can change your answers until the ceremony starts, then they lock. Each right answer is worth points!"}${got ? ` You've earned <b>${got}</b> from predictions so far.` : ""}</p></div>` +
+    P.map(x => { const mine = S.pred[x.id], known = x.answer != null;
+      return `<div class="card pred"><b>${esc(x.q)}</b> <small class="muted">+${x.points}</small>${x.options.map((o, k) => `<button class="opt ${mine === k ? "pick" : ""} ${known && k === x.answer ? "ok" : ""} ${known && mine === k && k !== x.answer ? "bad" : ""}" data-p="${x.id}" data-k="${k}" ${lock ? "disabled" : ""}>${esc(o)}${known && mine === k ? (k === x.answer ? " ✅" : " ❌") : ""}</button>`).join("")}
+      ${known ? `<div class="muted" style="margin-top:6px">${mine === x.answer ? `🎉 You got it! +${x.points}` : `Answer: <b>${esc(x.options[x.answer])}</b>`}</div>` : lock && mine == null ? `<div class="muted" style="margin-top:6px">No pick this time.</div>` : ""}</div>`; }).join("");
+  app.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { if (predLocked()) return; S.pred[b.dataset.p] = +b.dataset.k; save(); toast("Saved! You can change it until the ceremony."); predictions(); });
 }
 function quizList() {
   $("#pb").innerHTML = W.quizzes.filter(q => q.questions.length).map(q => { const g = quizGot(q).length, n = q.questions.length;
     return `<button class="tile" style="margin-bottom:12px" data-q="${q.id}"><span class="e">${q.icon}</span><b>${esc(q.title)}</b>
-    <small>${g ? `${g}/${n} right so far${quizPerfect(q) ? " · perfect! 🎉" : " · tap to keep going"}` : isRemote() ? `${n} questions` : `${n} questions · ${q.points} pts each${q.bonus ? ` · +${q.bonus} for a perfect score` : ""}`}</small></button>`; }).join("");
+    <small>${g ? `${g}/${n} right so far${quizPerfect(q) ? " · perfect! 🎉" : " · tap to keep going"}` : `${n} questions · ${q.points} pts each${q.bonus ? ` · +${q.bonus} for a perfect score` : ""}`}</small></button>`; }).join("");
   app.querySelectorAll("[data-q]").forEach(b => b.onclick = () => runQuiz(W.quizzes.find(q => q.id === b.dataset.q)));
 }
 function runQuiz(q) {
   let i = 0; const n = q.questions.length; let right = 0; const before = quizPts(q);
-  const pill = () => `<div class="qtop"><span>${esc(q.title)} · ${i + 1}/${n}</span>${isRemote() ? "" : `<span class="qpts">🏆 ${partyPts()} Party Points</span>`}</div><div class="bar"><i style="width:${i / n * 100}%"></i></div>`;
+  const pill = () => `<div class="qtop"><span>${esc(q.title)} · ${i + 1}/${n}</span><span class="qpts">🏆 ${partyPts()} ${isRemote() ? "points" : "Party Points"}</span></div><div class="bar"><i style="width:${i / n * 100}%"></i></div>`;
   const step = () => {
     if (i >= n) {
       const gained = quizPts(q) - before;
       $("#pb").innerHTML = `<div class="card" style="text-align:center"><div style="font-size:3rem">${right === n ? "🎉" : "👏"}</div><h2>${right} / ${n}</h2>
-      <p>${isRemote() ? "Thanks for playing!" : gained > 0 ? `+${gained} Party Points this round!` : "No new points this time. Each question only scores once."}</p><button class="btn block" id="bk">Back</button></div>`; $("#bk").onclick = () => go("play"); return; }
+      <p>${gained > 0 ? `+${gained} ${isRemote() ? "points" : "Party Points"} this round!` : "No new points this time. Each question only scores once."}</p><button class="btn block" id="bk">Back</button></div>`; $("#bk").onclick = () => go("play"); return; }
     const it = q.questions[i];
     $("#pb").innerHTML = pill() + `<h3 style="margin:10px 0">${esc(it.q)}</h3>` + it.options.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join("") + `<div id="fb"></div>`;
     app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
       const k = +b.dataset.k, ok = k === it.a; app.querySelectorAll(".opt").forEach(o => { o.disabled = true; if (+o.dataset.k === it.a) o.classList.add("ok"); });
       let msg;
       if (ok) { right++; const got = quizGot(q), p0 = quizPts(q);
-        if (!got.includes(i)) { S.quiz[q.id] = { score: got.length + 1, got: [...got, i] }; save(); const d = quizPts(q) - p0; msg = isRemote() ? `<div class="fb good">✅ Correct!</div>` : `<div class="fb good">✅ Correct! +${d} Party Points${d > q.points ? " (perfect-score bonus included! 🎉)" : ""}</div>`; }
-        else msg = `<div class="fb good">✅ Correct!${isRemote() ? "" : " (You already got this one, so no new points.)"}</div>`; }
+        if (!got.includes(i)) { S.quiz[q.id] = { score: got.length + 1, got: [...got, i] }; save(); const d = quizPts(q) - p0; msg = `<div class="fb good">✅ Correct! +${d} ${isRemote() ? "points" : "Party Points"}${d > q.points ? " (perfect-score bonus included! 🎉)" : ""}</div>`; }
+        else msg = `<div class="fb good">✅ Correct! (You already got this one, so no new points.)</div>`; }
       else { b.classList.add("bad"); msg = `<div class="fb badm">❌ Not quite. The answer is <b>${esc(it.options[it.a])}</b>.</div>`; }
-      { const qp = $(".qpts"); if (qp) qp.textContent = `🏆 ${partyPts()} Party Points`; } const sb = app.querySelector(".score b"); if (sb) sb.textContent = partyPts();
+      { const qp = $(".qpts"); if (qp) qp.textContent = `🏆 ${partyPts()} ${isRemote() ? "points" : "Party Points"}`; } const sb = app.querySelector(".score b"); if (sb) sb.textContent = partyPts();
       $("#fb").innerHTML = msg + `<button class="btn block" id="nx" style="margin-top:10px">${i + 1 >= n ? "See results" : "Next question ➜"}</button>`; $("#nx").onclick = () => { i++; step(); }; });
   };
   step();
@@ -630,17 +651,17 @@ function runQuiz(q) {
 let chFilter = "all", openCats = new Set(), openCh = null;
 const EV = { "Photo": "📷 Photo", "Photos": "📷 Photos", "Video": "🎥 Video", "Photo or video": "📷/🎥 Photo or video", "Tracked by the app": "🤖 Tracked by the app" };
 function challenges() {
-  const all = W.challenges, done = all.filter(chDone).length;
+  const all = CH(), done = all.filter(chDone).length;
   const seg = (k, t) => `<button data-f="${k}" class="${chFilter === k ? "on" : ""}">${t}</button>`;
-  $("#pb").innerHTML = `<p class="muted"><b>${done} of ${all.length}</b> challenges done. Tap one, then confirm you have the photo or video. Evidence stays on your phone.</p>
+  $("#pb").innerHTML = `<p class="muted"><b>${done} of ${all.length}</b> challenges done. ${isRemote() ? "Tap one, then confirm you did it. Want us to see it? Add your photos to the Wedding Album." : "Tap one, then confirm you have the photo or video. Evidence stays on your phone."}</p>
     <div class="seg fseg">${seg("all", "All")}${seg("todo", "To do")}${seg("done", "Done")}</div>` +
-    W.challengeCats.map(cat => { const list = all.filter(c => c.cat === cat.id), d = list.filter(chDone).length;
+    CHCATS().map(cat => { const list = all.filter(c => c.cat === cat.id), d = list.filter(chDone).length;
       const shown = list.filter(c => chFilter === "all" || (chFilter === "done") === chDone(c)); if (!shown.length) return "";
       return `<details class="cat" data-cat="${cat.id}" ${openCats.has(cat.id) || chFilter !== "all" ? "open" : ""}><summary><span>${cat.icon} ${esc(cat.name)}</span><span class="cnt">${d}/${list.length}</span></summary>` +
       shown.map(c => { const dd = chDone(c), op = openCh === c.id && !dd && !c.auto;
         return `<div class="card ck ${dd ? "done" : ""}" data-c="${c.id}"><div class="box">${dd ? "✓" : ""}</div>
-          <div style="flex:1;min-width:0"><b>${esc(c.title)}</b><div class="muted ev">${EV[c.ev] || esc(c.ev)}${c.auto ? ` · ${Math.min(BOOTH_N, 5)} of 5 so far` : ""}</div>
-          ${op ? `<button class="btn sm" data-ok="${c.id}" style="margin-top:8px">✅ Yes, I have the ${c.ev === "Video" ? "video" : c.ev === "Photo or video" ? "photo or video" : "photo"}!</button>` : ""}</div><div class="pts">+${c.points}</div></div>`; }).join("") + `</details>`; }).join("");
+          <div style="flex:1;min-width:0"><b>${esc(c.title)}</b><div class="muted ev">${EV[c.ev] || esc(c.ev)}${c.auto ? (c.auto.startsWith("booth") ? ` · ${Math.min(BOOTH_N, +c.auto.slice(5))} of ${+c.auto.slice(5)} so far` : " · tracked by the app") : ""}</div>
+          ${op ? `<button class="btn sm" data-ok="${c.id}" style="margin-top:8px">${c.yes || `✅ Yes, I have the ${c.ev === "Video" ? "video" : c.ev === "Photo or video" ? "photo or video" : "photo"}!`}</button>` : ""}</div><div class="pts">+${c.points}</div></div>`; }).join("") + `</details>`; }).join("");
   app.querySelectorAll(".fseg button").forEach(b => b.onclick = () => { chFilter = b.dataset.f; challenges(); });
   app.querySelectorAll("details.cat").forEach(d => d.addEventListener("toggle", () => { d.open ? openCats.add(d.dataset.cat) : openCats.delete(d.dataset.cat); }));
   app.querySelectorAll("[data-ok]").forEach(b => b.onclick = e => { e.stopPropagation(); S.chal[b.dataset.ok] = true; openCh = null; save(); toast("Nice! 🎉"); play(); });
@@ -837,7 +858,7 @@ if ("serviceWorker" in navigator) {
 /* ---------- GUEST EXPERIENCE (in Key West / from afar) ---------- */
 function isRemote() { return S.mode === "remote"; }
 function buildNav() {
-  const T = isRemote() ? [["home", "🏠", "Home"], ["events", "📅", "Schedule"], ["music", "🎵", "Music"], ["booth", "📸", "Booth"], ["play", "🎉", "Fun"]]
+  const T = isRemote() ? [["home", "🏠", "Home"], ["events", "📅", "Schedule"], ["music", "🎵", "Music"], ["booth", "📸", "Booth"], ["play", "🎯", "Play"]]
     : [["home", "🏠", "Home"], ["events", "📅", "Schedule"], ["map", "🗺️", "Map"], ["booth", "📸", "Booth"], ["play", "🎯", "Play"], ["hunt", "🧭", "Hunt"], ["saver", "💾", "Backup"]];
   $("#tabs").innerHTML = T.map(([v, i, l]) => `<button data-view="${v}"><span>${i}</span>${l}</button>`).join("");
   $("#tabs").dataset.n = T.length; document.body.classList.toggle("remote", isRemote());
@@ -881,13 +902,14 @@ function rhome() {
   <h2 style="text-align:center;margin:6px 0 4px">Celebrating Together, Wherever We Are</h2>
   <p class="muted" style="text-align:center;margin:0 0 14px">The ceremony is ${fmt(W.date, { weekday: "long", month: "long", day: "numeric" })} at ${fmt(W.date, { hour: "numeric", minute: "2-digit" })} Eastern (Key West time).</p>
   <div class="bigs">
+    ${lvlCard(false)}
     ${watch}${ls.note && phase !== "after" ? `<p class="muted" style="margin:-4px 4px 4px;text-align:center">${esc(ls.note)}</p>` : ""}
     ${linkOrSoon(W.albumUrl, "", "📷", "Wedding Album", "See what we've been up to in Key West and share your own wedding celebration photographs with us.", "Coming soon! A shared photo album for everyone.")}
     <button class="bigbtn" data-go="love"><span class="bi">💌</span><span><b>Send Us Love</b><small>Write us a note by email. It's ready for you to edit.</small></span></button>
     <button class="bigbtn" data-go="booth"><span class="bi">📸</span><span><b>Virtual Photo Booth</b><small>Dress up in fun filters and props, then save your photo.</small></span></button>
     <button class="bigbtn" data-go="music"><span class="bi">🎵</span><span><b>Our Playlist</b><small>Listen to the songs from our wedding.</small></span></button>
     <button class="bigbtn" data-go="story"><span class="bi">💗</span><span><b>Our Story</b><small>How we got here.</small></span></button>
-    <button class="bigbtn" data-go="play"><span class="bi">🎉</span><span><b>Just for Fun</b><small>Trivia about us, SpongeBob, Step Brothers and Key West.</small></span></button>
+    <button class="bigbtn" data-go="play"><span class="bi">🎯</span><span><b>Play &amp; Earn Points</b><small>Trivia, photo missions and predictions. Level up from anywhere!</small></span></button>
     <button class="bigbtn" data-go="events"><span class="bi">📅</span><span><b>Weekend Schedule</b><small>Follow along with what we're up to.</small></span></button>
     ${(W.tips || []).length ? `<button class="bigbtn sun" id="vtoast"><span class="bi">🥂</span><span><b>Raise a Virtual Toast</b><small>Can't celebrate with us in person? You can still raise a virtual toast!</small></span></button>` : ""}
   </div>
@@ -896,11 +918,9 @@ function rhome() {
   <p style="text-align:center"><button class="linkbtn" id="swm">I'm actually in Key West! Switch to the full weekend app</button></p>`;
   app.querySelectorAll("[data-go]").forEach(t => t.onclick = () => go(t.dataset.go));
   const tb = $("#vtoast"); if (tb) tb.onclick = () => showTip(0);
+  const lg2 = $("#lvlgo"); if (lg2) lg2.onclick = () => { playTab = "lvl"; go("play"); };
   $("#swm").onclick = () => setGuestMode("inperson");
   if ($("#count")) startCount(); else clearInterval(timer);
-}
-function fun() {
-  app.innerHTML = `<h2>Just for Fun 🎉</h2><p class="muted">Trivia for fun. No scores, no pressure!</p><div id="pb"></div>`; quizList();
 }
 function story() {
   const st = W.story || {};
@@ -923,20 +943,20 @@ function love() {
     <div class="row"><button class="btn" data-w="${i}">✉️ Write this email</button><button class="btn ghost" data-c="${i}">📋 Copy message</button></div></div>`).join("")}
   <p class="muted" style="text-align:center">Emails go to ${esc((L.emails || []).join(" and "))}.<br>If the button doesn't open your email, use Copy message and paste it into any app.</p>`;
   $("#lname").onchange = e => { S.name = e.target.value.trim(); save(); };
-  app.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { S.name = $("#lname").value.trim() || S.name; save(); const t = L.templates[+b.dataset.w];
+  app.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { S.name = $("#lname").value.trim() || S.name; save(); const t = L.templates[+b.dataset.w]; S.loveSent = true; save();
     location.href = `mailto:${to}?subject=${encodeURIComponent((L.subject || "Love for the newlyweds") + " – " + t.title)}&body=${encodeURIComponent(body(t))}`; });
-  app.querySelectorAll("[data-c]").forEach(b => b.onclick = async () => { const t = L.templates[+b.dataset.c], txt = body(t);
+  app.querySelectorAll("[data-c]").forEach(b => b.onclick = async () => { const t = L.templates[+b.dataset.c], txt = body(t); S.loveSent = true; save();
     try { await navigator.clipboard.writeText(txt); toast("Copied! Paste it into any app."); }
     catch (e) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("Copied! Paste it into any app."); } catch (e2) { toast("Press and hold to copy"); } ta.remove(); } });
 }
 
 function levelsView() {
-  const t = totalPts(), cur = levelOf(t), L = W.levels;
-  $("#pb").innerHTML = `<div class="card" style="background:#fff4c8"><b>How levels work</b><p class="muted" style="margin:6px 0 0">Your <b>Total Weekend Points</b> are your Party Points (quizzes and party challenges) plus your Hunt Score. The more you play, the higher your level goes. You have <b>${t}</b> points right now: <b>${partyPts()}</b> Party Points + <b>${huntPts()}</b> Hunt Score.</p></div>
+  const t = totalPts(), cur = levelOf(t), L = LV();
+  $("#pb").innerHTML = `<div class="card" style="background:#fff4c8"><b>How levels work</b><p class="muted" style="margin:6px 0 0">${isRemote() ? `Your points come from trivia, challenges and predictions. The more you play, the higher your level goes. You have <b>${t}</b> points right now.` : `Your <b>Total Weekend Points</b> are your Party Points (quizzes, party challenges and predictions) plus your Hunt Score. The more you play, the higher your level goes. You have <b>${t}</b> points right now: <b>${partyPts()}</b> Party Points + <b>${huntPts()}</b> Hunt Score.`}</p></div>
   <div class="lvlist">${L.map(l => { const state = l.n < cur.n ? "done" : l.n === cur.n ? "now" : "next", nx = L[l.n];
     return `<div class="lvrow ${state}"><div class="lvico">${l.icon}</div><div style="flex:1;min-width:0"><b>Level ${l.n} · ${esc(l.title)}</b><div class="muted" style="font-size:.82rem">${l.min === 0 ? "Everyone starts here" : `${l.min} points`}${state === "now" && nx ? ` · ${nx.min - t} more to ${nx.icon} Level ${nx.n}` : ""}</div>
       ${state === "now" && nx ? `<div class="bar2"><i style="width:${Math.round((t - l.min) / (nx.min - l.min) * 100)}%"></i></div>` : ""}</div><div class="lvst">${state === "done" ? "✅" : state === "now" ? "📍" : "🔒"}</div></div>`; }).join("")}</div>
-  <div class="card"><b>Ways to earn points</b><ul class="muted" style="margin:6px 0 0 18px;padding:0"><li>Answer quiz questions right (instant points, plus a bonus for a perfect score)</li><li>Complete party challenges, then tap to confirm</li><li>Join the Saturday night scavenger hunt</li><li>Earn badges for milestones</li></ul></div>`;
+  <div class="card"><b>Ways to earn points</b><ul class="muted" style="margin:6px 0 0 18px;padding:0"><li>Answer quiz questions right (instant points, plus a bonus for a perfect score)</li><li>Complete challenges, then tap to confirm</li><li>Make predictions about the wedding. Right answers score once the day has happened.</li>${isRemote() ? "<li>Take photos in the booth, send us love, watch the ceremony and spot Key West at home</li>" : "<li>Join the Saturday night scavenger hunt</li><li>Earn badges for milestones</li>"}</ul></div>`;
 }
 
 /* ---------- BACKGROUND MUSIC ---------- */

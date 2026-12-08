@@ -236,3 +236,6 @@ body.remote .muted{font-size:.98rem}
 .hwm{border:0;display:flex;gap:12px;align-items:center;text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer}
 .hwm img{width:44%;border-radius:12px;flex:none;max-height:170px;object-fit:cover}
 .hwm p{margin:4px 0;font-size:.9rem;line-height:1.35}.hwm small{color:var(--coral);font-weight:700}
+
+.pred .opt{margin-top:8px}.pred .opt.pick{border-color:var(--teal-d);background:#e3f7ee;font-weight:800}
+.pred .opt:disabled{opacity:1}
