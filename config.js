@@ -171,7 +171,7 @@ window.WEDDING = {
       place: "Mattheessen's Candy Kitchen", address: "419 D Duval Street, Key West, FL 33040",
       mapQuery: "Mattheessen's Candy Kitchen 419 D Duval Street, Key West, FL", icon: "🍪",
       notes: "Scavenger hunt scoring stops at 10:00 PM. Meet here for dessert, scoring and the scavenger hunt winners! The shop is open until midnight, so there's no rush. Phone: (305) 923-5418." },
-    { title: "Party on Duval Street", start: "2026-12-12T23:00:00-05:00", end: "2026-12-12T23:59:00-05:00",
+    { title: "Party on Duval Street", start: "2026-12-12T23:00:00-05:00", end: "2026-12-12T23:59:00-05:00", endLabel: "till",
       place: "Duval Street", address: "Duval St, Key West, FL 33040",
       mapQuery: "Duval Street, Key West, FL", icon: "🎉",
       notes: "After dessert and the winners, let's party on Duval! (Time to be announced.)" }

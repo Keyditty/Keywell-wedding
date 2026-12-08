@@ -324,7 +324,7 @@ function events() {
   items.map(e => {
     const day = fmt(e.start, { weekday: "long", month: "long", day: "numeric" });
     const head = day !== lastDay ? `<h3 style="margin:14px 2px 8px;color:var(--teal-d)">${day}</h3>` : ""; lastDay = day;
-    const time = fmt(e.start, { hour: "numeric", minute: "2-digit" }) + (e.end ? " – " + fmt(e.end, { hour: "numeric", minute: "2-digit" }) : "");
+    const time = fmt(e.start, { hour: "numeric", minute: "2-digit" }) + (e.endLabel ? " – " + e.endLabel : e.end ? " – " + fmt(e.end, { hour: "numeric", minute: "2-digit" }) : "");
     return head + `<div class="card ev ${e.official ? "" : "mine"}"><div class="ico">${e.icon || "📝"}</div><div style="flex:1">
       <h3>${esc(e.title)} ${e.official ? "" : '<span class="tag">My plan</span>'}</h3>
       <div class="when">${time}</div>
