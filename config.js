@@ -55,6 +55,61 @@ window.WEDDING = {
   ],
 
 
+
+  // ---------- PREDICTIONS (everyone). Fill in `answer` (the index of the right option, starting at 0) after the wedding to award points. ----------
+  predictions: [
+    { id: "p1", q: "Who will cry first at the ceremony?", options: ["Toni", "Matthew", "The officiant", "Someone in the front row"], answer: null, points: 10 },
+    { id: "p2", q: "Will the ceremony start on time?", options: ["Right on time", "Up to 10 minutes late", "More than 10 minutes late"], answer: null, points: 10 },
+    { id: "p3", q: "How long will the ceremony last?", options: ["Under 10 minutes", "10 to 20 minutes", "Over 20 minutes"], answer: null, points: 10 },
+    { id: "p4", q: "What will the weather be at 5 PM?", options: ["Sunny", "Partly cloudy", "Cloudy", "Rain"], answer: null, points: 10 },
+    { id: "p5", q: "Will a rooster crash the ceremony?", options: ["Yes, bok bok!", "Nope"], answer: null, points: 10 },
+    { id: "p6", q: "Who will say \"I do\" louder?", options: ["Toni", "Matthew", "It's a tie"], answer: null, points: 10 },
+    { id: "p7", q: "How long will the kiss last?", options: ["A quick peck (under 3 seconds)", "A nice one (3 to 6 seconds)", "A movie kiss (over 6 seconds)"], answer: null, points: 10 },
+    { id: "p8", q: "How will Matthew react when he sees Toni?", options: ["Big smile", "Happy tears", "Speechless", "A little dance"], answer: null, points: 10 }
+  ],
+
+  // ---------- FOR GUESTS WHO CAN'T BE THERE: their own challenges and level thresholds ----------
+  remote: {
+    levels: [
+      { n: 1, icon: "🐚", title: "New Conch in Town", min: 0, msg: "Welcome to the celebration!" },
+      { n: 2, icon: "🪼", title: "Jellyfish Hunter", min: 40, msg: "I'm ready!" },
+      { n: 3, icon: "🍍", title: "Bikini Bottom Resident", min: 80, msg: "Bikini Bottom salutes you!" },
+      { n: 4, icon: "🤝", title: "Best Friends Forever", min: 130, msg: "Best Friends Forever!" },
+      { n: 5, icon: "🍔", title: "Employee of the Month", min: 190, msg: "Order up! Employee of the Month!" },
+      { n: 6, icon: "🛥️", title: "Prestige Worldwide", min: 250, msg: "Welcome to Prestige Worldwide!" },
+      { n: 7, icon: "🥜", title: "Goofy Goober", min: 320, msg: "You're a Goofy Goober!" },
+      { n: 8, icon: "🍷", title: "Catalina Wine Mixer VIP", min: 400, msg: "Look at you, Catalina VIP!" },
+      { n: 9, icon: "🔱", title: "King Neptune", min: 480, msg: "All hail King Neptune!" },
+      { n: 10, icon: "👑", title: "Key West Legend", min: 560, msg: "You're a Key West Legend, from anywhere!" }
+    ],
+    challengeCats: [
+      { id: "rt", icon: "🥂", name: "Celebrate with us" },
+      { id: "rk", icon: "🌴", name: "Spot Key West (at home)" }
+    ],
+    challenges: [
+      { id: "R01", cat: "rt", title: "Take a photo in the Virtual Photo Booth.", points: 10, ev: "Tracked by the app", auto: "booth1" },
+      { id: "R02", cat: "rt", title: "Take five photos in the booth.", points: 20, ev: "Tracked by the app", auto: "booth5" },
+      { id: "R03", cat: "rt", title: "Send us some love by email.", points: 15, ev: "Tracked by the app", auto: "love" },
+      { id: "R04", cat: "rt", title: "Raise a virtual toast.", points: 10, ev: "Tracked by the app", auto: "toast" },
+      { id: "R05", cat: "rt", title: "Watch the ceremony livestream (or the replay).", points: 20, ev: "Honor system", yes: "✅ Yes, I watched!" },
+      { id: "R06", cat: "rt", title: "Add a photo to the Wedding Album.", points: 15, ev: "Photo", yes: "✅ Yes, I added one!" },
+      { id: "R07", cat: "rt", title: "Dress up for the ceremony and take a photo of your outfit.", points: 15, ev: "Photo" },
+      { id: "R08", cat: "rt", title: "Toast us at 5:00 PM Eastern on Friday with a drink in hand.", points: 15, ev: "Photo" },
+      { id: "R10", cat: "rk", title: "Find a pineapple, in your kitchen or at the store.", points: 10, ev: "Photo", icon: "🍍" },
+      { id: "R11", cat: "rk", title: "Spot a rooster or chicken. A toy or a picture counts.", points: 10, ev: "Photo", icon: "🐓" },
+      { id: "R12", cat: "rk", title: "Find a conch shell or any seashell.", points: 10, ev: "Photo", icon: "🐚" },
+      { id: "R13", cat: "rk", title: "Find a palm tree, or something shaped like one.", points: 10, ev: "Photo", icon: "🌴" },
+      { id: "R14", cat: "rk", title: "Make a tropical drink in the fanciest glass you own.", points: 10, ev: "Photo", icon: "🍹" },
+      { id: "R15", cat: "rk", title: "Find a flamingo. A pink lawn flamingo, shirt or pool float counts.", points: 10, ev: "Photo", icon: "🦩" },
+      { id: "R16", cat: "rk", title: "Eat a slice of key lime pie (or anything lime) and share a photo.", points: 10, ev: "Photo", icon: "🥧" },
+      { id: "R17", cat: "rk", title: "Find a key and hold it up for a \"Key West\" photo.", points: 5, ev: "Photo", icon: "🔑" },
+      { id: "R18", cat: "rk", title: "Strike your best pirate pose.", points: 15, ev: "Photo", icon: "🏴‍☠️" },
+      { id: "R19", cat: "rk", title: "Strike your best Step Brothers pose. Bunk beds optional.", points: 15, ev: "Photo", icon: "🥁" },
+      { id: "R20", cat: "rk", title: "Do your best SpongeBob impression on video.", points: 20, ev: "Video", icon: "🧽" },
+      { id: "R21", cat: "rk", title: "Take a photo of a sunset on the wedding weekend.", points: 15, ev: "Photo", icon: "🌅" }
+    ]
+  },
+
   // ---------- LEVELS (based on Total Weekend Points = Party Points + Hunt Score) ----------
   levels: [
     { n: 1, icon: "🐚", title: "New Conch in Town", min: 0, msg: "Welcome to the island!" },
