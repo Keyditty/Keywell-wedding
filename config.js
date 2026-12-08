@@ -6,7 +6,7 @@ window.WEDDING = {
   hashtag: "#KeyWestKeywells",
   location: "Key West, Florida",
   // ISO date/time of the ceremony (used for the countdown)
-  date: "2026-12-11T17:00:00-05:00",
+  date: "2026-12-11T16:30:00-05:00",
   welcome: "Welcome to our Key West wedding! Explore the schedule, snap photos in the booth, test your knowledge, and hunt for treasure around the island.",
 
   // Drop your photos in /assets and set the filenames here.
@@ -61,7 +61,7 @@ window.WEDDING = {
     { id: "p1", q: "Who will cry first at the ceremony?", options: ["Toni", "Matthew", "The officiant", "Someone in the front row"], answer: null, points: 10 },
     { id: "p2", q: "Will the ceremony start on time?", options: ["Right on time", "Up to 10 minutes late", "More than 10 minutes late"], answer: null, points: 10 },
     { id: "p3", q: "How long will the ceremony last?", options: ["Under 10 minutes", "10 to 20 minutes", "Over 20 minutes"], answer: null, points: 10 },
-    { id: "p4", q: "What will the weather be at 5 PM?", options: ["Sunny", "Partly cloudy", "Cloudy", "Rain"], answer: null, points: 10 },
+    { id: "p4", q: "What will the weather be at 4:30 PM?", options: ["Sunny", "Partly cloudy", "Cloudy", "Rain"], answer: null, points: 10 },
     { id: "p5", q: "Will a rooster crash the ceremony?", options: ["Yes, bok bok!", "Nope"], answer: null, points: 10 },
     { id: "p6", q: "Who will say \"I do\" louder?", options: ["Toni", "Matthew", "It's a tie"], answer: null, points: 10 },
     { id: "p7", q: "How long will the kiss last?", options: ["A quick peck (under 3 seconds)", "A nice one (3 to 6 seconds)", "A movie kiss (over 6 seconds)"], answer: null, points: 10 },
@@ -94,7 +94,7 @@ window.WEDDING = {
       { id: "R05", cat: "rt", title: "Watch the ceremony livestream (or the replay).", points: 20, ev: "Honor system", yes: "✅ Yes, I watched!" },
       { id: "R06", cat: "rt", title: "Add a photo to the Wedding Album.", points: 15, ev: "Photo", yes: "✅ Yes, I added one!" },
       { id: "R07", cat: "rt", title: "Dress up for the ceremony and take a photo of your outfit.", points: 15, ev: "Photo" },
-      { id: "R08", cat: "rt", title: "Toast us at 5:00 PM Eastern on Friday with a drink in hand.", points: 15, ev: "Photo" },
+      { id: "R08", cat: "rt", title: "Toast us at 4:30 PM Eastern on Friday with a drink in hand.", points: 15, ev: "Photo" },
       { id: "R10", cat: "rk", title: "Find a pineapple, in your kitchen or at the store.", points: 10, ev: "Photo", icon: "🍍" },
       { id: "R11", cat: "rk", title: "Spot a rooster or chicken. A toy or a picture counts.", points: 10, ev: "Photo", icon: "🐓" },
       { id: "R12", cat: "rk", title: "Find a conch shell or any seashell.", points: 10, ev: "Photo", icon: "🐚" },
@@ -141,10 +141,10 @@ window.WEDDING = {
     { title: "Arrivals & Welcome Drinks", start: "2026-12-10T18:00:00-05:00", end: "2026-12-10T20:30:00-05:00",
       place: "TBD", address: "Key West, FL", icon: "🍹", noMap: true,
       notes: "Settle in and say hello. Casual island attire. (Place to be announced.)" },
-    { title: "Wedding Ceremony", start: "2026-12-11T17:00:00-05:00", end: "2026-12-11T18:00:00-05:00",
+    { title: "Wedding Ceremony", start: "2026-12-11T16:30:00-05:00", end: "2026-12-11T17:30:00-05:00",
       place: "Smathers Beach — Entrance 8", address: "S Roosevelt Blvd, Key West, FL",
       mapQuery: "Wedding Beach Entrance, Key West, FL", ll: [24.552128, -81.7697861], icon: "💍",
-      notes: "5:00 PM at Entrance 8. Beach formal, barefoot encouraged. Sunset is around 5:40 PM. Photos follow the ceremony." },
+      notes: "4:30 PM at Entrance 8. Beach formal, barefoot encouraged. Sunset is around 5:40 PM. Photos follow the ceremony." },
     { title: "Wedding Dinner at Martin's", start: "2026-12-11T18:30:00-05:00", end: "2026-12-11T22:30:00-05:00",
       place: "Martin's", address: "917 Duval St, Key West, FL 33040",
       mapQuery: "Martin's 917 Duval St, Key West, FL 33040", icon: "🥂",
@@ -183,7 +183,7 @@ window.WEDDING = {
   mapCenter: [24.5510, -81.7900],
   places: [
     { name: "Wedding Ceremony — Smathers Beach, Entrance 8", cat: "wedding", lat: 24.552128, lng: -81.7697861,
-      note: "Fri Dec 11, 5:00 PM. Use beach access #8 off S Roosevelt Blvd.",
+      note: "Fri Dec 11, 4:30 PM. Use beach access #8 off S Roosevelt Blvd.",
       mapQuery: "Wedding Beach Entrance, Key West, FL", ll: [24.552128, -81.7697861] },
     { name: "Martin's (Wedding Dinner)", cat: "eat", lat: 24.5501, lng: -81.7995, approx: true,
       note: "917 Duval St, Key West, FL 33040. Dinner after the ceremony and pictures.",
@@ -211,7 +211,7 @@ window.WEDDING = {
   // Handy tips shown under the map
   info: [
     "Key West is small: most of Old Town is walkable or an easy bike ride.",
-    "The ceremony is on the beach at 5:00 PM and sunset is around 5:40 PM — bring a light layer for after dark.",
+    "The ceremony is on the beach at 4:30 PM and sunset is around 5:40 PM — bring a light layer for after dark.",
     "Dinner at Martin's is on Duval Street, a short ride from Smathers Beach."
   ],
 
