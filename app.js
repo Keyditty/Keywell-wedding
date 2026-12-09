@@ -490,15 +490,20 @@ function paneClick(e) {
 }
 // Two steps: 1) take (or pick) the photo, 2) add props, then save.
 function setMode() { const edit = !!cam.file; $("#livebar").hidden = edit; $("#editbar").hidden = !edit; }
-function capture() {
+async function capture() {
   const v = $("#vid"); if (!(cam.stream && v.videoWidth)) return toast("Start the camera first!");
-  const W_ = 1080, H_ = 1440, c = document.createElement("canvas"); c.width = W_; c.height = H_; const x = c.getContext("2d"), sw = v.videoWidth, sh = v.videoHeight;
+  const W_ = 1080, H_ = 1440; let c = document.createElement("canvas"); c.width = W_; c.height = H_; const x = c.getContext("2d"), sw = v.videoWidth, sh = v.videoHeight;
   const sa = sw / sh, ta = W_ / H_; let cx = 0, cy = 0, cw = sw, ch = sh; if (sa > ta) { cw = sh * ta; cx = (sw - cw) / 2; } else { ch = sw / ta; cy = (sh - ch) / 2; }
   x.save(); if (cam.facing === "user") { x.translate(W_, 0); x.scale(-1, 1); } x.drawImage(v, cx, cy, cw, ch, 0, 0, W_, H_); x.restore();
   const fl = document.createElement("div"); fl.className = "flash go"; document.body.appendChild(fl); setTimeout(() => fl.remove(), 400);
+  if (cam.filter === "argyle") { // two-person portrait: one photo per person, each dropped into its own opening
+    if (!cam.pA) { cam.pA = c; renderFrames(); return toast("Person 1 saved! Now person 2: fill the oval and tap the shutter."); }
+    c = await argyleCompose(cam.pA, c); cam.pA = null; cam.filter = "none"; renderFrames();
+  }
   const img = new Image(); img.onload = () => { cam.file = img; cam.fromCam = true; camOff(); $("#vid").hidden = true; $("#ph").hidden = true; $("#start").textContent = "Start Camera"; drawFileBg(); setMode(); renderStickers(); }; img.src = c.toDataURL("image/jpeg", 0.95);
 }
 function retake() {
+  cam.pA = null; renderFrames();
   cam.stickers = []; cam.sel = -1; const back = cam.fromCam; cam.file = false; const fb = $("#filebg"); if (fb) fb.remove(); renderStickers(); setMode();
   $("#vid").hidden = false; $("#ph").hidden = false; if (back) startCam();
 }
@@ -527,8 +532,18 @@ async function startCam() {
 }
 function renderFrames() {
   $("#frames").innerHTML = FILTERS.map(f => `<button class="chip ${cam.filter === f.id ? "on" : ""}" data-f="${f.id}">${f.icon} ${f.name}</button>`).join("");
-  $("#frames").onclick = e => { const b = e.target.closest("button"); if (!b) return; cam.filter = b.dataset.f; renderFrames(); const hf = FILTERS.find(f => f.id === cam.filter); if (hf && hf.hint) toast(hf.hint); };
-  const fl = $("#fil"); fl.hidden = cam.filter === "none"; if (cam.filter !== "none") fl.src = filterUrl(cam.filter);
+  $("#frames").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.f !== "argyle") cam.pA = null; cam.filter = b.dataset.f; renderFrames(); const hf = FILTERS.find(f => f.id === cam.filter); if (hf && hf.hint) toast(hf.hint); };
+  const fl = $("#fil"); fl.hidden = cam.filter === "none"; if (cam.filter !== "none") fl.src = cam.filter === "argyle" && !cam.file ? argyleGuide(cam.pA ? 2 : 1) : filterUrl(cam.filter);
+}
+// Argyle portrait: the guide oval shows where to put your face; each person's photo is placed into one opening.
+const AG = { gx: 540, gy: 600, grx: 190, gry: 262, holes: [[429, 390, 158, 220], [677, 744, 158, 204]] };
+const argyleGuide = n => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1440"><path fill-rule="evenodd" fill="#000" fill-opacity=".5" d="M0 0H1080V1440H0Z M${AG.gx - AG.grx} ${AG.gy} a${AG.grx} ${AG.gry} 0 1 0 ${AG.grx * 2} 0 a${AG.grx} ${AG.gry} 0 1 0 ${-AG.grx * 2} 0Z"/><ellipse cx="${AG.gx}" cy="${AG.gy}" rx="${AG.grx}" ry="${AG.gry}" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="22 14"/><rect x="90" y="1180" width="900" height="130" rx="40" fill="#14313a" fill-opacity=".8"/><text x="540" y="1262" font-family="Arial,sans-serif" font-weight="800" font-size="56" text-anchor="middle" fill="#fff">Person ${n}: fill the oval</text></svg>`);
+async function argyleCompose(a, b) {
+  const out = document.createElement("canvas"); out.width = 1080; out.height = 1440; const x = out.getContext("2d"), s = Math.max(AG.holes[0][2] / AG.grx, AG.holes[1][3] / AG.gry);
+  x.fillStyle = "#000"; x.fillRect(0, 0, 1080, 1440);
+  [a, b].forEach((p, i) => { const [hx, hy, rx, ry] = AG.holes[i]; x.save(); x.beginPath(); x.ellipse(hx, hy, rx + 10, ry + 10, 0, 0, 7); x.clip(); x.drawImage(p, hx - AG.gx * s, hy - AG.gy * s, 1080 * s, 1440 * s); x.restore(); });
+  try { x.drawImage(await filterImg("argyle"), 0, 0, 1080, 1440); } catch (e) {}
+  return out;
 }
 const wrap = t => { const out = []; let line = ""; t.split(" ").forEach(w => { if (line && (line + " " + w).length > 17) { out.push(line); line = w; } else line = line ? line + " " + w : w; }); out.push(line); return out; };
 const artCache = {};
