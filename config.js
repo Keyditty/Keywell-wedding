@@ -254,7 +254,7 @@ window.WEDDING = {
   howWeMet: { photo: "assets/photos/vegas-bacon.jpg", title: "We knew from the beginning", text: "Las Vegas, ringing in 2013, soon after we met. The fortune cookie said it first: \"Stop searching forever. Happiness is just next to you.\"" },
   albumUrl: "https://photos.app.goo.gl/QiCK2ywZdKqRkydZ7",                                          // shared Google Photos album link
   love: {
-    emails: ["Mkeywell@yahoo.com", "Tonikeywell@yahoo.com"],   // "Send Us Love" emails go to both
+    emails: ["Mkeywell@yahoo.com", "tonikeywell@gmail.com"],   // "Send Us Love" emails go to both
     subject: "Love for Toni & Matthew",
     templates: [
       { icon: "🎉", title: "Congratulations", body: "Congratulations, Toni and Matthew! I'm celebrating with you from afar and wanted to send you both my love." },
