@@ -432,7 +432,7 @@ function booth() {
   <p class="muted boothnote">📬 Your photos stay on your phone, so we can't see them. After you take one, tap <b>Send to Toni &amp; Matthew</b> to share your favorites with us.</p>
   <div class="stage" id="stage">
     <video id="vid" playsinline muted autoplay></video>
-    <div class="ph" id="ph"><div><div style="font-size:3rem">📷</div><p>Tap <b>Start Camera</b> to begin</p></div></div>
+    <div class="ph" id="ph"><div><p style="font-size:1.15rem;margin:0">Tap below to <b>start camera</b></p><div class="phar" aria-hidden="true">⬇️</div></div></div>
     <img class="fil" id="fil" alt="" hidden>
   </div>
   <div class="chips fchips" id="frames"></div>
