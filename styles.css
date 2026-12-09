@@ -147,6 +147,7 @@ input[type=date],input[type=time]{font:inherit;padding:11px 12px;border-radius:1
 .tabsm{display:flex;gap:8px}.tabsm button{border:2px solid var(--teal);background:#fff;color:var(--teal);border-radius:999px;padding:8px 18px;font-weight:700}
 .tabsm button.on{background:var(--teal);color:#fff}
 
+.phar{font-size:3.2rem;margin-top:10px;animation:phb 1s ease-in-out infinite;pointer-events:none}@keyframes phb{50%{transform:translateY(12px)}}
 .stage .ph[hidden],.stage video[hidden]{display:none}
 
 .tour{justify-content:center;gap:18px}
