@@ -455,7 +455,14 @@ function booth() {
   renderFrames(); renderStickers(); renderGallery();
   $("#start").onclick = startCam; $("#flip").onclick = () => { cam.facing = cam.facing === "user" ? "environment" : "user"; startCam(); };
   $("#snap").onclick = capture; $("#save").onclick = snap; $("#retake").onclick = retake;
-  $("#pick").onchange = e => { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.onload = () => { cam.file = img; cam.fromCam = false; camOff(); $("#ph").hidden = true; $("#vid").hidden = true; drawFileBg(); setMode(); }; img.src = URL.createObjectURL(f); };
+  $("#pick").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const img = new Image();
+    if (cam.filter === "argyle") { img.onload = async () => { // a picked photo counts as one person's photo: cover-crop it to 3:4 and use the same two-step flow
+      const c = document.createElement("canvas"); c.width = 1080; c.height = 1440; const x = c.getContext("2d"), sw = img.naturalWidth, sh = img.naturalHeight, ta = 0.75; let cx = 0, cy = 0, cw = sw, ch = sh;
+      if (sw / sh > ta) { cw = sh * ta; cx = (sw - cw) / 2; } else { ch = sw / ta; cy = (sh - ch) / 2; } x.drawImage(img, cx, cy, cw, ch, 0, 0, 1080, 1440);
+      const out = await argyleStep(c); if (!out) return toast("Person 1 saved! Now pick or take person 2's photo. Close-ups with the face in the middle work best.");
+      const r = new Image(); r.onload = () => { cam.file = r; cam.fromCam = false; camOff(); $("#ph").hidden = true; $("#vid").hidden = true; drawFileBg(); setMode(); renderStickers(); }; r.src = out.toDataURL("image/jpeg", 0.95); };
+      img.src = URL.createObjectURL(f); return; }
+    img.onload = () => { cam.file = img; cam.fromCam = false; camOff(); $("#ph").hidden = true; $("#vid").hidden = true; drawFileBg(); setMode(); }; img.src = URL.createObjectURL(f); };
   renderPane();
   $("#editbar").addEventListener("click", e => { if (e.target.closest("#pane,#btabs")) paneClick(e); });
   setupDrag(); setMode();
@@ -496,10 +503,7 @@ async function capture() {
   const sa = sw / sh, ta = W_ / H_; let cx = 0, cy = 0, cw = sw, ch = sh; if (sa > ta) { cw = sh * ta; cx = (sw - cw) / 2; } else { ch = sw / ta; cy = (sh - ch) / 2; }
   x.save(); if (cam.facing === "user") { x.translate(W_, 0); x.scale(-1, 1); } x.drawImage(v, cx, cy, cw, ch, 0, 0, W_, H_); x.restore();
   const fl = document.createElement("div"); fl.className = "flash go"; document.body.appendChild(fl); setTimeout(() => fl.remove(), 400);
-  if (cam.filter === "argyle") { // two-person portrait: one photo per person, each dropped into its own opening
-    if (!cam.pA) { cam.pA = c; renderFrames(); return toast("Person 1 saved! Now person 2: fill the oval and tap the shutter."); }
-    c = await argyleCompose(cam.pA, c); cam.pA = null; cam.filter = "none"; renderFrames();
-  }
+  if (cam.filter === "argyle") { c = await argyleStep(c); if (!c) return; } // two-person portrait: one photo per person
   const img = new Image(); img.onload = () => { cam.file = img; cam.fromCam = true; camOff(); $("#vid").hidden = true; $("#ph").hidden = true; $("#start").textContent = "Start Camera"; drawFileBg(); setMode(); renderStickers(); }; img.src = c.toDataURL("image/jpeg", 0.95);
 }
 function retake() {
@@ -538,6 +542,10 @@ function renderFrames() {
 // Argyle portrait: the guide oval shows where to put your face; each person's photo is placed into one opening.
 const AG = { gx: 540, gy: 600, grx: 190, gry: 262, holes: [[429, 390, 158, 220], [677, 744, 158, 204]] };
 const argyleGuide = n => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1440"><path fill-rule="evenodd" fill="#000" fill-opacity=".5" d="M0 0H1080V1440H0Z M${AG.gx - AG.grx} ${AG.gy} a${AG.grx} ${AG.gry} 0 1 0 ${AG.grx * 2} 0 a${AG.grx} ${AG.gry} 0 1 0 ${-AG.grx * 2} 0Z"/><ellipse cx="${AG.gx}" cy="${AG.gy}" rx="${AG.grx}" ry="${AG.gry}" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="22 14"/><rect x="90" y="1180" width="900" height="130" rx="40" fill="#14313a" fill-opacity=".8"/><text x="540" y="1262" font-family="Arial,sans-serif" font-weight="800" font-size="56" text-anchor="middle" fill="#fff">Person ${n}: fill the oval</text></svg>`);
+async function argyleStep(c) { // 1st call keeps person 1's photo; 2nd call returns both faces placed in the portrait
+  if (!cam.pA) { cam.pA = c; renderFrames(); toast("Person 1 saved! Now person 2: fill the oval and tap the shutter, or pick a photo."); return null; }
+  const out = await argyleCompose(cam.pA, c); cam.pA = null; cam.filter = "none"; renderFrames(); return out;
+}
 async function argyleCompose(a, b) {
   const out = document.createElement("canvas"); out.width = 1080; out.height = 1440; const x = out.getContext("2d"), s = Math.max(AG.holes[0][2] / AG.grx, AG.holes[1][3] / AG.gry);
   x.fillStyle = "#000"; x.fillRect(0, 0, 1080, 1440);
