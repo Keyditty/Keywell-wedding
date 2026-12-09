@@ -102,29 +102,36 @@
 
     { id: "portrait", name: "Step Brothers Portrait", icon: "👔", hint: "Line up your two faces in the ovals!", svg: W => { const r = rng(21); let hair1 = "", hair2 = "";
       const curls = (cx, cy, rx, ry, col, n) => { let o = ""; for (let i = 0; i < n; i++) { const a = Math.PI * (1.05 + .9 * i / (n - 1)), x = cx + Math.cos(a) * (rx + 10 + r() * 20), y = cy + Math.sin(a) * (ry + 6 + r() * 18); o += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(34 + r() * 20).toFixed(0)}" fill="${col}"/>`; } return o + `<ellipse cx="${cx}" cy="${cy - ry + 18}" rx="${rx + 20}" ry="60" fill="${col}"/>`; };
-      hair1 = curls(390, 360, 135, 170, "#7a4a22", 11); hair2 = curls(640, 850, 150, 185, "#2a1a12", 12);
-      const dim = "#14316b";
+      // Two people, drawn with real proportions: head, neck, sloped shoulders, torso, arms, a hand resting on a shoulder.
+      const skin = "#e3b08a", skinD = "#c98f68", ink = "#14316b", shirt = "#b9a9de", shirtD = "#8e7cc0";
+      hair1 = curls(400, 380, 124, 158, "#7a4a22", 12); hair2 = curls(680, 850, 134, 170, "#2a1a12", 13);
+      const dim = ink;
+      const ear = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="17" ry="32" fill="${skin}" stroke="${skinD}" stroke-width="4"/>`;
       return svg(`<defs>
         <radialGradient id="bg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#4b7bc4"/><stop offset="1" stop-color="#173a7a"/></radialGradient>
         <pattern id="arg1" width="100" height="130" patternUnits="userSpaceOnUse"><rect width="100" height="130" fill="#4a4d3e"/><polygon points="50,0 100,65 50,130 0,65" fill="#8a8a74" opacity=".55"/><polygon points="50,25 78,65 50,105 22,65" fill="#6b3f35"/><path d="M0 0 L100 130 M100 0 L0 130" stroke="#d9d3b8" stroke-width="3" opacity=".6"/></pattern>
         <pattern id="arg2" width="110" height="140" patternUnits="userSpaceOnUse"><rect width="110" height="140" fill="#5d1f3d"/><polygon points="55,0 110,70 55,140 0,70" fill="#9b8f86" opacity=".6"/><polygon points="55,28 86,70 55,112 24,70" fill="#6f7a5c"/><path d="M0 0 L110 140 M110 0 L0 140" stroke="#e5d9c9" stroke-width="3" opacity=".6"/></pattern>
-        <mask id="m"><rect width="1080" height="1440" fill="#fff"/><ellipse cx="390" cy="360" rx="128" ry="165" fill="#000"/><ellipse cx="640" cy="850" rx="142" ry="178" fill="#000"/></mask></defs>
-      <g mask="url(#m)">
+        <mask id="m"><rect width="1080" height="1440" fill="#fff"/><ellipse cx="400" cy="380" rx="122" ry="158" fill="#000"/><ellipse cx="680" cy="850" rx="132" ry="170" fill="#000"/></mask></defs>
+      <g mask="url(#m)" stroke-linejoin="round" stroke-linecap="round">
         <rect width="1080" height="1440" fill="url(#bg)"/>${Array.from({ length: 14 }, () => `<circle cx="${(r() * 1080).toFixed(0)}" cy="${(r() * 1440).toFixed(0)}" r="${(90 + r() * 160).toFixed(0)}" fill="#fff" opacity=".05"/>`).join("")}
-        ${hair1}
-        <rect x="335" y="500" width="110" height="130" fill="#e3b08a"/>
-        <path d="M30 1100 Q60 640 390 610 Q720 640 760 1100 L760 1440 H30Z" fill="#aab9e6" stroke="#14316b" stroke-width="5"/>
-        <path d="M120 1440 Q110 860 390 700 Q670 860 690 1440Z" fill="url(#arg1)" stroke="#2c2e24" stroke-width="5"/>
-        <path d="M330 620 L390 760 L450 620 L420 604 L390 640 L360 604Z" fill="#d6defa" stroke="#14316b" stroke-width="4"/>
-        ${hair2}
-        <rect x="585" y="1010" width="110" height="120" fill="#e3b08a"/>
-        <path d="M250 1440 Q250 1130 640 1080 Q1030 1130 1060 1440Z" fill="#b7c4ee" stroke="#14316b" stroke-width="5"/>
-        <path d="M330 1440 Q380 1170 640 1140 Q900 1170 990 1440Z" fill="url(#arg2)" stroke="#2f0f20" stroke-width="5"/>
-        <path d="M560 1070 L640 1200 L720 1070 L690 1050 L640 1100 L590 1050Z" fill="#dbe3fb" stroke="#14316b" stroke-width="4"/>
-        <path d="M190 1010 Q300 1040 450 1060 L470 1110 Q330 1110 160 1070Z" fill="#aab9e6" stroke="#14316b" stroke-width="5"/>
-        <g stroke="#14316b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M430 1052 Q470 1020 520 1056 L508 1112 Q470 1124 424 1106Z" fill="#e3b08a"/><path d="M450 1058 L440 1096 M474 1054 L468 1100 M498 1062 L492 1104" fill="none" stroke-width="3.5"/></g>
+        <!-- back person: hair, ears, neck, shirt with sloped shoulders, argyle vest, collar -->
+        ${hair1}${ear(272, 392)}${ear(528, 392)}
+        <path d="M345 520 L335 640 Q400 690 465 640 L455 520Z" fill="${skin}" stroke="${skinD}" stroke-width="4"/>
+        <path d="M335 632 Q215 640 150 690 Q105 725 100 810 L92 1440 H708 L700 810 Q695 725 650 690 Q585 640 465 632 Q400 700 335 632Z" fill="${shirt}" stroke="${ink}" stroke-width="5"/>
+        <path d="M222 1440 L238 790 Q262 700 345 655 L400 790 L455 655 Q538 700 562 790 L578 1440Z" fill="url(#arg1)" stroke="#2c2e24" stroke-width="5"/>
+        <path d="M335 632 L400 770 L465 632 L440 612 L400 660 L360 612Z" fill="#e4dcf5" stroke="${ink}" stroke-width="4"/>
+        <!-- front person: hair, ears, neck, shirt, vest, collar -->
+        ${hair2}${ear(542, 862)}${ear(818, 862)}
+        <path d="M620 1000 L610 1125 Q680 1175 750 1125 L740 1000Z" fill="${skin}" stroke="${skinD}" stroke-width="4"/>
+        <path d="M612 1118 Q500 1130 440 1175 Q392 1210 388 1295 L378 1440 H1010 L1002 1295 Q998 1210 950 1175 Q880 1130 748 1118 Q680 1190 612 1118Z" fill="${shirt}" stroke="${ink}" stroke-width="5"/>
+        <path d="M505 1440 L510 1240 Q525 1175 620 1140 L680 1270 L740 1140 Q835 1175 850 1240 L855 1440Z" fill="url(#arg2)" stroke="#2f0f20" stroke-width="5"/>
+        <path d="M612 1118 L680 1250 L748 1118 L724 1098 L680 1142 L636 1098Z" fill="#e4dcf5" stroke="${ink}" stroke-width="4"/>
+        <!-- back person's bent arm: forearm crosses to rest his hand on the front person's shoulder -->
+        <path d="M95 1010 Q120 1000 150 1010 L455 1080 L440 1170 L120 1110Q92 1080 95 1010Z" fill="${shirt}" stroke="${ink}" stroke-width="5"/>
+        <path d="M418 1074 L470 1086 L452 1176 L400 1164Z" fill="${shirtD}" stroke="${ink}" stroke-width="5"/>
+        <g stroke="${ink}" stroke-width="5"><path d="M462 1080 Q520 1060 548 1092 L560 1148 Q500 1190 452 1170Z" fill="${skin}"/><path d="M505 1076 L520 1150 M530 1084 L540 1156 M552 1100 L556 1156" fill="none" stroke="${skinD}" stroke-width="4"/></g>
       </g>
-      <ellipse cx="390" cy="360" rx="128" ry="165" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-dasharray="14 10"/><ellipse cx="640" cy="850" rx="142" ry="178" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-dasharray="14 10"/>`); } },
+      <ellipse cx="400" cy="380" rx="122" ry="158" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-dasharray="14 10"/><ellipse cx="680" cy="850" rx="132" ry="170" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-dasharray="14 10"/>`); } },
 
     { id: "married", name: "Just Married", icon: "🎉", svg: W => { const r = rng(3), cols = ["#ff5fa2", "#22b573", "#ffd23f", "#4aa3df", "#fff", "#ffc2d9"]; let c = "";
       for (let i = 0; i < 120; i++) { const x = r() * 1080, y = r() < .5 ? r() * 360 : 1080 + r() * 360, w = 12 + r() * 22; c += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${(w * .5).toFixed(0)}" rx="3" fill="${cols[i % 6]}" transform="rotate(${(r() * 360).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`; }
