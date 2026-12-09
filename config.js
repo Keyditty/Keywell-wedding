@@ -250,7 +250,7 @@ window.WEDDING = {
 
   // ---------- CELEBRATING FROM AFAR ----------
   // Paste the links here when you have them. Empty = the button says "Coming soon".
-  livestream: { url: "https://video.ibm.com/channel/wtg-live", replayUrl: "", note: "" },      // note: optional, e.g. a password to show under the button
+  livestream: { url: "https://video.ibm.com/channel/wtg-live", replayUrl: "https://video.ibm.com/channel/wtg-live", note: "" },      // note: optional, e.g. a password to show under the button
   howWeMet: { photo: "assets/photos/vegas-bacon.jpg", title: "We knew from the beginning", text: "Las Vegas, ringing in 2013, soon after we met. The fortune cookie said it first: \"Stop searching forever. Happiness is just next to you.\"" },
   albumUrl: "https://photos.app.goo.gl/QiCK2ywZdKqRkydZ7",                                          // shared Google Photos album link
   love: {
