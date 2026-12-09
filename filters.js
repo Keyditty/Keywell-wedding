@@ -133,6 +133,7 @@
       </g>
       <ellipse cx="400" cy="380" rx="122" ry="158" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-dasharray="14 10"/><ellipse cx="680" cy="850" rx="132" ry="170" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-dasharray="14 10"/>`); } },
 
+    { id: "argyle", name: "Argyle Portrait", icon: "🧥", hint: "Line up your two faces in the openings!", png: "assets/filters/argyle.webp", svg: () => "" },
     { id: "married", name: "Just Married", icon: "🎉", svg: W => { const r = rng(3), cols = ["#ff5fa2", "#22b573", "#ffd23f", "#4aa3df", "#fff", "#ffc2d9"]; let c = "";
       for (let i = 0; i < 120; i++) { const x = r() * 1080, y = r() < .5 ? r() * 360 : 1080 + r() * 360, w = 12 + r() * 22; c += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${(w * .5).toFixed(0)}" rx="3" fill="${cols[i % 6]}" transform="rotate(${(r() * 360).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`; }
       let p = ""; for (let i = 0; i < 9; i++) { const x = i * 135, sag = 40 + Math.sin(i / 8 * Math.PI) * 50; p += `<path d="M${x} 40 Q${x + 67} ${40 + sag * .9} ${x + 135} 40" fill="none" stroke="#fff" stroke-width="4"/>`; for (let k = 0; k < 4; k++) { const t = (k + .6) / 4.2, px = x + 135 * t, py = 40 + 2 * t * (1 - t) * sag * .9 * 1.0 * 1.1; p += `<polygon points="${(px - 26).toFixed(0)},${py.toFixed(0)} ${(px + 26).toFixed(0)},${py.toFixed(0)} ${px.toFixed(0)},${(py + 62).toFixed(0)}" fill="${cols[(i * 4 + k) % 4]}"/>`; } }
@@ -143,6 +144,6 @@
   const cache = {};
   window.FILTERS = FILTERS;
   window.filterSvg = id => { const f = FILTERS.find(x => x.id === id); return f ? f.svg(window.WEDDING) : ""; };
-  window.filterUrl = id => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(window.filterSvg(id));
+  window.filterUrl = id => { const f = FILTERS.find(x => x.id === id); return f && f.png ? f.png : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(window.filterSvg(id)); };
   window.filterImg = id => cache[id] || (cache[id] = new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = window.filterUrl(id); }));
 })();
