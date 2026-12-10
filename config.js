@@ -198,7 +198,7 @@ window.WEDDING = {
       mapQuery: "1102 Duval St, Key West, FL 33040" },
     { name: "Grandma Jenny & Papa Rich", cat: "stay", lat: 24.5592203, lng: -81.8042197,
       note: "209 Ann St, Key West, FL 33040.", mapQuery: "209 Ann St, Key West, FL 33040", ll: [24.5592203, -81.8042197] },
-    { name: "The Reach Key West — Armand & Allison, Jazmyn, Maddy", cat: "stay", lat: 24.5452, lng: -81.7998, approx: true,
+    { name: "The Reach Key West — Armand & Allison, Jazmyn, Maddy", cat: "stay", lat: 24.54756, lng: -81.79419, ll: [24.54756, -81.79419],
       note: "1435 Simonton St, Key West, FL 33040. The Reach Key West, Curio Collection by Hilton.",
       mapQuery: "1435 Simonton St, Key West, FL 33040" },
     { name: "Hilton Garden Inn Key West — Olivia & Maddison", cat: "stay", lat: 24.569945, lng: -81.753203,
