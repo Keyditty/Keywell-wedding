@@ -78,7 +78,7 @@ async function loadHunt() {
 // Hunt Score = completed challenges + judge-awarded competitive bonuses. It is its own ledger, separate from Party Points.
 const huntDone = id => id === "L24" ? ["L19", "L21", "L23"].every(x => !!S.hunt[x]) : !!S.hunt[id]; // L24 is awarded automatically
 const itemPts = c => (!huntDone(c.id) || (c.id === "L25" && huntDone("L26")) ? 0 : c.points); // a successful fish toss (L26) replaces L25
-const bonusPts = () => ({ 1: 30, 2: 20, 3: 10 }[(S.bonus || {}).life] || 0) + ((S.bonus || {}).fund ? 30 : 0);
+const bonusPts = () => ({ 1: 30, 2: 20, 3: 10 }[(S.bonus || {}).life] || 0);
 const huntPts = () => (HUNT ? huntItems().reduce((p, c) => p + itemPts(c), 0) + bonusPts() : 0);
 const judgeOn = () => sessionStorage.getItem("kw-judge") === "1";
 const huntClosed = () => !!(HUNT && HUNT.closesAt && Date.now() >= new Date(HUNT.closesAt).getTime() && !judgeOn());
@@ -138,7 +138,6 @@ const BADGES = [
   B("🗺️", "Old Town Adventurer", "Complete 8 different Old Town landmark challenges.", { test: () => LANDMARKS.filter(g => g.some(dn)).length >= 8, prog: () => [Math.min(LANDMARKS.filter(g => g.some(dn)).length, 8), 8] }, 1),
   B("💍", "Love Detective", "Find newlyweds and a couple married at least 40 years.", allOf(["W17", "W18"]), 1),
   B("❤️", "Lifetime of Love", "Win the longest-married couple competitive challenge.", { test: () => (S.bonus || {}).life === 1, prog: () => null }, 1),
-  B("🥂", "Wedding Ambassador", "Get 3 unique wedding drink contributions during the hunt.", { test: () => (S.contrib || []).length >= 3, prog: () => [Math.min((S.contrib || []).length, 3), 3] }, 1),
   B("🍹", "Drinks on Us", "Complete the buy-a-stranger-a-drink and receive-a-drink challenges.", allOf(["W14", "W15"]), 1),
   B("🤗", "Professional Hugger", "Complete the stranger hug challenge.", allOf(["W02"]), 1),
   B("🎤", "Karaoke King or Queen", "Complete 3 challenges that involve singing with other people.", atLeast(SING, 3)),
@@ -804,9 +803,9 @@ async function buildReport() {
   if (!huntOpen()) L("Not revealed yet", ""); else { if (!hc.length) L("None yet", ""); hc.forEach(c => L(`[x] ${c.id}  ${c.title}`, "+" + itemPts(c))); } y += 8;
   H("Competitive bonuses");
   const bo = S.bonus || {}, cps = S.couples || [], ct = (S.contrib || []);
-  if (!bo.life && !bo.fund) L("None verified yet", ""); if (bo.life) L("Longest-married couple ranking: place " + bo.life, "+" + ({ 1: 30, 2: 20, 3: 10 }[bo.life])); if (bo.fund) L("Wedding Drink Fund: most unique contributors", "+30");
+  if (!bo.life) L("None verified yet", ""); if (bo.life) L("Longest-married couple ranking: place " + bo.life, "+" + ({ 1: 30, 2: 20, 3: 10 }[bo.life]));
   if (cps.length) { const b = [...cps].sort((x, y2) => (y2.y * 12 + y2.m) - (x.y * 12 + x.m))[0]; L("Longest-married couple found", `${b.y} yrs ${b.m} mo  (${b.name})`); }
-  if (ct.length) L("Unique drink contributors", String(ct.length)); y += 8;
+  y += 8;
   H("Badges");
   const eb = earnedBadges(); if (!eb.length) L("None yet", ""); eb.forEach(b => L(`${b.name}`, b.desc.slice(0, 40)));
   const blob = d.output("blob"), f = new File([blob], `${(S.name || "guest").replace(/\W+/g, "-")}-wedding-scores.pdf`, { type: "application/pdf" });
@@ -828,7 +827,6 @@ function hunt() {
   ${judge ? `<div class="card judge"><b>⚖️ Judge mode</b>
     <label class="row"><input type="checkbox" id="jv" ${S.huntVerified ? "checked" : ""}> Hunt Score verified</label>
     <label class="row">Longest-married couple place: <select id="jl"><option value="">none</option><option ${bo.life === 1 ? "selected" : ""}>1</option><option ${bo.life === 2 ? "selected" : ""}>2</option><option ${bo.life === 3 ? "selected" : ""}>3</option></select> (+30 / +20 / +10)</label>
-    <label class="row"><input type="checkbox" id="jf" ${bo.fund ? "checked" : ""}> Wedding Drink Fund winner (+30)</label>
     <p class="muted" style="margin:4px 0">Edits stay open for judge corrections after 10:00 PM.</p><button class="btn sm ghost" id="jx">Exit judge mode</button></div>` : ""}
   <div class="score" style="background:linear-gradient(90deg,var(--coral),#e0407f)"><div><small>HUNT SCORE · ${S.huntVerified ? "VERIFIED ✅" : "PROVISIONAL"}</small><br><b>${huntPts()}</b> pts
     <div class="muted" style="color:#fff9">${S.team ? "Team " + esc(S.team) + " · " : ""}${done} of ${items.length} done</div></div><div style="font-size:2rem">🧭</div></div>
@@ -849,11 +847,7 @@ function hunt() {
     <div class="card"><b>❤️ A Lifetime of Love</b><p class="muted">${esc(H.bonuses.love)}</p>
       <div class="row" style="flex-wrap:nowrap"><input type="text" id="cn" placeholder="Couple (e.g. Bob & Jan, Ohio)" style="flex:2;min-width:0"><input type="number" id="cy" placeholder="Yrs" style="width:64px"><input type="number" id="cm" placeholder="Mo" style="width:64px"><button class="btn sm" id="cadd">Add</button></div>
       ${cps.map((x, k) => `<div class="row" style="justify-content:space-between;margin-top:6px"><span>${esc(x.name)}: <b>${x.y} yrs ${x.m} mo</b></span>${closed ? "" : `<button class="btn sm ghost" data-cdel="${k}">✕</button>`}</div>`).join("")}
-      ${best ? `<p><b>Longest so far: ${esc(best.name)} (${best.y} yrs ${best.m} mo)</b></p>` : ""}</div>
-    <div class="card"><b>🥂 The Wedding Drink Fund</b><p class="muted">${esc(H.bonuses.fund)}</p>
-      <div class="row" style="flex-wrap:nowrap"><input type="text" id="dn" placeholder="Name of a contributor" style="flex:1;min-width:0"><button class="btn sm" id="dadd">Add</button></div>
-      ${ct.map((x, k) => `<div class="row" style="justify-content:space-between;margin-top:6px"><span>${esc(x)}</span>${closed ? "" : `<button class="btn sm ghost" data-ddel="${k}">✕</button>`}</div>`).join("")}
-      <p><b>${ct.length} unique contributor${ct.length === 1 ? "" : "s"}</b></p></div></details>`;
+      ${best ? `<p><b>Longest so far: ${esc(best.name)} (${best.y} yrs ${best.m} mo)</b></p>` : ""}</div></details>`;
   const reopen = () => hunt();
   app.querySelectorAll(".fseg button").forEach(b => b.onclick = () => { hFilter = b.dataset.f; hunt(); });
   app.querySelectorAll("details.cat[data-cat]").forEach(d => d.addEventListener("toggle", () => { d.open ? hOpen.add(d.dataset.cat) : hOpen.delete(d.dataset.cat); }));
@@ -867,13 +861,9 @@ function hunt() {
   const pq = $("#payqr"); if (pq) pq.onclick = () => showTip(0);
   $("#cadd").onclick = () => { if (huntClosed()) return toast("Scoring is closed"); const n = $("#cn").value.trim(), y = Math.max(0, parseInt($("#cy").value) || 0), m = Math.min(11, Math.max(0, parseInt($("#cm").value) || 0)); if (!n || (!y && !m)) return toast("Add a name and years/months"); (S.couples = S.couples || []).push({ name: n, y, m }); save(); hunt(); };
   app.querySelectorAll("[data-cdel]").forEach(b => b.onclick = () => { S.couples.splice(+b.dataset.cdel, 1); save(); hunt(); });
-  $("#dadd").onclick = () => { if (huntClosed()) return toast("Scoring is closed"); const n = $("#dn").value.trim(); if (!n) return; S.contrib = S.contrib || [];
-    if (S.contrib.some(x => x.toLowerCase() === n.toLowerCase())) return toast("Already counted. Each person counts once."); S.contrib.push(n); save(); hunt(); };
-  app.querySelectorAll("[data-ddel]").forEach(b => b.onclick = () => { S.contrib.splice(+b.dataset.ddel, 1); save(); hunt(); });
   $("#hh").onclick = () => { if (++judgeTaps < 5) return; judgeTaps = 0; if (judgeOn()) return; const pin = prompt("Judge PIN"); if (pin && pin === String(HUNT.judgePin)) { sessionStorage.setItem("kw-judge", "1"); hunt(); } else if (pin) toast("Wrong PIN"); };
   if (judge) { $("#jv").onchange = e => { S.huntVerified = e.target.checked; save(); hunt(); };
     $("#jl").onchange = e => { S.bonus = S.bonus || {}; S.bonus.life = parseInt(e.target.value) || 0; save(); hunt(); };
-    $("#jf").onchange = e => { S.bonus = S.bonus || {}; S.bonus.fund = e.target.checked; save(); hunt(); };
     $("#jx").onclick = () => { sessionStorage.removeItem("kw-judge"); hunt(); }; }
 }
 
