@@ -139,8 +139,9 @@ window.WEDDING = {
   // start: ISO time, place + address (address opens in Apple Maps)
   events: [
     { title: "Arrivals & Welcome Drinks", start: "2026-12-10T18:00:00-05:00", end: "2026-12-10T20:30:00-05:00",
-      place: "TBD", address: "Key West, FL", icon: "🍹", noMap: true,
-      notes: "Settle in and say hello. Casual island attire. (Place to be announced.)" },
+      place: "Old Town Tavern & Beer Garden", address: "900 Duval St, Key West, FL 33040",
+      mapQuery: "Old Town Tavern & Beer Garden, 900 Duval St, Key West, FL 33040", ll: [24.55181, -81.80006], icon: "🍹",
+      notes: "Settle in and say hello at the Old Town Tavern & Beer Garden. Casual island attire." },
     { title: "Wedding Ceremony", start: "2026-12-11T16:30:00-05:00", end: "2026-12-11T17:30:00-05:00",
       place: "Smathers Beach — Entrance 8", address: "S Roosevelt Blvd, Key West, FL",
       mapQuery: "Wedding Beach Entrance, Key West, FL", ll: [24.552128, -81.7697861], icon: "💍",
@@ -185,6 +186,9 @@ window.WEDDING = {
     { name: "Wedding Ceremony — Smathers Beach, Entrance 8", cat: "wedding", lat: 24.552128, lng: -81.7697861,
       note: "Fri Dec 11, 4:30 PM. Use beach access #8 off S Roosevelt Blvd.",
       mapQuery: "Wedding Beach Entrance, Key West, FL", ll: [24.552128, -81.7697861] },
+    { name: "Old Town Tavern & Beer Garden (Welcome Drinks)", cat: "eat", lat: 24.55181, lng: -81.80006, ll: [24.55181, -81.80006],
+      note: "900 Duval St, Key West, FL 33040. Thu Dec 10, 6:00 PM. Arrivals and welcome drinks.",
+      mapQuery: "Old Town Tavern & Beer Garden, 900 Duval St, Key West, FL 33040" },
     { name: "Martin's (Wedding Dinner)", cat: "eat", lat: 24.55144, lng: -81.79944, ll: [24.55144, -81.79944],
       note: "917 Duval St, Key West, FL 33040. Dinner after the ceremony and pictures.",
       mapQuery: "Martin's 917 Duval St, Key West, FL 33040" },
