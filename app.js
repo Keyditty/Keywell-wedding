@@ -836,8 +836,7 @@ function hunt() {
   <div class="seg fseg">${seg("all", "All")}${seg("todo", "To do")}${seg("done", "Done")}</div>` +
   H.sections.map(s => { const d = s.items.filter(c => huntDone(c.id)).length, shown = s.items.filter(c => hFilter === "all" || (hFilter === "done") === huntDone(c.id)); if (!shown.length) return "";
     return `<details class="cat" data-cat="${s.id}" ${hOpen.has(s.id) || hFilter !== "all" ? "open" : ""}><summary><span>${s.icon} ${esc(s.title)}</span><span class="cnt">${d}/${s.items.length}</span></summary>
-      <p class="muted" style="margin:0 4px 8px">${esc(s.blurb)}</p>${s.mapQuery ? `<div class="row" style="margin-bottom:8px">${mapsBtn(s.mapQuery)}</div>` : ""}
-      ${s.id === "ws" ? `<button class="btn block sun" id="payqr" style="margin-bottom:10px">🍹 Show my Venmo / Cash App QR to a stranger</button>` : ""}` +
+      <p class="muted" style="margin:0 4px 8px">${esc(s.blurb)}</p>${s.mapQuery ? `<div class="row" style="margin-bottom:8px">${mapsBtn(s.mapQuery)}</div>` : ""}` +
       shown.map(c => { const dd = huntDone(c.id), op = hItem === c.id && !dd && !c.auto && !closed, sup = c.id === "L25" && huntDone("L26");
         return `<div class="card ck ${dd ? "done" : ""}" data-h="${c.id}"><div class="box">${dd ? "✓" : ""}</div><div style="flex:1;min-width:0"><b>${esc(c.title)}</b>
           <div class="muted ev">${c.id} · ${esc(c.ev)}${c.loc ? " · " + esc(c.loc) : ""}${sup ? " · replaced by L26" : ""}${dd && S.hunt[c.id] && S.hunt[c.id].note ? " · " + esc(S.hunt[c.id].note) : ""}</div>
@@ -858,7 +857,6 @@ function hunt() {
   app.querySelectorAll("[data-h]").forEach(d => d.onclick = () => { if (huntClosed()) return toast("Scoring closed at 10:00 PM"); const id = d.dataset.h, c = items.find(x => x.id === id); if (!c || c.auto) return;
     if (huntDone(id)) { delete S.hunt[id]; save(); toast("Unchecked"); hunt(); } else { hItem = hItem === id ? null : id; hunt(); } });
   $("#teamb").onclick = () => { S.team = $("#team").value.trim(); save(); toast(S.team ? "Team saved" : "Team cleared"); hunt(); };
-  const pq = $("#payqr"); if (pq) pq.onclick = () => showTip(0);
   $("#cadd").onclick = () => { if (huntClosed()) return toast("Scoring is closed"); const n = $("#cn").value.trim(), y = Math.max(0, parseInt($("#cy").value) || 0), m = Math.min(11, Math.max(0, parseInt($("#cm").value) || 0)); if (!n || (!y && !m)) return toast("Add a name and years/months"); (S.couples = S.couples || []).push({ name: n, y, m }); save(); hunt(); };
   app.querySelectorAll("[data-cdel]").forEach(b => b.onclick = () => { S.couples.splice(+b.dataset.cdel, 1); save(); hunt(); });
   $("#hh").onclick = () => { if (++judgeTaps < 5) return; judgeTaps = 0; if (judgeOn()) return; const pin = prompt("Judge PIN"); if (pin && pin === String(HUNT.judgePin)) { sessionStorage.setItem("kw-judge", "1"); hunt(); } else if (pin) toast("Wrong PIN"); };
