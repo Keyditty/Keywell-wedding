@@ -256,7 +256,7 @@ window.WEDDING = {
   // Wedding-weekend splash screens. 1st open = Coronation Day, 2nd open = Wedding Day (starts the wedding music).
   // song: optional audio file for the Coronation Day card. Drop the file in assets/audio/ with this name (skipped if it isn't there).
   dayCards: [
-    { icon: "👑", kicker: "OH, IT'S", title: "Coronation Day!", msg: "The gates are open and the whole island is invited. Toni & Matthew's Key West wedding weekend has begun!", button: "Let's celebrate!", confetti: "👑❄️✨🎉💖👑🎊", song: "assets/audio/coronation-day.mp3" },
+    { icon: "👑", kicker: "IT'S", title: "Coronation Day!", msg: "The gates are open and the whole island is invited. Toni & Matthew's Key West wedding weekend has begun!", button: "Let's celebrate!", confetti: "👑❄️✨🎉💖👑🎊", song: "assets/audio/coronation-day.mp3" },
     { icon: "💍", kicker: "IT'S", title: "Wedding Day!", msg: "Today Toni & Matthew say \"I do\" on Smathers Beach at 4:30 PM. Turn up the music!", button: "Play our wedding music", confetti: "💍🎉✨💖🥂🎊🌴", music: true }
   ],
   bgMusic: { tracks: ["assets/audio/best-day-ever.mp3", "assets/audio/fun.mp3"], volume: 0.4,
