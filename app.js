@@ -893,9 +893,28 @@ function pickMode() {
     <p class="muted" style="color:#fff;margin:0">You can change this any time.</p>`;
   $("#m1", o).onclick = () => { o.remove(); setGuestMode("inperson"); }; $("#m2", o).onclick = () => { o.remove(); setGuestMode("remote"); };
 }
+// Wedding-weekend splash: the 1st open shows "Coronation Day", the 2nd shows "Wedding Day" (with the wedding music), then never again.
+function showDayCard(then) {
+  const st = S.dayStage || 0, fresh = Date.now() < new Date(W.date).getTime() + 12 * 3600e3;
+  if (st >= 2 || !fresh || !W.dayCards) return then();
+  const D = W.dayCards[st]; S.dayStage = st + 1; save();
+  const o = document.createElement("div"); o.className = "lvlup daycard";
+  const bits = D.confetti.split(/(?:)/u).filter(Boolean);
+  o.innerHTML = `<div class="confetti">${Array.from({ length: 34 }, (_, k) => `<i style="left:${(k * 29) % 100}%;animation-delay:${(k % 9) * .3}s;font-size:${1.3 + (k % 4) * .4}rem">${bits[k % bits.length]}</i>`).join("")}</div>
+    <div class="lvlbox"><div class="lvbig">${D.icon}</div><small>${esc(D.kicker)}</small><h2>${esc(D.title)}</h2><p>${esc(D.msg)}</p><button class="btn">${esc(D.button)}</button></div>`;
+  document.body.appendChild(o);
+  let song = null;
+  if (D.song) { fetch(D.song, { method: "HEAD" }).then(r => { if (r.ok && o.isConnected) { song = new Audio(D.song); song.volume = .7; song.play().catch(() => {}); } }).catch(() => {}); }
+  o.querySelector("button").onclick = () => {
+    if (song) { song.pause(); song = null; }
+    o.remove();
+    if (D.music) { S.musicAsked = true; S.musicOff = false; save(); musicStart(); }
+    then();
+  };
+}
 function startup() {
   if (!S.mode) { if (S.tourSeen || S.name) { S.mode = "inperson"; save(); } else return pickMode(); }
-  musicIntro(() => { if (!isRemote()) showTour(); });
+  showDayCard(() => musicIntro(() => { if (!isRemote()) showTour(); }));
 }
 const linkOrSoon = (url, cls, icon, title, desc, soon) => url
   ? `<a class="bigbtn ${cls}" href="${esc(url)}" target="_blank" rel="noopener"><span class="bi">${icon}</span><span><b>${title}</b><small>${desc}</small></span></a>`
