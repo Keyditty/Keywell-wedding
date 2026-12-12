@@ -71,9 +71,10 @@ async function openHunt(key) {
     HUNT = JSON.parse(new TextDecoder().decode(pt)); localStorage.setItem("kw-hunt-data", JSON.stringify(HUNT)); return true;
   } catch (e) { return false; }
 }
+// Always re-fetches the key + hunt so a copy saved on the phone never goes stale (keeps the saved copy only when offline).
 async function loadHunt() {
-  if (HUNT) return true;
-  try { const r = await fetch("hunt-key.txt?" + Date.now(), { cache: "no-store" }); if (!r.ok) return false; return await openHunt(await r.text()); } catch (e) { return false; }
+  try { const r = await fetch("hunt-key.txt?" + Date.now(), { cache: "no-store" }); if (r.ok && await openHunt(await r.text())) return true; } catch (e) {}
+  return !!HUNT;
 }
 // Hunt Score = completed challenges + judge-awarded competitive bonuses. It is its own ledger, separate from Party Points.
 const huntDone = id => id === "L24" ? ["L19", "L21", "L23"].every(x => !!S.hunt[x]) : !!S.hunt[id]; // L24 is awarded automatically
@@ -1058,5 +1059,7 @@ refreshBooth();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 go("home");
 setTimeout(startup, 400);
-if (!HUNT) loadHunt().then(ok => ok && current === "home" && home());
+const refreshHunt = () => { const before = JSON.stringify(HUNT); loadHunt().then(ok => { if (ok && JSON.stringify(HUNT) !== before && (current === "hunt" || current === "home")) go(current); }); };
+refreshHunt();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshHunt(); });
 })();
