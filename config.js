@@ -259,6 +259,15 @@ window.WEDDING = {
     { icon: "👑", kicker: "IT'S", title: "Coronation Day!", msg: "The gates are open and the whole island is invited. Toni & Matthew's Key West wedding weekend has begun!", button: "Let's celebrate!", confetti: "👑❄️✨🎉💖👑🎊", song: "assets/audio/coronation-day.mp3" },
     { icon: "💍", kicker: "IT'S", title: "Wedding Day!", msg: "Today Toni & Matthew say \"I do\" on Smathers Beach at 4:30 PM. Turn up the music!", button: "Play our wedding music", confetti: "💍🎉✨💖🥂🎊🌴", music: true }
   ],
+  // After the wedding: a thank-you card first, then a separate card pointing everyone to the shared photo album (W.albumUrl).
+  thanks: {
+    card: { icon: "💗", kicker: "FROM THE BOTTOM OF OUR HEARTS", title: "Thank you for joining us", button: "Continue", confetti: "💗✨🎉💍🥂🌴💖🎊",
+      msg: "You made our wedding day everything we dreamed of and more. We love every one of you, and we will carry this weekend with us for the rest of our lives.\n\nWith all our love,\nToni & Matthew 💗" },
+    inperson: "Thank you for traveling to Key West, for standing beside us on the beach, and for filling our hearts and our photos with so much joy.",
+    remote: "Thank you for celebrating with us from afar. We felt you there with us every minute, and we cannot wait to hug you.",
+    album: { icon: "📸", kicker: "ONE LAST THING", title: "Share your photos & videos!", button: "Open the album", later: "Maybe later", confetti: "📸🎉✨💖🎊🎥🌴",
+      msg: "Please upload your videos and pictures to our shared album: the ones from in person, and the ones you took at home celebrating from afar. We want to see every moment!" }
+  },
   bgMusic: { tracks: ["assets/audio/best-day-ever.mp3", "assets/audio/fun.mp3"], volume: 0.4,
     intro: [["Toni's walk song", "Best Day Ever"], ["Matthew's walk song", "F.U.N. Song"]] },
 
