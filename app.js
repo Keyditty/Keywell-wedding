@@ -816,22 +816,31 @@ async function buildReport() {
 /* ---------- SCAVENGER HUNT ---------- */
 let hFilter = "all", hOpen = new Set(["s1"]), hItem = null, judgeTaps = 0;
 const mapsBtn = q => `<a class="btn sm" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${encodeURIComponent(q)}" onclick="event.stopPropagation()">📍 Apple Maps</a>`;
+function huntRulesGate() {
+  const H = HUNT, al = W.albumUrl;
+  app.innerHTML = `<h2>Scavenger Hunt 🧭</h2><div class="card"><b>📜 Read the rules first!</b><p class="muted" style="margin:6px 0 0">${esc(H.intro)}</p>
+    <ul class="muted" style="margin:10px 0 10px 18px;padding:0">${H.rules.map(r => `<li style="margin-bottom:6px">${esc(r)}</li>`).join("")}</ul>
+    ${al ? `<a class="btn block ghost" style="text-align:center;text-decoration:none;margin-bottom:8px" href="${esc(al)}" target="_blank" rel="noopener">📸 Open the wedding album</a>` : ""}
+    <button class="btn block" id="rok">✅ I've read the rules. Let's hunt!</button></div>`;
+  $("#rok").onclick = () => { S.rulesOk = true; save(); window.scrollTo(0, 0); hunt(); };
+}
 function hunt() {
+  if (HUNT && !S.rulesOk && !judgeOn()) return huntRulesGate();
   const H = HUNT, items = huntItems(), done = items.filter(c => huntDone(c.id)).length, closed = huntClosed(), judge = judgeOn();
   const bo = S.bonus || {}, cps = S.couples || [], ct = S.contrib || [];
   const seg = (k, t) => `<button data-f="${k}" class="${hFilter === k ? "on" : ""}">${t}</button>`;
   const evWord = c => /video/i.test(c.ev) && !/photo/i.test(c.ev) ? "video" : /payment/i.test(c.ev) ? "evidence" : "photo";
   const best = cps.length ? [...cps].sort((x, y) => (y.y * 12 + y.m) - (x.y * 12 + x.m))[0] : null;
   app.innerHTML = `<h2 id="hh">Scavenger Hunt 🧭</h2><p>${esc(H.intro)}</p>
-  ${closed ? `<div class="card" style="background:#ffe8f2"><b>🔒 Scoring closed at 10:00 PM.</b><p class="muted" style="margin:4px 0 0">Your Hunt Score is locked. See you at the finish line!</p></div>` : ""}
+  ${closed ? `<div class="card" style="background:#ffe8f2"><b>🔒 Scoring closed at 11:00 PM.</b><p class="muted" style="margin:4px 0 0">Your Hunt Score is locked. See you at the finish line!</p></div>` : ""}
   ${judge ? `<div class="card judge"><b>⚖️ Judge mode</b>
     <label class="row"><input type="checkbox" id="jv" ${S.huntVerified ? "checked" : ""}> Hunt Score verified</label>
     <label class="row">Longest-married couple place: <select id="jl"><option value="">none</option><option ${bo.life === 1 ? "selected" : ""}>1</option><option ${bo.life === 2 ? "selected" : ""}>2</option><option ${bo.life === 3 ? "selected" : ""}>3</option></select> (+30 / +20 / +10)</label>
-    <p class="muted" style="margin:4px 0">Edits stay open for judge corrections after 10:00 PM.</p><button class="btn sm ghost" id="jx">Exit judge mode</button></div>` : ""}
+    <p class="muted" style="margin:4px 0">Edits stay open for judge corrections after 11:00 PM.</p><button class="btn sm ghost" id="jx">Exit judge mode</button></div>` : ""}
   <div class="score" style="background:linear-gradient(90deg,var(--coral),#e0407f)"><div><small>HUNT SCORE · ${S.huntVerified ? "VERIFIED ✅" : "PROVISIONAL"}</small><br><b>${huntPts()}</b> pts
     <div class="muted" style="color:#fff9">${S.team ? "Team " + esc(S.team) + " · " : ""}${done} of ${items.length} done</div></div><div style="font-size:2rem">🧭</div></div>
   <div class="card"><b>👥 Your team</b><div class="row" style="flex-wrap:nowrap;margin-top:8px"><input type="text" id="team" placeholder="Team name" value="${esc(S.team || "")}" style="flex:1;min-width:0"><button class="btn sm ghost" id="teamb">Save</button></div></div>
-  <a class="btn block ghost" style="margin-bottom:10px;text-align:center;text-decoration:none" href="https://maps.apple.com/?q=${encodeURIComponent(W.finishLine.name + " " + W.finishLine.address)}" target="_blank" rel="noopener">🍪 Finish line: ${esc(W.finishLine.name)} · 10:00 PM · Open in Maps</a>
+  <a class="btn block ghost" style="margin-bottom:10px;text-align:center;text-decoration:none" href="https://maps.apple.com/?q=${encodeURIComponent(W.finishLine.name + " " + W.finishLine.address)}" target="_blank" rel="noopener">🍪 Finish line: ${esc(W.finishLine.name)} · optional · Open in Maps</a>
   <details class="cat"><summary><span>📜 Hunt rules</span></summary><ul class="muted" style="margin:6px 0 10px 18px;padding:0">${H.rules.map(r => `<li>${esc(r)}</li>`).join("")}</ul></details>
   <div class="seg fseg">${seg("all", "All")}${seg("todo", "To do")}${seg("done", "Done")}</div>` +
   H.sections.map(s => { const d = s.items.filter(c => huntDone(c.id)).length, shown = s.items.filter(c => hFilter === "all" || (hFilter === "done") === huntDone(c.id)); if (!shown.length) return "";
@@ -854,7 +863,7 @@ function hunt() {
     if (huntClosed()) return toast("Scoring is closed"); S.hunt[id] = { t: Date.now(), note: inp ? inp.value.trim() : "" };
     if (inp && /years/i.test(inp.placeholder)) { const y = parseFloat(inp.value); if (y > 0 && !(S.couples || []).some(c => c.name === id)) { (S.couples = S.couples || []).push({ name: "Found for " + id, y: Math.floor(y), m: Math.round((y % 1) * 12) }); } }
     hItem = null; save(); toast("Nice! 🎉"); hunt(); });
-  app.querySelectorAll("[data-h]").forEach(d => d.onclick = () => { if (huntClosed()) return toast("Scoring closed at 10:00 PM"); const id = d.dataset.h, c = items.find(x => x.id === id); if (!c || c.auto) return;
+  app.querySelectorAll("[data-h]").forEach(d => d.onclick = () => { if (huntClosed()) return toast("Scoring closed at 11:00 PM"); const id = d.dataset.h, c = items.find(x => x.id === id); if (!c || c.auto) return;
     if (huntDone(id)) { delete S.hunt[id]; save(); toast("Unchecked"); hunt(); } else { hItem = hItem === id ? null : id; hunt(); } });
   $("#teamb").onclick = () => { S.team = $("#team").value.trim(); save(); toast(S.team ? "Team saved" : "Team cleared"); hunt(); };
   $("#cadd").onclick = () => { if (huntClosed()) return toast("Scoring is closed"); const n = $("#cn").value.trim(), y = Math.max(0, parseInt($("#cy").value) || 0), m = Math.min(11, Math.max(0, parseInt($("#cm").value) || 0)); if (!n || (!y && !m)) return toast("Add a name and years/months"); (S.couples = S.couples || []).push({ name: n, y, m }); save(); hunt(); };
@@ -898,7 +907,7 @@ function celebrateCard(D, then) {
   const o = document.createElement("div"); o.className = "lvlup daycard";
   const bits = D.confetti.split(/(?:)/u).filter(Boolean);
   o.innerHTML = `<div class="confetti">${Array.from({ length: 34 }, (_, k) => `<i style="left:${(k * 29) % 100}%;animation-delay:${(k % 9) * .3}s;font-size:${1.3 + (k % 4) * .4}rem">${bits[k % bits.length]}</i>`).join("")}</div>
-    <div class="lvlbox"><div class="lvbig">${D.icon}</div><small>${esc(D.kicker)}</small><h2>${esc(D.title)}</h2><p style="white-space:pre-line">${esc(D.msg)}</p>
+    <div class="lvlbox"><div class="lvbig">${D.icon}</div><small>${esc(D.kicker)}</small>${D.big ? `<div class="biglet">${D.big.split(" ").map((w, wi, arr) => `<span class="bw">${[...w].map((ch, ci) => `<b style="--i:${arr.slice(0, wi).join("").length + ci}">${esc(ch)}</b>`).join("")}</span>`).join("")}</div>` : `<h2>${esc(D.title)}</h2>`}<p style="white-space:pre-line">${esc(D.msg)}</p>
     ${D.link ? `<a class="btn" id="dcgo" href="${esc(D.link)}" target="_blank" rel="noopener" style="display:block;text-decoration:none">${esc(D.button)}</a>` : `<button class="btn" id="dcgo">${esc(D.button)}</button>`}
     ${D.later ? `<button class="linkbtn" id="dclater" style="margin-top:8px">${esc(D.later)}</button>` : ""}</div>`;
   document.body.appendChild(o);
@@ -911,7 +920,12 @@ function celebrateCard(D, then) {
 // Wedding-weekend splash: 1st open = "Coronation Day", 2nd = "Wedding Day" (+ wedding music), only until the ceremony is over.
 // After the wedding: a thank-you card, then (separately) the photo-album card. Each shows once per guest.
 function showDayCard(then) {
-  const t0 = new Date(W.date).getTime(), now = Date.now(), st = S.dayStage || 0;
+  const t0 = new Date(W.date).getTime(), now = Date.now(), st = S.dayStage || 0, h0 = new Date(W.huntOpensAt).getTime();
+  // First open at/after the hunt reveal time: "THE HUNT IS ON!" then straight to the Hunt tab (rules come first).
+  if (!isRemote() && W.huntCard && now >= h0 && now < h0 + 8 * 3600e3 && !S.huntOn) {
+    S.huntOn = true; save();
+    return loadHunt().then(() => celebrateCard(W.huntCard, () => go("hunt")));
+  }
   if (now < t0 + 2 * 3600e3) {
     if (st >= 2 || !W.dayCards) return then();
     S.dayStage = st + 1; save(); return celebrateCard(W.dayCards[st], then);

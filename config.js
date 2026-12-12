@@ -124,7 +124,7 @@ window.WEDDING = {
     { n: 10, icon: "👑", title: "Key West Legend", min: 2000, msg: "You've become a Key West Legend!" }
   ],
   // Saturday night finish line (always shown with a map button on Home).
-  finishLine: { name: "Mattheessen's Candy Kitchen", address: "419 D Duval Street, Key West, FL", time: "10:00 PM Saturday" },
+  finishLine: { name: "Mattheessen's Candy Kitchen", address: "419 D Duval Street, Key West, FL", time: "After the hunt (optional)" },
   // Final scoring deadline for the weekend (Sunday). Not shown yet; set an ISO time when you decide.
   finalDeadline: null,
 
@@ -165,17 +165,17 @@ window.WEDDING = {
       place: "Alonzo's Oyster Bar", address: "700 Front St, Key West, FL 33040",
       mapQuery: "Alonzo's Oyster Bar, Key West, FL", ll: [24.5615704, -81.8035128], icon: "🦪",
       notes: "Reservation for 11 at 6:00 PM, outdoor seating, at the Historic Seaport. Nice and close to the boat parade." },
-    { title: "Scavenger Hunt", start: "2026-12-12T18:00:00-05:00", end: "2026-12-12T22:00:00-05:00",
+    { title: "Scavenger Hunt", start: "2026-12-12T18:00:00-05:00", end: "2026-12-12T23:00:00-05:00",
       icon: "🧭", noMap: true,
-      notes: "Your assignments are revealed in the app at 6:00 PM. It starts at the Historic Seaport and works its way over toward Duval Street. No peeking! Scoring stops at 10:00 PM, then we all meet at Mattheessen's Candy Kitchen." },
+      notes: "Your assignments are revealed in the app at 6:00 PM. It starts at the Historic Seaport and works its way over toward Duval Street. No peeking! Scoring stops at 11:00 PM and you can submit your points from anywhere. Then come celebrate at Mattheessen's Candy Kitchen." },
     { title: "Lighted Boat Parade", start: "2026-12-12T20:00:00-05:00", end: "2026-12-12T21:30:00-05:00",
       place: "Historic Seaport (Schooner Wharf Bar)", address: "202 William St, Key West, FL 33040",
       mapQuery: "Schooner Wharf Bar, Key West, FL", icon: "⛵",
       notes: "35th Annual Lighted Boat Parade at 8:00 PM along the Historic Seaport. Steel drum music starts at 6:00 PM. Best viewing is right by the harbor, steps from dinner." },
-    { title: "Finish Line: Mattheessen's Candy Kitchen", start: "2026-12-12T22:00:00-05:00", end: "2026-12-12T23:00:00-05:00",
+    { title: "Finish Line: Mattheessen's Candy Kitchen", start: "2026-12-12T23:00:00-05:00", end: "2026-12-12T23:59:00-05:00",
       place: "Mattheessen's Candy Kitchen", address: "419 D Duval Street, Key West, FL 33040",
       mapQuery: "Mattheessen's Candy Kitchen 419 D Duval Street, Key West, FL", icon: "🍪",
-      notes: "Scavenger hunt scoring stops at 10:00 PM. Meet here for dessert, scoring and the scavenger hunt winners! The shop is open until midnight, so there's no rush. Phone: (305) 923-5418." },
+      notes: "Scavenger hunt scoring stops at 11:00 PM. You don't have to be here to submit your points, but come for dessert, scoring and the scavenger hunt winners! The shop is open until midnight, so there's no rush. Phone: (305) 923-5418." },
     { title: "Party on Duval Street", start: "2026-12-12T23:00:00-05:00", end: "2026-12-12T23:59:00-05:00", endLabel: "till",
       place: "Duval Street", address: "Duval St, Key West, FL 33040",
       mapQuery: "Duval Street, Key West, FL", icon: "🎉",
@@ -268,6 +268,8 @@ window.WEDDING = {
     album: { icon: "📸", kicker: "ONE LAST THING", title: "Share your photos & videos!", button: "Open the album", later: "Maybe later", confetti: "📸🎉✨💖🎊🎥🌴",
       msg: "Please upload your videos and pictures to our shared album: the ones from in person, and the ones you took at home celebrating from afar. We want to see every moment!" }
   },
+  // Shown the first time an in-person guest opens the app at/after the hunt reveal time (6:00 PM Sat). Then it jumps to the Hunt tab.
+  huntCard: { icon: "🧭", kicker: "IT'S TIME", big: "THE HUNT IS ON!", msg: "Read the rules first, then go make some memories!", button: "Let's go!", confetti: "🧭🎉✨🏆📸🎊🌴💖" },
   bgMusic: { tracks: ["assets/audio/best-day-ever.mp3", "assets/audio/fun.mp3"], volume: 0.4,
     intro: [["Toni's walk song", "Best Day Ever"], ["Matthew's walk song", "F.U.N. Song"]] },
 

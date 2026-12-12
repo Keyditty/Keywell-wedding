@@ -242,3 +242,10 @@ body.remote .muted{font-size:.98rem}
 .pred .opt:disabled{opacity:1}
 
 .boothnote{background:#fff4c8;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:.88rem;line-height:1.35}
+
+.biglet{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:6px 0 4px}
+.biglet .bw{display:inline-flex}
+.biglet b{display:inline-block;font-size:3.1rem;line-height:1;font-weight:900;color:#e0407f;text-shadow:0 3px 0 #fff,0 6px 10px #0003;animation:bigpop .7s cubic-bezier(.2,1.6,.4,1) both,bigbob 1.4s ease-in-out infinite;animation-delay:calc(var(--i)*.07s),calc(.8s + var(--i)*.07s)}
+.biglet .bw:nth-child(even) b{color:#16a06a}
+@keyframes bigpop{from{transform:scale(0) rotate(-40deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes bigbob{50%{transform:translateY(-8px) rotate(4deg)}}
