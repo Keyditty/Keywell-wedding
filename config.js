@@ -264,7 +264,7 @@ window.WEDDING = {
     card: { icon: "💗", kicker: "FROM THE BOTTOM OF OUR HEARTS", title: "Thank you for joining us", button: "Continue", confetti: "💗✨🎉💍🥂🌴💖🎊",
       msg: "You made our wedding day everything we dreamed of and more. We love every one of you, and we will carry this weekend with us for the rest of our lives.\n\nWith all our love,\nToni & Matthew 💗" },
     inperson: "Thank you for traveling to Key West, for standing beside us on the beach, and for filling our hearts and our photos with so much joy.",
-    remote: "Thank you for celebrating with us from afar. We felt you there with us every minute, and we cannot wait to hug you.",
+    remote: "Thank you for sharing this special moment with us from wherever you were. Even from afar, we felt you with us every minute, and we cannot wait to hug you.",
     album: { icon: "📸", kicker: "ONE LAST THING", title: "Share your photos & videos!", button: "Open the album", later: "Maybe later", confetti: "📸🎉✨💖🎊🎥🌴",
       msg: "Please upload your videos and pictures to our shared album: the ones from in person, and the ones you took at home celebrating from afar. We want to see every moment!" }
   },
