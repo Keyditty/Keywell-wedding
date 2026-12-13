@@ -918,9 +918,33 @@ function celebrateCard(D, then) {
   o.querySelector("#dcgo").onclick = done;
   const l = o.querySelector("#dclater"); if (l) l.onclick = done;
 }
+// Winner announcement: fireworks + confetti + flashing title + the winners' card. Shown once per phone, to everyone.
+function showWinner(then) {
+  const X = W.winner, o = document.createElement("div"); o.className = "winov";
+  const bits = X.confetti.split(/(?:)/u).filter(Boolean);
+  o.innerHTML = `<canvas id="fwc"></canvas><div class="confetti">${Array.from({ length: 40 }, (_, k) => `<i style="left:${(k * 23) % 100}%;animation-delay:${(k % 10) * .28}s;font-size:${1.3 + (k % 4) * .45}rem">${bits[k % bits.length]}</i>`).join("")}</div>
+    <div class="winin"><div class="winkick">🎆 AND THE WINNER IS 🎆</div>
+    <div class="winflash"><div class="winname">${esc(X.name)}</div><div class="wintitle">${esc(X.title)}</div></div>
+    <img class="wincard" src="${esc(X.photo)}" alt="${esc(X.name)}, ${esc(X.title)}">
+    <p class="winsub">${esc(X.sub)}</p><button class="btn" id="winok">${esc(X.button)}</button></div>`;
+  document.body.appendChild(o);
+  const cv = o.querySelector("#fwc"), cx = cv.getContext("2d"); let P = [], alive = true, last = 0, nextShot = 0;
+  const size = () => { cv.width = innerWidth; cv.height = innerHeight; }; size(); addEventListener("resize", size);
+  const cols = ["#ffd54a", "#ff4f9a", "#3df2a6", "#4fc3ff", "#ff7a3d", "#ffffff", "#c58bff"];
+  const burst = () => { const x = innerWidth * (.12 + Math.random() * .76), y = innerHeight * (.1 + Math.random() * .45), c = cols[Math.floor(Math.random() * cols.length)], n = 70;
+    for (let i = 0; i < n; i++) { const a = Math.PI * 2 * i / n, v = 1.5 + Math.random() * 3.6; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: Math.random() < .25 ? "#fff" : c }); } };
+  const frame = t => { if (!alive) return; const dt = Math.min(2, (t - last) / 16.7 || 1); last = t;
+    cx.globalCompositeOperation = "destination-out"; cx.fillStyle = "rgba(0,0,0,.22)"; cx.fillRect(0, 0, cv.width, cv.height); cx.globalCompositeOperation = "lighter";
+    if (t > nextShot) { burst(); if (Math.random() < .5) burst(); nextShot = t + 450 + Math.random() * 450; }
+    P = P.filter(p => p.life > 0); P.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += .045 * dt; p.vx *= .992; p.life -= .011 * dt; cx.globalAlpha = Math.max(0, p.life); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, 2.4, 0, 7); cx.fill(); });
+    cx.globalAlpha = 1; requestAnimationFrame(frame); };
+  requestAnimationFrame(frame);
+  o.querySelector("#winok").onclick = () => { alive = false; removeEventListener("resize", size); o.remove(); then(); };
+}
 // Wedding-weekend splash: 1st open = "Coronation Day", 2nd = "Wedding Day" (+ wedding music), only until the ceremony is over.
 // After the wedding: a thank-you card, then (separately) the photo-album card. Each shows once per guest.
 function showDayCard(then) {
+  if (W.winner && !S.winnerSeen) { S.winnerSeen = true; save(); return showWinner(() => showDayCard(then)); }
   const t0 = new Date(W.date).getTime(), now = Date.now(), st = S.dayStage || 0, h0 = new Date(W.huntOpensAt).getTime();
   // First open at/after the hunt reveal time: "THE HUNT IS ON!" then straight to the Hunt tab (rules come first).
   if (!isRemote() && W.huntCard && now >= h0 && now < h0 + 8 * 3600e3 && !S.huntOn) {

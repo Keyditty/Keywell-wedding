@@ -275,6 +275,9 @@ window.WEDDING = {
   },
   // Shown the first time an in-person guest opens the app at/after the hunt reveal time (6:00 PM Sat). Then it jumps to the Hunt tab.
   huntCard: { icon: "🧭", kicker: "IT'S TIME", big: "THE HUNT IS ON!", msg: "Read the rules first, then go make some memories!", button: "Let's go!", confetti: "🧭🎉✨🏆📸🎊🌴💖" },
+  // Winner announcement (shown once per phone, to everyone, on the next open). Remove this block to switch it off.
+  winner: { name: "MADDISON", title: "THE LEGEND OF KEY WEST", photo: "assets/winners/legend.jpg", button: "Congratulations! 🎉", confetti: "🏆👑🎆🎉✨🎊💖🥂",
+    sub: "#1 Overall Prize · Key West Legend, the highest possible level · Joint winners of the Scavenger Hunt: Team Olivia & Maddison" },
   bgMusic: { tracks: ["assets/audio/best-day-ever.mp3", "assets/audio/fun.mp3"], volume: 0.4,
     intro: [["Toni's walk song", "Best Day Ever"], ["Matthew's walk song", "F.U.N. Song"]] },
 
