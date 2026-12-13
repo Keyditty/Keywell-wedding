@@ -124,7 +124,7 @@ window.WEDDING = {
     { n: 10, icon: "👑", title: "Key West Legend", min: 2000, msg: "You've become a Key West Legend!" }
   ],
   // Saturday night finish line (always shown with a map button on Home).
-  finishLine: { name: "Mattheessen's Candy Kitchen", address: "419 D Duval Street, Key West, FL", time: "After the hunt (optional)" },
+  finishLine: { name: "Mattheessen's Candy Kitchen", address: "419 D Duval Street, Key West, FL", time: "9:45 PM Saturday" },
   // Final scoring deadline for the weekend (Sunday). Not shown yet; set an ISO time when you decide.
   finalDeadline: null,
 
@@ -172,14 +172,14 @@ window.WEDDING = {
       place: "Historic Seaport (Schooner Wharf Bar)", address: "202 William St, Key West, FL 33040",
       mapQuery: "Schooner Wharf Bar, Key West, FL", icon: "⛵",
       notes: "35th Annual Lighted Boat Parade at 8:00 PM along the Historic Seaport. Steel drum music starts at 6:00 PM. Best viewing is right by the harbor, steps from dinner." },
-    { title: "Finish Line: Mattheessen's Candy Kitchen", start: "2026-12-12T23:00:00-05:00", end: "2026-12-12T23:59:00-05:00",
+    { title: "Finish Line: Mattheessen's Candy Kitchen", start: "2026-12-12T21:45:00-05:00", end: "2026-12-12T23:00:00-05:00",
       place: "Mattheessen's Candy Kitchen", address: "419 D Duval Street, Key West, FL 33040",
       mapQuery: "Mattheessen's Candy Kitchen 419 D Duval Street, Key West, FL", icon: "🍪",
-      notes: "Scavenger hunt scoring stops at 11:00 PM. You don't have to be here to submit your points, but come for dessert, scoring and the scavenger hunt winners! The shop is open until midnight, so there's no rush. Phone: (305) 923-5418." },
+      notes: "Meet here at 9:45 PM for dessert and fun! Scavenger hunt scoring stays open until 11:00 PM, and you don't have to be here to submit your points. The shop is open until midnight, so there's no rush. Phone: (305) 923-5418." },
     { title: "Party on Duval Street", start: "2026-12-12T23:00:00-05:00", end: "2026-12-12T23:59:00-05:00", endLabel: "till",
       place: "Duval Street", address: "Duval St, Key West, FL 33040",
       mapQuery: "Duval Street, Key West, FL", icon: "🎉",
-      notes: "After dessert and the winners, let's party on Duval! (Time to be announced.)" },
+      notes: "After dessert, let's party on Duval! (Time to be announced.)" },
     { title: "Farewell Brunch at Four Marlins", start: "2026-12-13T12:30:00-05:00", end: "2026-12-13T14:00:00-05:00",
       place: "Four Marlins at The Reach Key West", address: "1435 Simonton St, Key West, FL 33040",
       mapQuery: "Four Marlins The Reach Key West, 1435 Simonton St, Key West, FL 33040", ll: [24.54756, -81.79419], icon: "🥂",
