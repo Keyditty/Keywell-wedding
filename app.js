@@ -841,7 +841,7 @@ function hunt() {
   <div class="score" style="background:linear-gradient(90deg,var(--coral),#e0407f)"><div><small>HUNT SCORE · ${S.huntVerified ? "VERIFIED ✅" : "PROVISIONAL"}</small><br><b>${huntPts()}</b> pts
     <div class="muted" style="color:#fff9">${S.team ? "Team " + esc(S.team) + " · " : ""}${done} of ${items.length} done</div></div><div style="font-size:2rem">🧭</div></div>
   <div class="card"><b>👥 Your team</b><div class="row" style="flex-wrap:nowrap;margin-top:8px"><input type="text" id="team" placeholder="Team name" value="${esc(S.team || "")}" style="flex:1;min-width:0"><button class="btn sm ghost" id="teamb">Save</button></div></div>
-  <a class="btn block ghost" style="margin-bottom:10px;text-align:center;text-decoration:none" href="https://maps.apple.com/?q=${encodeURIComponent(W.finishLine.name + " " + W.finishLine.address)}" target="_blank" rel="noopener">🍪 Finish line: ${esc(W.finishLine.name)} · optional · Open in Maps</a>
+  <a class="btn block ghost" style="margin-bottom:10px;text-align:center;text-decoration:none" href="https://maps.apple.com/?q=${encodeURIComponent(W.finishLine.name + " " + W.finishLine.address)}" target="_blank" rel="noopener">🍪 Finish line: ${esc(W.finishLine.name)} · ${esc(W.finishLine.time)} · Open in Maps</a>
   <details class="cat"><summary><span>📜 Hunt rules</span></summary><ul class="muted" style="margin:6px 0 10px 18px;padding:0">${H.rules.map(r => `<li>${esc(r)}</li>`).join("")}</ul></details>
   <div class="seg fseg">${seg("all", "All")}${seg("todo", "To do")}${seg("done", "Done")}</div>` +
   H.sections.map(s => { const d = s.items.filter(c => huntDone(c.id)).length, shown = s.items.filter(c => hFilter === "all" || (hFilter === "done") === huntDone(c.id)); if (!shown.length) return "";
