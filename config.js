@@ -120,8 +120,8 @@ window.WEDDING = {
     { n: 6, icon: "🛥️", title: "Prestige Worldwide", min: 500, msg: "Welcome to Prestige Worldwide!" },
     { n: 7, icon: "🥜", title: "Goofy Goober", min: 750, msg: "You're a Goofy Goober!" },
     { n: 8, icon: "🍷", title: "Catalina Wine Mixer VIP", min: 1000, msg: "Look at you, Catalina VIP!" },
-    { n: 9, icon: "🔱", title: "King Neptune", min: 1500, msg: "All hail King Neptune!" },
-    { n: 10, icon: "👑", title: "Key West Legend", min: 2000, msg: "You've become a Key West Legend!" }
+    { n: 9, icon: "🔱", title: "King Neptune", min: 1250, msg: "All hail King Neptune!" },
+    { n: 10, icon: "👑", title: "Key West Legend", min: 1500, msg: "You've become a Key West Legend!" }
   ],
   // Saturday night finish line (always shown with a map button on Home).
   finishLine: { name: "Mattheessen's Candy Kitchen", address: "419 D Duval Street, Key West, FL", time: "9:45 PM Saturday" },
