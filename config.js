@@ -179,7 +179,12 @@ window.WEDDING = {
     { title: "Party on Duval Street", start: "2026-12-12T23:00:00-05:00", end: "2026-12-12T23:59:00-05:00", endLabel: "till",
       place: "Duval Street", address: "Duval St, Key West, FL 33040",
       mapQuery: "Duval Street, Key West, FL", icon: "🎉",
-      notes: "After dessert and the winners, let's party on Duval! (Time to be announced.)" }
+      notes: "After dessert and the winners, let's party on Duval! (Time to be announced.)" },
+    { title: "Farewell Brunch at Four Marlins", start: "2026-12-13T12:30:00-05:00", end: "2026-12-13T14:00:00-05:00",
+      place: "Four Marlins at The Reach Key West", address: "1435 Simonton St, Key West, FL 33040",
+      mapQuery: "Four Marlins The Reach Key West, 1435 Simonton St, Key West, FL 33040", ll: [24.54756, -81.79419], icon: "🥂",
+      notes: "One last meal together, with the Atlantic right in front of us. Reservation confirmed. Come hungry and bring your camera!" }
+
   ],
 
   // ---------- MAP ----------
